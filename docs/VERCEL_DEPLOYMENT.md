@@ -148,7 +148,7 @@ Cookie consent UI works without GA; analytics scripts stay gated.
 7. Build Command: `pnpm build` (default)
 8. Output Directory: leave **empty / not overridden** — must **not** be `dist`
    (Next.js publishes via the Next builder / `.next`, not a static `dist` folder)
-9. Node.js: 20.x or newer
+9. Node.js: use the version Vercel accepts for this account (repo pins `engines.node` to `26.x`)
 
 If a previous import set Output Directory to `dist`, open **Project Settings →
 Build & Development Settings**, turn **off** the Output Directory override

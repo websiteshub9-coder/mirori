@@ -18,7 +18,7 @@ Project is Vercel-ready as a single Next.js app. **Production domain is not conn
 - Framework preset: Next.js (`vercel.json` sets `framework: "nextjs"`)
 - Install command: `pnpm install` (pnpm via `packageManager`)
 - Build command: `pnpm build`
-- Node.js: `20.x`
+- Node.js: `26.x` (pinned via `package.json` `engines.node` for current Vercel)
 - Output Directory: leave unset — never `dist` for this Next.js app
 - Output: Next.js default (no separate backend service)
 
