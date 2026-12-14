@@ -1,0 +1,248 @@
+import { defineArrayMember, defineField, defineType } from "sanity";
+
+import { validatePricing } from "../../lib/validation";
+
+/**
+ * Equipment & supplies catalogue item.
+ * Informational / enquiry-led — not an ecommerce product.
+ */
+export const equipmentItem = defineType({
+  name: "equipmentItem",
+  title: "Equipment Item",
+  type: "document",
+  groups: [
+    { name: "content", title: "Content", default: true },
+    { name: "details", title: "Details" },
+    { name: "pricing", title: "Pricing" },
+    { name: "media", title: "Media" },
+    { name: "relations", title: "Related" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({
+      name: "title",
+      title: "Name",
+      type: "string",
+      group: "content",
+      validation: (rule) => rule.required().max(100),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      group: "content",
+      options: { source: "title", maxLength: 96 },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "shortDescription",
+      title: "Short description",
+      type: "text",
+      rows: 3,
+      group: "content",
+      validation: (rule) => rule.max(240),
+    }),
+    defineField({
+      name: "summary",
+      title: "Summary (legacy)",
+      type: "text",
+      rows: 3,
+      group: "content",
+      hidden: true,
+    }),
+    defineField({
+      name: "description",
+      title: "Detailed description",
+      type: "richText",
+      group: "content",
+    }),
+    defineField({
+      name: "category",
+      title: "Category",
+      type: "reference",
+      group: "content",
+      to: [{ type: "equipmentCategory" }],
+      weak: true,
+      description: "Choose a catalogue category managed under Equipment Categories.",
+    }),
+    defineField({
+      name: "categoryKey",
+      title: "Category key (legacy)",
+      type: "string",
+      group: "content",
+      hidden: true,
+      description: "Phase 2A string category — prefer the Category reference.",
+    }),
+    defineField({
+      name: "subcategory",
+      title: "Subcategory",
+      type: "string",
+      group: "content",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "pricing",
+      title: "Pricing",
+      type: "pricingInfo",
+      group: "pricing",
+      description:
+        "Leave empty or use Price on request until Mirori approves. Never invent prices.",
+      validation: (rule) =>
+        rule.custom((value) => {
+          if (!value || typeof value !== "object") return true;
+          return validatePricing(value as {
+            priceOnRequest?: boolean;
+            price?: number;
+            priceLabel?: string;
+          });
+        }),
+    }),
+    defineField({
+      name: "unit",
+      title: "Unit label",
+      type: "string",
+      group: "pricing",
+      description: "Optional, e.g. per day, per set.",
+      validation: (rule) => rule.max(40),
+    }),
+    defineField({
+      name: "availability",
+      title: "Availability status",
+      type: "string",
+      group: "content",
+      options: {
+        list: [
+          { title: "Available to enquire", value: "available" },
+          { title: "Limited", value: "limited" },
+          { title: "Unavailable", value: "unavailable" },
+          { title: "Coming soon", value: "coming-soon" },
+        ],
+      },
+      initialValue: "available",
+      description: "Informational only — not stock/inventory for online checkout.",
+    }),
+    defineField({
+      name: "featured",
+      title: "Featured",
+      type: "boolean",
+      group: "content",
+      initialValue: false,
+    }),
+    defineField({
+      name: "sortOrder",
+      title: "Display order",
+      type: "number",
+      group: "content",
+      initialValue: 0,
+      validation: (rule) => rule.integer(),
+    }),
+    defineField({
+      name: "features",
+      title: "Key features",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "featureItem" })],
+    }),
+    defineField({
+      name: "specifications",
+      title: "Specifications",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "specificationItem" })],
+    }),
+    defineField({
+      name: "includedAccessories",
+      title: "Included accessories",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "usageNotes",
+      title: "Usage information",
+      type: "text",
+      rows: 3,
+      group: "details",
+      validation: (rule) => rule.max(400),
+    }),
+    defineField({
+      name: "eventSuitability",
+      title: "Event suitability",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "featureItem" })],
+    }),
+    defineField({
+      name: "enquiryCtaLabel",
+      title: "Enquiry CTA label",
+      type: "string",
+      group: "content",
+      initialValue: "Enquire about this item",
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: "mainImage",
+      title: "Main image",
+      type: "mediaRef",
+      group: "media",
+    }),
+    defineField({
+      name: "media",
+      title: "Media (legacy single)",
+      type: "r2Media",
+      group: "media",
+      hidden: true,
+    }),
+    defineField({
+      name: "additionalImages",
+      title: "Additional images",
+      type: "array",
+      group: "media",
+      of: [defineArrayMember({ type: "mediaRef" })],
+    }),
+    defineField({
+      name: "relatedEquipment",
+      title: "Related equipment",
+      type: "array",
+      group: "relations",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "equipmentItem" }] })],
+      validation: (rule) => rule.max(6),
+    }),
+    defineField({
+      name: "relatedServices",
+      title: "Related services",
+      type: "array",
+      group: "relations",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "service" }] })],
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO",
+      type: "seo",
+      group: "seo",
+    }),
+  ],
+  orderings: [
+    {
+      title: "Sort order",
+      name: "sortOrderAsc",
+      by: [
+        { field: "sortOrder", direction: "asc" },
+        { field: "title", direction: "asc" },
+      ],
+    },
+  ],
+  preview: {
+    select: {
+      title: "title",
+      subtitle: "category.title",
+      availability: "availability",
+    },
+    prepare({ title, subtitle, availability }) {
+      return {
+        title: title || "Equipment",
+        subtitle: [subtitle, availability].filter(Boolean).join(" · "),
+      };
+    },
+  },
+});

@@ -1,0 +1,69 @@
+import { defineField, defineType } from "sanity";
+
+/**
+ * Reusable equipment catalogue categories.
+ * Managed in Studio — no code changes required to add/rename categories.
+ */
+export const equipmentCategory = defineType({
+  name: "equipmentCategory",
+  title: "Equipment Category",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Name",
+      type: "string",
+      validation: (rule) => rule.required().max(80),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      options: { source: "title", maxLength: 96 },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "description",
+      title: "Description",
+      type: "text",
+      rows: 3,
+      validation: (rule) => rule.max(300),
+    }),
+    defineField({
+      name: "image",
+      title: "Image",
+      type: "mediaRef",
+    }),
+    defineField({
+      name: "sortOrder",
+      title: "Display order",
+      type: "number",
+      initialValue: 0,
+      validation: (rule) => rule.integer(),
+    }),
+    defineField({
+      name: "visible",
+      title: "Visible in catalogue",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO",
+      type: "seo",
+    }),
+  ],
+  orderings: [
+    {
+      title: "Sort order",
+      name: "sortOrderAsc",
+      by: [
+        { field: "sortOrder", direction: "asc" },
+        { field: "title", direction: "asc" },
+      ],
+    },
+  ],
+  preview: {
+    select: { title: "title", subtitle: "description" },
+  },
+});

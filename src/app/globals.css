@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Client-selected Mirori palette */
+  --color-turquoise: #40e0d0;
+  --color-aqua: #52dce0;
+  --color-robin: #63d7e8;
+  --color-cerulean: #75d3ea;
+  --color-sky: #87ceeb;
+  --color-vivid-sky: #59d2fe;
+  --color-chefchaouen: #4a8fe7;
+  --color-neon: #4665f0;
+
+  --color-white: #ffffff;
+  --color-soft-white: #fafcfe;
+  --color-pale-blue: #f0f9fc;
+  --color-navy-text: #10264b;
+  --color-secondary-text: #52647d;
+  --color-subtle-border: #dce8f2;
+
+  /* Compatibility aliases used across existing pages */
+  --color-navy-950: #0a1a33;
+  --color-navy-900: #10264b;
+  --color-navy-800: #1a3560;
+  --color-navy-700: #264675;
+  --color-ivory-50: #fafcfe;
+  --color-ivory-100: #f0f9fc;
+  --color-ivory-200: #dce8f2;
+  --color-gold-400: #63d7e8;
+  --color-gold-500: #40e0d0;
+  --color-gold-600: #4665f0;
+  --color-ink: #10264b;
+  --color-muted: #52647d;
+
+  --background: var(--color-soft-white);
+  --foreground: var(--color-navy-text);
+  --surface-dark: #10264b;
+  --accent: var(--color-turquoise);
+  --accent-deep: var(--color-neon);
+
+  --gradient-brand: linear-gradient(
+    115deg,
+    #40e0d0 0%,
+    #59d2fe 45%,
+    #4a8fe7 75%,
+    #4665f0 100%
+  );
+  --gradient-footer: linear-gradient(
+    135deg,
+    #40e0d0 0%,
+    #59d2fe 35%,
+    #4a8fe7 70%,
+    #4665f0 100%
+  );
+  --gradient-cta: linear-gradient(100deg, #40e0d0 0%, #59d2fe 50%, #4665f0 100%);
+  --gradient-wave: linear-gradient(
+    180deg,
+    rgba(64, 224, 208, 0.18) 0%,
+    rgba(87, 206, 235, 0.12) 45%,
+    rgba(70, 101, 240, 0.08) 100%
+  );
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-soft: 0 10px 30px rgba(16, 38, 75, 0.08);
+  --shadow-elevated: 0 18px 44px rgba(16, 38, 75, 0.14);
+
+  --width-content: 72rem;
+  --width-narrow: 42rem;
+  --width-wide: 80rem;
+
+  --bp-sm: 40rem;
+  --bp-md: 48rem;
+  --bp-lg: 64rem;
+  --bp-xl: 80rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-turquoise: var(--color-turquoise);
+  --color-aqua: var(--color-aqua);
+  --color-robin: var(--color-robin);
+  --color-cerulean: var(--color-cerulean);
+  --color-sky: var(--color-sky);
+  --color-vivid-sky: var(--color-vivid-sky);
+  --color-chefchaouen: var(--color-chefchaouen);
+  --color-neon: var(--color-neon);
+  --color-soft-white: var(--color-soft-white);
+  --color-pale-blue: var(--color-pale-blue);
+  --color-navy-text: var(--color-navy-text);
+  --color-secondary-text: var(--color-secondary-text);
+  --color-subtle-border: var(--color-subtle-border);
+  --color-navy-950: var(--color-navy-950);
+  --color-navy-900: var(--color-navy-900);
+  --color-navy-800: var(--color-navy-800);
+  --color-navy-700: var(--color-navy-700);
+  --color-ivory-50: var(--color-ivory-50);
+  --color-ivory-100: var(--color-ivory-100);
+  --color-ivory-200: var(--color-ivory-200);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-600: var(--color-gold-600);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --font-sans: var(--font-mirori-sans);
+  --font-serif: var(--font-mirori-serif);
+  --font-script: var(--font-mirori-script);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-mirori-sans), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-mirori-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.bg-brand-gradient {
+  background-image: var(--gradient-brand);
+}
+
+.bg-footer-gradient {
+  background-image: var(--gradient-footer);
+}
+
+.bg-cta-gradient {
+  background-image: var(--gradient-cta);
+}
+
+.text-brand-gradient {
+  background-image: linear-gradient(100deg, #40e0d0 0%, #4665f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes mirori-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }

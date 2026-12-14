@@ -1,0 +1,416 @@
+"use client";
+
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
+
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import type { ContactEquipmentRef } from "@/features/contact/load-contact";
+import {
+  CANONICAL_SERVICE_SLUGS,
+  isCanonicalServiceSlug,
+} from "@/features/services/lib/service-slugs";
+import { trackEvent } from "@/lib/analytics/events";
+import { apiRoutes } from "@/config/routes";
+import type { ServiceCardContent } from "@/types/content";
+
+const clientEnquirySchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name."),
+  email: z.string().trim().email("Please enter a valid email address."),
+  phone: z.string().trim().optional(),
+  serviceInterest: z.string().trim().optional(),
+  eventDate: z.string().trim().optional(),
+  eventLocation: z.string().trim().optional(),
+  guestCount: z.string().trim().optional(),
+  message: z.string().trim().min(10, "Please share a few details about your event."),
+});
+
+type FieldErrors = Partial<
+  Record<keyof z.infer<typeof clientEnquirySchema> | "turnstileToken" | "form", string>
+>;
+
+type Props = {
+  services: ServiceCardContent[];
+  initialServiceSlug?: string | null;
+  equipmentItem?: ContactEquipmentRef | null;
+  intro?: string | null;
+  turnstileSiteKey?: string | null;
+  /** Optional primary button label (e.g. homepage “Get a Quote →”). */
+  submitLabel?: string | null;
+};
+
+type SubmitState =
+  | { status: "idle" }
+  | { status: "submitting" }
+  | { status: "success"; reference: string }
+  | { status: "error"; message: string };
+
+export function EnquiryForm({
+  services,
+  initialServiceSlug = null,
+  equipmentItem = null,
+  intro,
+  turnstileSiteKey = null,
+  submitLabel = null,
+}: Props) {
+  const safeInitialService = useMemo(() => {
+    if (initialServiceSlug && isCanonicalServiceSlug(initialServiceSlug)) {
+      return initialServiceSlug;
+    }
+    return "";
+  }, [initialServiceSlug]);
+
+  const serviceOptions = useMemo(() => {
+    const fromCms = services.filter((s) => isCanonicalServiceSlug(s.slug));
+    if (fromCms.length > 0) return fromCms;
+    return CANONICAL_SERVICE_SLUGS.map((slug) => ({
+      _id: slug,
+      title: slug.replace(/-/g, " "),
+      slug,
+    }));
+  }, [services]);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [serviceInterest, setServiceInterest] = useState(safeInitialService);
+  const [eventDate, setEventDate] = useState("");
+  const [eventLocation, setEventLocation] = useState("");
+  const [guestCount, setGuestCount] = useState("");
+  const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
+
+  const onTurnstileToken = useCallback((token: string) => {
+    setTurnstileToken(token);
+    setErrors((prev) => {
+      if (!prev.turnstileToken) return prev;
+      const next = { ...prev };
+      delete next.turnstileToken;
+      return next;
+    });
+  }, []);
+
+  const onTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitState.status === "submitting") return;
+
+    setSubmitState({ status: "idle" });
+
+    const parsed = clientEnquirySchema.safeParse({
+      name,
+      email,
+      phone,
+      serviceInterest,
+      eventDate,
+      eventLocation,
+      guestCount,
+      message,
+    });
+
+    if (!parsed.success) {
+      const fieldErrors: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0];
+        if (typeof key === "string" && !fieldErrors[key as keyof FieldErrors]) {
+          fieldErrors[key as keyof FieldErrors] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
+      return;
+    }
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setErrors({ turnstileToken: "Please complete the spam protection check." });
+      return;
+    }
+
+    setErrors({});
+    setSubmitState({ status: "submitting" });
+
+    try {
+      const response = await fetch(apiRoutes.enquiries, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...parsed.data,
+          guestCount: parsed.data.guestCount || undefined,
+          serviceInterest: parsed.data.serviceInterest || undefined,
+          equipmentSlug: equipmentItem?.slug || undefined,
+          turnstileToken: turnstileToken || undefined,
+          website: honeypot,
+          source: "website",
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        data?: { reference?: string; message?: string };
+        error?: {
+          code?: string;
+          message?: string;
+          fields?: Record<string, string>;
+        };
+      } | null;
+
+      if (!response.ok || !payload?.ok) {
+        if (payload?.error?.fields) {
+          setErrors(payload.error.fields as FieldErrors);
+        }
+        setSubmitState({
+          status: "error",
+          message:
+            payload?.error?.message ||
+            "We could not send your enquiry. Please try again shortly.",
+        });
+        return;
+      }
+
+      const reference = payload.data?.reference || "MIR-UNKNOWN";
+      trackEvent("enquiry_submit_success", {
+        has_service: Boolean(parsed.data.serviceInterest),
+        has_equipment: Boolean(equipmentItem?.slug),
+      });
+      setSubmitState({ status: "success", reference });
+    } catch {
+      setSubmitState({
+        status: "error",
+        message: "Network error. Please check your connection and try again.",
+      });
+    }
+  }
+
+  const inputClass =
+    "mt-2 w-full rounded-lg border border-ivory-200 bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500";
+
+  if (submitState.status === "success") {
+    return (
+      <div className="rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 sm:p-8">
+        <div
+          className="rounded-lg border border-gold-500/40 bg-gold-500/10 px-4 py-5 text-sm leading-relaxed text-navy-900"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="font-serif text-2xl text-navy-900">Thank you</p>
+          <p className="mt-3">
+            Your enquiry has been sent. We will respond as soon as we can.
+          </p>
+          <p className="mt-3">
+            Reference: <span className="font-semibold tracking-wide">{submitState.reference}</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const busy = submitState.status === "submitting";
+
+  return (
+    <div className="rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 sm:p-8">
+      {intro ? <p className="text-sm leading-relaxed text-muted">{intro}</p> : null}
+
+      {equipmentItem ? (
+        <p className="mt-4 rounded-lg bg-ivory-100 px-4 py-3 text-sm text-navy-900">
+          Enquiring about equipment:{" "}
+          <span className="font-medium">{equipmentItem.title}</span>
+        </p>
+      ) : null}
+
+      <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
+        <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+          <label htmlFor="enquiry-website">Website</label>
+          <input
+            id="enquiry-website"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
+
+        <FormField label="Name" htmlFor="enquiry-name" error={errors.name} required>
+          <input
+            id="enquiry-name"
+            name="name"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={inputClass}
+            disabled={busy}
+          />
+        </FormField>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FormField label="Email" htmlFor="enquiry-email" error={errors.email} required>
+            <input
+              id="enquiry-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
+              disabled={busy}
+            />
+          </FormField>
+          <FormField label="Phone" htmlFor="enquiry-phone" error={errors.phone}>
+            <input
+              id="enquiry-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputClass}
+              disabled={busy}
+            />
+          </FormField>
+        </div>
+
+        <FormField
+          label="Service interest"
+          htmlFor="enquiry-service"
+          error={errors.serviceInterest}
+        >
+          <select
+            id="enquiry-service"
+            name="serviceInterest"
+            value={serviceInterest}
+            onChange={(e) => setServiceInterest(e.target.value)}
+            className={inputClass}
+            disabled={busy}
+          >
+            <option value="">Select a service (optional)</option>
+            {serviceOptions.map((service) => (
+              <option key={service.slug} value={service.slug}>
+                {service.title}
+              </option>
+            ))}
+          </select>
+        </FormField>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FormField label="Event date" htmlFor="enquiry-date" error={errors.eventDate}>
+            <input
+              id="enquiry-date"
+              name="eventDate"
+              type="date"
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className={inputClass}
+              disabled={busy}
+            />
+          </FormField>
+          <FormField label="Guest count" htmlFor="enquiry-guests" error={errors.guestCount}>
+            <input
+              id="enquiry-guests"
+              name="guestCount"
+              inputMode="numeric"
+              value={guestCount}
+              onChange={(e) => setGuestCount(e.target.value)}
+              className={inputClass}
+              disabled={busy}
+            />
+          </FormField>
+        </div>
+
+        <FormField label="Event location" htmlFor="enquiry-location" error={errors.eventLocation}>
+          <input
+            id="enquiry-location"
+            name="eventLocation"
+            value={eventLocation}
+            onChange={(e) => setEventLocation(e.target.value)}
+            placeholder="Town, city or venue area"
+            className={inputClass}
+            disabled={busy}
+          />
+        </FormField>
+
+        <FormField label="Message" htmlFor="enquiry-message" error={errors.message} required>
+          <textarea
+            id="enquiry-message"
+            name="message"
+            rows={5}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className={inputClass}
+            disabled={busy}
+          />
+        </FormField>
+
+        {turnstileSiteKey ? (
+          <div>
+            <TurnstileWidget
+              siteKey={turnstileSiteKey}
+              onToken={onTurnstileToken}
+              onExpire={onTurnstileExpire}
+              onError={onTurnstileExpire}
+            />
+            {errors.turnstileToken ? (
+              <span className="mt-1 block text-xs text-red-700" role="alert">
+                {errors.turnstileToken}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {submitState.status === "error" ? (
+          <div
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+            aria-live="assertive"
+          >
+            {submitState.message}
+          </div>
+        ) : null}
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="submit"
+            disabled={busy}
+            className="inline-flex h-12 min-w-[12rem] items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy
+              ? "Sending…"
+              : submitLabel?.trim() || "Submit enquiry"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function FormField({
+  label,
+  htmlFor,
+  error,
+  required,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  error?: string;
+  required?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-navy-900" htmlFor={htmlFor}>
+        {label}
+        {required ? <span className="text-gold-600"> *</span> : null}
+      </label>
+      {children}
+      {error ? (
+        <span className="mt-1 block text-xs text-red-700" role="alert">
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,409 @@
+openapi: 3.1.0
+info:
+  title: Mirori Website API
+  version: 0.4.0
+  description: >
+    Phase 4 Mirori public and protected APIs. Public content endpoints return
+    published Sanity content only. Enquiry endpoints require spam protection
+    and/or API-key authentication.
+servers:
+  - url: http://localhost:3000
+    description: Local development
+  - url: https://mirori.co.uk
+    description: Production (after DNS cutover)
+tags:
+  - name: Health
+  - name: Public content
+  - name: Enquiries
+  - name: Integrations
+  - name: Cache
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/openapi:
+    get:
+      tags: [Health]
+      summary: OpenAPI document (YAML)
+      operationId: getOpenApi
+      responses:
+        "200":
+          description: OpenAPI YAML
+  /api/content/services:
+    get:
+      tags: [Public content]
+      summary: List published services
+      operationId: listServices
+      responses:
+        "200":
+          description: Published services
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServicesResponse"
+              example:
+                ok: true
+                data:
+                  count: 1
+                  items:
+                    - id: service-1
+                      title: 360 Photo Booth Hire
+                      slug: 360-photo-booth-hire
+                      path: /experiences/360-photo-booth-hire/
+                      pricing:
+                        available: false
+                        priceOnRequest: true
+                        label: null
+                        amount: null
+                        currency: null
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/content/equipment:
+    get:
+      tags: [Public content]
+      summary: List published equipment (informational catalogue)
+      operationId: listEquipment
+      responses:
+        "200":
+          description: Published equipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentResponse"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/content/pricing:
+    get:
+      tags: [Public content]
+      summary: CMS-managed pricing snapshot for services and equipment
+      operationId: listPricing
+      responses:
+        "200":
+          description: Pricing from published CMS fields only
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/content/faqs:
+    get:
+      tags: [Public content]
+      summary: List published FAQs
+      operationId: listFaqs
+      responses:
+        "200":
+          description: Published FAQs
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/content/service-areas:
+    get:
+      tags: [Public content]
+      summary: List service-area / location pages
+      description: Does not imply physical offices unless the page content states that.
+      operationId: listServiceAreas
+      responses:
+        "200":
+          description: Service areas
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/enquiries:
+    post:
+      tags: [Enquiries]
+      summary: Submit a website enquiry
+      operationId: createWebsiteEnquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnquiryRequest"
+            example:
+              name: Alex Example
+              email: alex@example.com
+              phone: "+44 7700 900123"
+              serviceInterest: 360-photo-booth-hire
+              eventDate: "2026-08-15"
+              eventLocation: London
+              guestCount: 120
+              message: Looking for a 360 booth for a wedding reception.
+              turnstileToken: xxxx
+              source: website
+      responses:
+        "200":
+          description: Enquiry delivered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnquirySuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          description: Spam protection failed
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          description: Email provider failure
+        "503":
+          description: Email or spam protection not configured
+  /api/integrations/enquiries:
+    post:
+      tags: [Integrations]
+      summary: Submit an enquiry from an approved integration
+      operationId: createIntegrationEnquiry
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnquiryRequest"
+      responses:
+        "200":
+          description: Enquiry delivered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnquirySuccess"
+        "401":
+          description: Missing or invalid API key
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          description: Integration API or email not configured
+  /api/revalidate:
+    post:
+      tags: [Cache]
+      summary: On-demand cache revalidation
+      operationId: revalidateCache
+      security:
+        - bearerAuth: []
+        - revalidateSecretHeader: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _type:
+                  type: string
+                slug:
+                  oneOf:
+                    - type: string
+                    - type: object
+                      properties:
+                        current:
+                          type: string
+      responses:
+        "200":
+          description: Cache tags/paths revalidated
+        "401":
+          description: Unauthorized
+        "503":
+          description: Secret not configured
+  /api/webhooks/sanity:
+    post:
+      tags: [Cache]
+      summary: Sanity publish webhook → revalidate
+      operationId: sanityPublishWebhook
+      parameters:
+        - name: secret
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Webhook processed
+        "401":
+          description: Unauthorized
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: MIRORI_INTEGRATION_API_KEY or SANITY_REVALIDATE_SECRET
+    revalidateSecretHeader:
+      type: apiKey
+      in: header
+      name: x-mirori-revalidate-secret
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationErrorEnvelope"
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    ServiceUnavailable:
+      description: Dependency not configured or unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          const: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    ValidationErrorEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/ErrorEnvelope"
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                fields:
+                  type: object
+                  additionalProperties:
+                    type: string
+    HealthResponse:
+      type: object
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          properties:
+            service:
+              type: string
+            status:
+              type: string
+            phase:
+              type: integer
+            integrations:
+              type: object
+              additionalProperties:
+                type: string
+    Pricing:
+      type: object
+      properties:
+        available:
+          type: boolean
+        priceOnRequest:
+          type: boolean
+        label:
+          type: [string, "null"]
+        amount:
+          type: [number, "null"]
+        currency:
+          type: [string, "null"]
+    ServicesResponse:
+      type: object
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          properties:
+            count:
+              type: integer
+            items:
+              type: array
+              items:
+                type: object
+    EquipmentResponse:
+      type: object
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          properties:
+            count:
+              type: integer
+            items:
+              type: array
+              items:
+                type: object
+    EnquiryRequest:
+      type: object
+      required: [name, email, message]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        serviceInterest:
+          type: string
+          description: Canonical Mirori service slug
+          enum:
+            - 360-photo-booth-hire
+            - ai-photo-booth-hire
+            - wedding-event-photography
+            - event-equipment-supplies
+        equipmentSlug:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        eventLocation:
+          type: string
+        guestCount:
+          oneOf:
+            - type: integer
+            - type: string
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        source:
+          type: string
+          enum: [website, api, whatsapp]
+        turnstileToken:
+          type: string
+          description: Required for website submissions when Turnstile is configured
+    EnquirySuccess:
+      type: object
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          properties:
+            reference:
+              type: string
+            message:
+              type: string
+            webhookDelivered:
+              type: boolean

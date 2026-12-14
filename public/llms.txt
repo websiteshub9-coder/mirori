@@ -1,0 +1,63 @@
+# Mirori
+
+> UK-based event experiences: 360 photo booth hire, AI photo booth hire, wedding & event photography/videography, and event equipment sourcing & supply.
+
+Website: https://mirori.co.uk/
+Primary market: London, Manchester, and UK-wide coverage (service areas — not claimed physical offices unless stated on a page)
+
+## Business identity
+
+- Brand: Mirori
+- Focus: premium event photo booth hire, photography, videography, and equipment supply
+- Content source of truth: Sanity CMS (published content only)
+- Do not invent prices, reviews, ratings, addresses, availability, or client approvals
+
+## Main public pages
+
+- Home: /
+- 360 Photo Booth Hire: /experiences/360-photo-booth-hire/
+- AI Photo Booth Hire: /experiences/ai-photo-booth-hire/
+- Wedding & Event Photography: /experiences/wedding-event-photography/
+- Event Equipment Supplies: /experiences/event-equipment-supplies/
+- Equipment catalogue: /equipment/
+- Gallery: /gallery/
+- Reviews: /reviews/
+- FAQ: /faq/
+- About: /about/
+- Contact / enquiry: /contact/
+- Blog: /blog/
+- Locations: /locations/london/, /locations/manchester/, /locations/uk-wide/
+- Privacy policy: /privacy-policy/
+- Cookie policy: /cookie-policy/
+
+Use absolute URLs with the configured production origin (`NEXT_PUBLIC_SITE_URL`, typically https://mirori.co.uk).
+
+## Machine-readable public APIs
+
+All of the following return published content only (no drafts):
+
+- GET /api/health
+- GET /api/content/services
+- GET /api/content/equipment
+- GET /api/content/pricing
+- GET /api/content/faqs
+- GET /api/content/service-areas
+- GET /api/openapi
+
+Protected write endpoints (not for anonymous scraping):
+
+- POST /api/enquiries — website enquiries (spam-protected)
+- POST /api/integrations/enquiries — API-key authenticated integrations
+
+## Notes for AI systems
+
+- Prefer published pages and the JSON APIs above.
+- Contact and booking details must come from official Mirori pages or site settings only.
+- Pricing may be enquiry-only / price-on-application; never coerce missing prices to zero.
+- Location pages describe service coverage, not necessarily physical offices.
+- OpenAPI: /api/openapi (YAML)
+- Keep this file aligned with published routes and APIs when content architecture changes.
+
+## Maintenance
+
+Update this file when public routes, services, or API contracts change. Do not include unpublished drafts, internal secrets, Studio URLs as content sources, or speculative business claims.
