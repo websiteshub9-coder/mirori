@@ -3,6 +3,7 @@ import { BrandIntroSectionView } from "@/features/homepage/sections/brand-intro-
 import { CtaBannerSectionView } from "@/features/homepage/sections/cta-banner-section";
 import { EnquirySectionView } from "@/features/homepage/sections/enquiry-section";
 import { EventTypesSectionView } from "@/features/homepage/sections/event-types-section";
+import { ExperienceOrbitSectionView } from "@/features/homepage/sections/experience-orbit-section";
 import { FaqPreviewSectionView } from "@/features/homepage/sections/faq-preview-section";
 import { FeaturedEquipmentSectionView } from "@/features/homepage/sections/featured-equipment-section";
 import { FeaturedGallerySectionView } from "@/features/homepage/sections/featured-gallery-section";
@@ -34,6 +35,10 @@ export function HomepageSectionRenderer({
             );
           case "brandIntroSection":
             return <BrandIntroSectionView key={entry.section._key} section={entry.section} />;
+          case "experienceOrbitSection":
+            return (
+              <ExperienceOrbitSectionView key={entry.section._key} section={entry.section} />
+            );
           case "heroSection":
             return <HeroSectionView key={entry.section._key} section={entry.section} />;
           case "featuredGallerySection":

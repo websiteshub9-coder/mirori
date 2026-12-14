@@ -122,19 +122,19 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
       aria-labelledby={titleId}
       className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-transparent p-0 backdrop:bg-navy-950/85 open:flex"
     >
-      <div className="relative flex h-full w-full flex-col bg-navy-950/95 text-ivory-50">
+      <div className="relative flex h-full w-full flex-col bg-navy-950/95 text-white">
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <p id={titleId} className="truncate font-serif text-lg sm:text-xl">
               {item.title?.trim() || "Gallery"}
             </p>
-            {meta ? <p className="truncate text-xs text-ivory-200">{meta}</p> : null}
+            {meta ? <p className="truncate text-xs text-white/75">{meta}</p> : null}
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-md bg-white/10 px-3 py-2 text-sm hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+            className="shrink-0 rounded-md bg-white/10 px-3 py-2 text-sm hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
           >
             Close
           </button>
@@ -145,7 +145,7 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
             <button
               type="button"
               onClick={() => go(-1)}
-              className="absolute left-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 sm:left-4"
+              className="absolute left-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise sm:left-4"
               aria-label="Previous image"
             >
               Prev
@@ -176,7 +176,7 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
                 priority
               />
             ) : (
-              <p className="text-sm text-ivory-200">Media unavailable</p>
+              <p className="text-sm text-white/75">Media unavailable</p>
             )}
           </div>
 
@@ -184,7 +184,7 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
             <button
               type="button"
               onClick={() => go(1)}
-              className="absolute right-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 sm:right-4"
+              className="absolute right-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise sm:right-4"
               aria-label="Next image"
             >
               Next
@@ -194,12 +194,12 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
 
         <div className="px-4 pb-5 text-center sm:px-6" aria-live="polite">
           {item.caption ? (
-            <p className="mx-auto max-w-2xl text-sm text-ivory-200">{item.caption}</p>
+            <p className="mx-auto max-w-2xl text-sm text-white/75">{item.caption}</p>
           ) : item.description ? (
-            <p className="mx-auto max-w-2xl text-sm text-ivory-200">{item.description}</p>
+            <p className="mx-auto max-w-2xl text-sm text-white/75">{item.description}</p>
           ) : null}
           {items.length > 1 ? (
-            <p className="mt-2 text-xs text-ivory-300">
+            <p className="mt-2 text-xs text-white/60">
               {index! + 1} of {items.length}
             </p>
           ) : null}

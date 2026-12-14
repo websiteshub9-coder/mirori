@@ -72,6 +72,9 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0(@noble/hashes@2.5.0)
+      opentype.js:
+        specifier: ^2.0.2
+        version: 2.0.2
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
@@ -5022,6 +5025,10 @@ packages:
   open@11.0.4:
     resolution: {integrity: sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==}
     engines: {node: '>=20'}
+
+  opentype.js@2.0.2:
+    resolution: {integrity: sha512-LliKRkSHBh8+muxnIv+d+C09WDH8KOJWttdsbRDpekgfSet0KkhbVVFPci+W8D+ijV52VhPvTipL+6FuYL0F+w==}
+    hasBin: true
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -12009,6 +12016,8 @@ snapshots:
       is-inside-container: 1.0.0
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
+
+  opentype.js@2.0.2: {}
 
   optionator@0.9.4:
     dependencies:

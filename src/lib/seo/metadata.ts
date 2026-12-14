@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { getSiteUrl, siteConfig } from "@/config/site";
+import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
 import type { SeoContent } from "@/types/content";
 
 type BuildMetadataInput = {
@@ -29,6 +30,7 @@ export function buildPageMetadata({
     normalizedTitle.startsWith(`${siteConfig.name} |`) ||
     normalizedTitle.endsWith(`| ${siteConfig.name}`);
   const fullTitle = alreadyBranded ? normalizedTitle : `${normalizedTitle} | ${siteConfig.name}`;
+  const blockIndexing = noIndex || isMiroriPreviewMode();
 
   return {
     title: fullTitle,
@@ -52,7 +54,7 @@ export function buildPageMetadata({
       description,
       ...(ogImageUrl ? { images: [ogImageUrl] } : {}),
     },
-    robots: noIndex
+    robots: blockIndexing
       ? { index: false, follow: false }
       : { index: true, follow: true },
   };

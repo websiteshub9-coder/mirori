@@ -21,7 +21,7 @@ export function EquipmentGallery({ mainImage, additionalImages, title }: Props) 
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-[1.25rem] bg-navy-800 text-sm text-ivory-200">
+      <div className="flex aspect-[4/3] items-center justify-center rounded-[1.25rem] bg-navy-800 text-sm text-white/75">
         Image coming soon
       </div>
     );
@@ -50,18 +50,18 @@ export function EquipmentGallery({ mainImage, additionalImages, title }: Props) 
             <button
               type="button"
               onClick={() => go(-1)}
-              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-ivory-50 ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-white ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
               aria-label="Previous image"
             >
               Previous
             </button>
-            <p id={labelId} className="text-xs text-ivory-100" aria-live="polite">
+            <p id={labelId} className="text-xs text-white/80" aria-live="polite">
               Image {active + 1} of {images.length}
             </p>
             <button
               type="button"
               onClick={() => go(1)}
-              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-ivory-50 ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-white ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
               aria-label="Next image"
             >
               Next
@@ -82,8 +82,8 @@ export function EquipmentGallery({ mainImage, additionalImages, title }: Props) 
                 aria-pressed={index === active}
                 aria-label={`Show image ${index + 1}`}
                 className={cn(
-                  "relative h-16 w-20 overflow-hidden rounded-md ring-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
-                  index === active ? "ring-gold-500" : "ring-transparent hover:ring-navy-900/20",
+                  "relative h-16 w-20 overflow-hidden rounded-md ring-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                  index === active ? "ring-neon" : "ring-transparent hover:ring-navy-900/20",
                 )}
               >
                 <CmsImage

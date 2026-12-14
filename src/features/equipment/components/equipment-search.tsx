@@ -18,7 +18,7 @@ export function EquipmentSearch({ value, onChange }: Props) {
         onChange={(event) => onChange(event.target.value)}
         placeholder="Search by name, description or category"
         autoComplete="off"
-        className="w-full rounded-md border border-navy-900/10 bg-white px-4 py-3 text-sm text-navy-900 shadow-[var(--shadow-soft)] placeholder:text-navy-900/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        className="w-full rounded-md border border-navy-900/10 bg-white px-4 py-3 text-sm text-navy-900 shadow-[var(--shadow-soft)] placeholder:text-navy-900/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
       />
     </div>
   );

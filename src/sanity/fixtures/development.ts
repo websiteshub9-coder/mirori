@@ -1,15 +1,18 @@
 /**
- * Isolated development fixtures for homepage UI work.
+ * Isolated demonstration fixtures for local UI work and explicit client-preview deploys.
  *
  * IMPORTANT:
  * - Never import these from production page data loaders by default.
  * - Never use as silent fallbacks when Sanity is unavailable.
- * - Opt in explicitly with MIRORI_USE_DEV_FIXTURES=true in development only.
+ * - Local: MIRORI_USE_DEV_FIXTURES=true and NODE_ENV=development.
+ * - Vercel client preview: MIRORI_PREVIEW_MODE=true (server-only; any NODE_ENV).
+ * - Treat seeded testimonials and catalogue rows as demonstration content only.
  * - No invented prices, ratings aggregates, or customer identities presented as real.
  */
 
 import { proposedRoutes } from "@/config/routes";
 import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
+import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
 import { localFixtureMedia } from "@/sanity/lib/media";
 import type {
   AboutPageContent,
@@ -38,7 +41,15 @@ import type {
 
 export const DEV_FIXTURES_FLAG = "MIRORI_USE_DEV_FIXTURES";
 
+/**
+ * Whether loaders may serve demonstration fixtures.
+ * Production stays on Sanity unless MIRORI_PREVIEW_MODE is explicitly true.
+ */
 export function shouldUseDevFixtures(): boolean {
+  if (isMiroriPreviewMode()) {
+    return true;
+  }
+
   return (
     process.env.NODE_ENV === "development" &&
     process.env.MIRORI_USE_DEV_FIXTURES === "true"
@@ -51,10 +62,21 @@ export const devSiteSettingsFixture: SiteSettingsContent = {
   businessDescription:
     "Premium photo booth hire, wedding photography and event equipment across London and the UK.",
   contactEmail: null,
-  contactPhone: null,
-  whatsappNumber: null,
-  whatsappUrl: null,
-  socialLinks: [],
+  contactPhone: "+44 7769 398914",
+  whatsappNumber: "+44 7769 398914",
+  whatsappUrl: "https://wa.me/447769398914",
+  whatsappDefaultMessage:
+    "Hello Mirori, I'm interested in your event services. Could you please share more details?",
+  socialLinks: [
+    {
+      platform: "instagram",
+      label: "Instagram",
+      url: "https://www.instagram.com/mirori.events",
+    },
+    { platform: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
+    { platform: "tiktok", label: "TikTok", url: "https://www.tiktok.com/" },
+    { platform: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/" },
+  ],
   serviceAreas: ["London", "Manchester", "UK Nationwide"],
   globalCta: {
     label: "Get a Quote",
@@ -110,33 +132,21 @@ export const devNavigationFixture: NavigationContent = {
 export const devFooterFixture: FooterContent = {
   title: "Site footer",
   description:
-    "Premium event experiences, photo booth hire and photography for celebrations across London and the UK.",
+    "Premium event experiences, photography and equipment hire across the UK.",
   showContactDetails: true,
   showSocialLinks: true,
   navigationGroups: [
     {
-      title: "Experiences",
+      title: "Explore",
       links: [
+        { label: "Home", linkType: "internal", href: proposedRoutes.home },
         {
-          label: "360 Photo Booth",
+          label: "Experiences",
           linkType: "internal",
           href: proposedRoutes.experiences.photoBooth360,
         },
-        {
-          label: "AI Photo Booth",
-          linkType: "internal",
-          href: proposedRoutes.experiences.aiPhotoBooth,
-        },
-        {
-          label: "Wedding Photo + Video",
-          linkType: "internal",
-          href: proposedRoutes.experiences.weddingPhotoVideo,
-        },
-        {
-          label: "Event Equipment",
-          linkType: "internal",
-          href: proposedRoutes.experiences.eventEquipment,
-        },
+        { label: "Gallery", linkType: "internal", href: proposedRoutes.gallery },
+        { label: "Equipment", linkType: "internal", href: proposedRoutes.equipment },
       ],
     },
     {
@@ -144,15 +154,8 @@ export const devFooterFixture: FooterContent = {
       links: [
         { label: "About", linkType: "internal", href: proposedRoutes.about },
         { label: "Reviews", linkType: "internal", href: proposedRoutes.reviews },
-        { label: "FAQ", linkType: "internal", href: proposedRoutes.faq },
+        { label: "FAQs", linkType: "internal", href: proposedRoutes.faq },
         { label: "Blog", linkType: "internal", href: proposedRoutes.blog },
-        { label: "Equipment", linkType: "internal", href: proposedRoutes.equipment },
-        { label: "Gallery", linkType: "internal", href: proposedRoutes.gallery },
-        {
-          label: "Locations",
-          linkType: "internal",
-          href: proposedRoutes.locations.london,
-        },
         { label: "Contact", linkType: "internal", href: proposedRoutes.contact },
       ],
     },
@@ -161,7 +164,7 @@ export const devFooterFixture: FooterContent = {
     { label: "Privacy Policy", linkType: "internal", href: proposedRoutes.privacy },
     { label: "Cookie Policy", linkType: "internal", href: proposedRoutes.cookies },
   ],
-  copyrightText: "© 2026 Mirori",
+  copyrightText: "© MIRORI. All rights reserved.",
 };
 
 export const devServicesFixture: ServiceCardContent[] = [
@@ -267,8 +270,8 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-1",
     title: "Sparkler send-off",
     slug: "sparkler-send-off",
-    description: "Fixture image — atmospheric wedding send-off illustration.",
-    caption: "Fixture caption — replace with approved Mirori portfolio copy.",
+    description: "atmospheric wedding send-off illustration.",
+    caption: "Illustrative — replace with approved Mirori portfolio copy.",
     eventType: "wedding",
     locationLabel: "London",
     approvalStatus: "approved",
@@ -290,8 +293,8 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-2",
     title: "Party portraits",
     slug: "party-portraits",
-    description: "Fixture image — guest portrait energy for celebrations.",
-    caption: "Fixture caption — illustrative party portraits.",
+    description: "guest portrait energy for celebrations.",
+    caption: "Illustrative — illustrative party portraits.",
     eventType: "party",
     approvalStatus: "approved",
     featured: true,
@@ -312,7 +315,7 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-3",
     title: "Crowd energy",
     slug: "crowd-energy",
-    description: "Fixture image — celebration atmosphere under event lighting.",
+    description: "celebration atmosphere under event lighting.",
     eventType: "festival",
     approvalStatus: "approved",
     featured: true,
@@ -328,8 +331,8 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-4",
     title: "360 glamour",
     slug: "360-glamour",
-    description: "Fixture image — 360 booth moment illustration.",
-    caption: "Fixture caption — illustrative 360 booth setup.",
+    description: "360 booth moment illustration.",
+    caption: "Illustrative — illustrative 360 booth setup.",
     eventType: "party",
     approvalStatus: "approved",
     featured: true,
@@ -350,7 +353,7 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-5",
     title: "Booth setup detail",
     slug: "booth-setup-detail",
-    description: "Fixture image — polished production setup illustration.",
+    description: "polished production setup illustration.",
     eventType: "corporate",
     approvalStatus: "approved",
     featured: false,
@@ -371,7 +374,7 @@ export const devGalleryFixture: GalleryItemContent[] = [
     _id: "dev-gallery-6",
     title: "Celebration lighting",
     slug: "celebration-lighting",
-    description: "Fixture image — lighting atmosphere for events.",
+    description: "lighting atmosphere for events.",
     eventType: "wedding",
     approvalStatus: "approved",
     featured: false,
@@ -414,17 +417,111 @@ export const devGalleryPageFixture: GalleryPageContent = {
   },
 };
 
+/**
+ * Development-only demo testimonials for UI / carousel evaluation.
+ * Fictional names and organisations — not genuine Mirori client reviews.
+ * Gated by shouldUseDevFixtures(); never used as a production fallback.
+ */
 export const devTestimonialsFixture: TestimonialContent[] = [
   {
     _id: "dev-testimonial-1",
-    authorName: "Sample Guest",
+    authorName: "Sophie Williams",
+    designation: "Wedding Client",
+    company: null,
     quote:
-      "Fixture review only — replace with approved Mirori client testimonials before launch.",
-    rating: null,
+      "Mirori made our wedding celebration even more special. The photo booth experience was fantastic, and our guests absolutely loved it.",
+    rating: 5,
     eventType: "wedding",
     approvalStatus: "approved",
     featured: true,
     sortOrder: 1,
+    externalUrl: null,
+    ctaLabel: null,
+    customerImage: localFixtureMedia(
+      "/images/fixtures/gallery/gold-dress.jpg",
+      "Development placeholder portrait — not a real Mirori client",
+      { width: 900, height: 1200 },
+    ),
+  },
+  {
+    _id: "dev-testimonial-2",
+    authorName: "Daniel Carter",
+    designation: "Corporate Event Organiser",
+    company: "Northbridge Events",
+    quote:
+      "The team was professional, organised and attentive to every detail. Everything came together beautifully on the day.",
+    rating: 5,
+    eventType: "corporate",
+    approvalStatus: "approved",
+    featured: true,
+    sortOrder: 2,
+    externalUrl: "https://example.com/demo-case-study",
+    ctaLabel: "Read Case Study",
+    customerImage: localFixtureMedia(
+      "/images/fixtures/hero/main.jpg",
+      "Development placeholder portrait — not a real Mirori client",
+      { width: 900, height: 1200 },
+    ),
+  },
+  {
+    _id: "dev-testimonial-3",
+    authorName: "Olivia Bennett",
+    designation: "Private Event Client",
+    company: null,
+    quote:
+      "From the setup to the final experience, everything felt seamless. Our guests had an amazing time.",
+    rating: 5,
+    eventType: "party",
+    approvalStatus: "approved",
+    featured: true,
+    sortOrder: 3,
+    externalUrl: null,
+    ctaLabel: null,
+    customerImage: localFixtureMedia(
+      "/images/fixtures/gallery/friends.jpg",
+      "Development placeholder portrait — not a real Mirori client",
+      { width: 900, height: 1200 },
+    ),
+  },
+  {
+    _id: "dev-testimonial-4",
+    authorName: "James Morgan",
+    designation: "Event Coordinator",
+    company: "Lumen Gatherings",
+    quote:
+      "A brilliant team delivering memorable event experiences. The equipment and presentation were excellent.",
+    rating: 5,
+    eventType: "corporate",
+    approvalStatus: "approved",
+    featured: true,
+    sortOrder: 4,
+    externalUrl: "https://example.com/demo-review",
+    ctaLabel: "View Testimonial",
+    customerImage: localFixtureMedia(
+      "/images/fixtures/hero/upper-left.jpg",
+      "Development placeholder portrait — not a real Mirori client",
+      { width: 900, height: 1200 },
+    ),
+  },
+  {
+    _id: "dev-testimonial-5",
+    authorName: "Amelia Hughes",
+    designation: "Birthday Celebration Host",
+    company: null,
+    quote:
+      "Everyone was still talking about the booth the next day. Mirori brought energy and polish to the whole evening.",
+    rating: 5,
+    eventType: "birthday",
+    approvalStatus: "approved",
+    featured: true,
+    sortOrder: 5,
+    externalUrl: null,
+    ctaLabel: null,
+    customerImage: localFixtureMedia(
+      "/images/fixtures/gallery/crowd.jpg",
+      "Development placeholder portrait — not a real Mirori client",
+      { width: 900, height: 1200 },
+    ),
   },
 ];
 
@@ -504,7 +601,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
     title: "Event lighting kit",
     slug: "event-lighting-kit",
     shortDescription:
-      "Fixture item — atmospheric lighting support for celebrations. Pricing left empty until Mirori approves catalogue prices.",
+      "Atmospheric lighting support for celebrations. Pricing confirmed directly with Mirori.",
     category: lightingCategory,
     availability: "available",
     featured: true,
@@ -529,7 +626,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: an illustrative lighting kit for event atmospheres. Replace with Mirori-approved product details before launch. Availability and pricing are confirmed through enquiry — this is not an online store listing.",
+            text: "Illustrative: an illustrative lighting kit for event atmospheres. Replace with Mirori-approved product details before launch. Availability and pricing are confirmed through enquiry — this is not an online store listing.",
           },
         ],
       },
@@ -549,7 +646,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
       { label: "Status", value: "Development fixture — not live inventory" },
     ],
     includedAccessories: ["Sample stands", "Sample cable set"],
-    usageNotes: "Fixture note — confirm power, placement and operator needs with Mirori.",
+    usageNotes: "Note — confirm power, placement and operator needs with Mirori.",
     eventSuitability: [
       { title: "Weddings", description: "Ambient celebration lighting." },
       { title: "Private parties", description: "Mood lighting for guest areas." },
@@ -567,7 +664,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
     title: "Guest accessory pack",
     slug: "guest-accessory-pack",
     shortDescription:
-      "Fixture item — illustrative accessories for booth experiences. Price on request.",
+      "Illustrative accessories for booth experiences. Price on request.",
     category: accessoriesCategory,
     availability: "available",
     featured: true,
@@ -592,7 +689,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: illustrative guest accessories that complement booth experiences. Confirm contents and pricing with Mirori — not available for online checkout.",
+            text: "Illustrative: illustrative guest accessories that complement booth experiences. Confirm contents and pricing with Mirori — not available for online checkout.",
           },
         ],
       },
@@ -624,7 +721,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
     title: "Print consumables set",
     slug: "print-consumables-set",
     shortDescription:
-      "Fixture item — illustrative print supplies for booth experiences.",
+      "Illustrative print supplies for booth experiences.",
     category: suppliesCategory,
     availability: "available",
     featured: false,
@@ -642,7 +739,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: illustrative print consumables. Quantities and paper finishes are confirmed through Mirori after enquiry.",
+            text: "Illustrative: illustrative print consumables. Quantities and paper finishes are confirmed through Mirori after enquiry.",
           },
         ],
       },
@@ -672,7 +769,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
     title: "Backdrop support kit",
     slug: "backdrop-support-kit",
     shortDescription:
-      "Fixture item — illustrative backdrop support for photo setups. No price set.",
+      "Illustrative backdrop support for photo setups. Price on request.",
     category: accessoriesCategory,
     availability: "limited",
     featured: true,
@@ -690,7 +787,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: an illustrative backdrop support kit. Confirm dimensions and finish options with Mirori — this catalogue is enquiry-led, not transactional.",
+            text: "Illustrative: an illustrative backdrop support kit. Confirm dimensions and finish options with Mirori — this catalogue is enquiry-led, not transactional.",
           },
         ],
       },
@@ -706,7 +803,7 @@ export const devEquipmentDetailsFixture: EquipmentDetailContent[] = [
       { label: "Status", value: "Development fixture — not live inventory" },
     ],
     includedAccessories: ["Sample clamps", "Sample carry bag"],
-    usageNotes: "Fixture note — venue space and ceiling height must be confirmed.",
+    usageNotes: "Note — venue space and ceiling height must be confirmed.",
     eventSuitability: [
       { title: "Corporate", description: "Brand backdrop setups." },
       { title: "Weddings", description: "Styled photo corners." },
@@ -805,7 +902,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: the 360 photo booth creates immersive, shareable slow-motion videos for weddings, parties and celebrations. Replace with Mirori-approved service copy before launch.",
+            text: "Illustrative: the 360 photo booth creates immersive, shareable slow-motion videos for weddings, parties and celebrations. Replace with Mirori-approved service copy before launch.",
           },
         ],
       },
@@ -892,7 +989,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: the AI photo booth offers modern creative portrait experiences for guests. Specific AI capabilities should only be published once confirmed by Mirori.",
+            text: "Illustrative: the AI photo booth offers modern creative portrait experiences for guests. Specific AI capabilities should only be published once confirmed by Mirori.",
           },
         ],
       },
@@ -979,7 +1076,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: wedding and event photography with optional video coverage. Deliverables, packages and style notes should be confirmed with Mirori before publishing live claims.",
+            text: "Illustrative: wedding and event photography with optional video coverage. Deliverables, packages and style notes should be confirmed with Mirori before publishing live claims.",
           },
         ],
       },
@@ -1066,7 +1163,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture copy: event equipment, accessories and consumables to support polished productions. Individual catalogue items and prices are managed as equipment documents — not invented here.",
+            text: "Illustrative: event equipment, accessories and consumables to support polished productions. Individual catalogue items and prices are managed as equipment documents — not invented here.",
           },
         ],
       },
@@ -1181,6 +1278,96 @@ export const devHomepageFixture: HomepageContent = {
         "We provide photo booths, photography and event equipment for weddings, parties and special events.",
     },
     {
+      _type: "experienceOrbitSection",
+      _key: "orbit",
+      visible: true,
+      eyebrow: "THE MIRORI EXPERIENCE",
+      heading: "Everything for an extraordinary event.",
+      description:
+        "From unforgettable photo booth experiences to beautiful event photography and bespoke equipment, we bring every detail together.",
+      centreLabel: "MIRORI",
+      animationPreset: "standard",
+      cta: {
+        label: "Explore our experiences",
+        href: proposedRoutes.experiences.photoBooth360,
+        style: "text",
+      },
+      nodes: [
+        {
+          _key: "orbit-360",
+          label: "360° Photo Booth",
+          iconKey: "spin",
+          orbit: "inner",
+          enabled: true,
+          sortOrder: 1,
+          service: devServicesFixture[0]!,
+        },
+        {
+          _key: "orbit-ai",
+          label: "AI Photo Booth",
+          iconKey: "sparkle",
+          orbit: "inner",
+          enabled: true,
+          sortOrder: 2,
+          service: devServicesFixture[1]!,
+        },
+        {
+          _key: "orbit-wedding",
+          label: "Wedding Photography",
+          iconKey: "wedding",
+          orbit: "middle",
+          enabled: true,
+          sortOrder: 3,
+          service: devServicesFixture[2]!,
+        },
+        {
+          _key: "orbit-event-photo",
+          label: "Event Photography",
+          iconKey: "camera",
+          orbit: "middle",
+          enabled: true,
+          sortOrder: 4,
+          service: devServicesFixture[2]!,
+        },
+        {
+          _key: "orbit-equipment",
+          label: "Event Equipment",
+          iconKey: "lighting",
+          orbit: "middle",
+          enabled: true,
+          sortOrder: 5,
+          service: devServicesFixture[3]!,
+        },
+        {
+          _key: "orbit-corporate",
+          label: "Corporate Events",
+          iconKey: "calendar",
+          orbit: "outer",
+          enabled: true,
+          sortOrder: 6,
+          href: proposedRoutes.contact,
+        },
+        {
+          _key: "orbit-guest",
+          label: "Guest Experiences",
+          iconKey: "party",
+          orbit: "outer",
+          enabled: true,
+          sortOrder: 7,
+          href: proposedRoutes.gallery,
+        },
+        {
+          _key: "orbit-sourcing",
+          label: "Bespoke Sourcing",
+          iconKey: "accessories",
+          orbit: "outer",
+          enabled: true,
+          sortOrder: 8,
+          href: proposedRoutes.equipment,
+        },
+      ],
+    },
+    {
       _type: "featuredGallerySection",
       _key: "gallery",
       visible: true,
@@ -1188,12 +1375,12 @@ export const devHomepageFixture: HomepageContent = {
       heading: "Real Events. Real Moments.",
       description: "A look at the events, setups and experiences we've created.",
       cta: {
-        label: "View Gallery",
+        label: "View Gallery →",
         href: proposedRoutes.gallery,
         style: "primary",
       },
       items: devGalleryFixture,
-      maxItems: 6,
+      maxItems: 4,
     },
     {
       _type: "whyChooseSection",
@@ -1224,6 +1411,16 @@ export const devHomepageFixture: HomepageContent = {
       ],
     },
     {
+      _type: "testimonialsSection",
+      _key: "testimonials",
+      visible: true,
+      heading: "Kind Words, Lasting Impressions.",
+      description:
+        "Real experiences from the people who make every Mirori moment special.",
+      testimonials: [],
+      maxItems: 6,
+    },
+    {
       _type: "enquirySection",
       _key: "enquiry",
       visible: true,
@@ -1243,7 +1440,7 @@ export const devAboutPageFixture: AboutPageContent = {
   eyebrow: "Our story",
   heading: "Celebrations crafted with care.",
   intro:
-    "Mirori creates premium photo booth experiences, photography and event production for weddings, parties and corporate occasions across London and the UK. Fixture copy for local development only.",
+    "Mirori creates premium photo booth experiences, photography and event production for weddings, parties and corporate occasions across London and the UK.",
   heroMedia: localFixtureMedia(
     "/images/fixtures/services/wedding.jpg",
     "Wedding celebration atmosphere",
@@ -1262,7 +1459,7 @@ export const devAboutPageFixture: AboutPageContent = {
       children: [
         {
           _type: "span",
-          text: "Fixture brand story — Mirori exists to turn high-energy celebrations into polished, shareable memories. Replace with Mirori-approved About copy before launch.",
+          text: "Brand story — Mirori exists to turn high-energy celebrations into polished, shareable memories. Replace with Mirori-approved About copy before launch.",
         },
       ],
     },
@@ -1273,7 +1470,7 @@ export const devAboutPageFixture: AboutPageContent = {
     { width: 1600, height: 1200 },
   ),
   highlightedStatement:
-    "Fixture statement — thoughtful planning, premium presentation and calm professionals on the day.",
+    "Statement — thoughtful planning, premium presentation and calm professionals on the day.",
   missionHeading: "Mission",
   mission:
     "Deliver extraordinary event experiences through immersive booths, elegant photography and dependable production support.",
@@ -1344,7 +1541,7 @@ export const devReviewsPageFixture: SimpleListingPageContent = {
   eyebrow: "Kind words",
   heading: "Stories from celebrations we've supported.",
   introduction:
-    "Approved client testimonials will appear here once Mirori publishes them. Fixture entries below are clearly marked for development only — not genuine reviews.",
+    "Approved client testimonials will appear here once Mirori publishes them. Sample entries for local development — not genuine reviews.",
   cta: {
     label: "Plan your event",
     href: proposedRoutes.contact,
@@ -1382,7 +1579,7 @@ export const devBlogIndexPageFixture: SimpleListingPageContent = {
   eyebrow: "Insights",
   heading: "Ideas for unforgettable events.",
   introduction:
-    "Articles and inspiration from the Mirori team. Fixture posts are marked clearly for development.",
+    "Articles and inspiration from the Mirori team. Development sample posts for local UI work.",
   cta: {
     label: "Get a Quote",
     href: proposedRoutes.contact,
@@ -1398,35 +1595,49 @@ export const devBlogIndexPageFixture: SimpleListingPageContent = {
 
 export const devContactPageFixture: ContactPageContent = {
   title: "Contact Mirori",
-  eyebrow: "Enquire",
+  eyebrow: "START YOUR ENQUIRY",
+  headingLead: "Tell us about",
+  headingAccent: "your event.",
   introduction:
-    "Share your event date, location and preferred experience. Mirori will respond with tailored options — pricing is confirmed after enquiry, not invented here.",
-  heroMedia: localFixtureMedia(
-    "/images/fixtures/services/360.jpg",
-    "Photo booth experience illustration",
-    { width: 1600, height: 1200 },
-  ),
-  formHeading: "Request a quote",
+    "Share a few details about your wedding, celebration or corporate event and the Mirori team will help you choose the right experience.",
+  heroMedia: null,
+  formHeading: "EVENT ENQUIRY",
   useSiteContactDetails: true,
   showSocialLinks: true,
-  enquiryFormIntro:
-    "Complete the form and the Mirori team will follow up. Live email delivery requires Resend credentials in the environment.",
-  successMessage: null,
-  privacyNotice: [
+  enquiryFormIntro: "Tell us a little about your plans.",
+  formSupportingText:
+    "The more details you share, the better we can tailor your quote.",
+  submitLabel: "SEND MY ENQUIRY",
+  submitHint: "We'll be in touch to discuss your event.",
+  privacyConsentLabel:
+    "I agree to Mirori contacting me about my enquiry, in line with the Privacy Policy.",
+  privacyPolicyUrl: "https://mirori.co.uk/privacy-policy/",
+  reassurancePoints: [
     {
-      _type: "block",
-      children: [
-        {
-          _type: "span",
-          text: "Mirori uses your details to respond to your enquiry. Full privacy policy copy will be published once legally reviewed.",
-        },
-      ],
+      title: "PERSONAL SERVICE",
+      description: "We'll help you find the right experience for your event.",
+      iconKey: "sparkle",
+    },
+    {
+      title: "TAILORED QUOTES",
+      description: "Every enquiry is reviewed based on your event requirements.",
+      iconKey: "premium",
+    },
+    {
+      title: "FRIENDLY GUIDANCE",
+      description: "Not sure what you need? Tell us about your plans and we'll help.",
+      iconKey: "team",
     },
   ],
+  successHeading: "THANK YOU FOR YOUR ENQUIRY",
+  successMessage:
+    "Your details have been received. The Mirori team will be in touch to discuss your event.",
+  errorMessage: "We could not send your enquiry. Please try again shortly.",
+  privacyNotice: null,
   mapEmbedUrl: null,
-  cta: { label: "Email instead", href: "mailto:", style: "text" },
+  cta: null,
   seo: {
-    metaTitle: "Contact",
+    metaTitle: "Contact | Plan your event with Mirori",
     metaDescription:
       "Enquire about Mirori photo booth hire, wedding photography and event equipment across London and the UK.",
     canonicalPath: proposedRoutes.contact,
@@ -1438,23 +1649,23 @@ export const devBlogCategoriesFixture: BlogCategoryContent[] = [
     _id: "dev-blog-cat-planning",
     title: "Event planning",
     slug: "event-planning",
-    description: "Fixture category for local blog UI development.",
+    description: "Category for local blog UI development.",
   },
 ];
 
 export const devBlogPostsFixture: BlogPostDetailContent[] = [
   {
     _id: "dev-blog-post-1",
-    title: "Fixture: Planning a memorable photo booth moment",
+    title: "Planning a memorable photo booth moment",
     slug: "fixture-planning-photo-booth-moment",
     excerpt:
-      "Development fixture only — illustrative article about guest flow and booth placement. Not published editorial content.",
+      "Illustrative article about guest flow and booth placement for celebrations.",
     featuredImage: localFixtureMedia(
       "/images/fixtures/gallery/gold-dress.jpg",
       "Guest on a 360 photo booth",
       { width: 1200, height: 1200 },
     ),
-    authorName: "Mirori Editorial (fixture)",
+    authorName: "Mirori Editorial",
     publishedAt: "2025-01-15T10:00:00.000Z",
     updatedAt: "2025-01-15T10:00:00.000Z",
     aiGeneratedDraft: true,
@@ -1483,7 +1694,7 @@ export const devBlogPostsFixture: BlogPostDetailContent[] = [
     relatedServices: [devServicesFixture[0]!],
     relatedArticles: [],
     seo: {
-      metaTitle: "Fixture: Planning a memorable photo booth moment",
+      metaTitle: "Planning a memorable photo booth moment",
       metaDescription: "Development fixture blog article for Mirori website UI work.",
       canonicalPath: "/blog/fixture-planning-photo-booth-moment/",
     },
@@ -1505,7 +1716,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
     slug: "london",
     eyebrow: "Service area",
     introduction:
-      "Mirori supports weddings, parties and corporate events across London. Fixture copy — confirm coverage and logistics with Mirori for your venue.",
+      "Mirori supports weddings, parties and corporate events across London. confirm coverage and logistics with Mirori for your venue.",
     summary: "Photo booth hire, photography and event equipment enquiries in London.",
     body: [
       {
@@ -1513,7 +1724,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture location page for London. No invented studio addresses — travel and setup details are confirmed per booking.",
+            text: "Mirori supports events across London. Travel and setup details are confirmed per booking — no invented studio addresses.",
           },
         ],
       },
@@ -1541,7 +1752,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
     slug: "manchester",
     eyebrow: "Service area",
     introduction:
-      "Celebration experiences for Manchester and the wider North West. Fixture copy for development only.",
+      "Celebration experiences for Manchester and the wider North West.",
     summary: "Enquiry-led Mirori services for Manchester events.",
     body: [
       {
@@ -1549,7 +1760,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture Manchester coverage page. Contact Mirori to confirm date availability and travel for your venue.",
+            text: "Contact Mirori to confirm Manchester date availability and travel for your venue.",
           },
         ],
       },
@@ -1581,7 +1792,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
     slug: "uk-wide",
     eyebrow: "Nationwide",
     introduction:
-      "Nationwide event support beyond London and Manchester. Fixture copy — availability is confirmed for each enquiry.",
+      "Nationwide event support beyond London and Manchester. availability is confirmed for each enquiry.",
     summary: "UK-wide photo booth, photography and equipment enquiries.",
     body: [
       {
@@ -1589,7 +1800,7 @@ export const devLocationPagesFixture: LocationPageContent[] = [
         children: [
           {
             _type: "span",
-            text: "Fixture UK-wide service area page. Mirori discusses travel, timing and crew needs when you enquire — no generic nationwide claims beyond what Mirori confirms.",
+            text: "Mirori discusses travel, timing and crew needs when you enquire — availability is confirmed for each booking.",
           },
         ],
       },

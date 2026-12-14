@@ -1,12 +1,14 @@
 import { jsonOk } from "@/lib/api/responses";
 import { isEmailConfigured } from "@/lib/email";
+import { isAnalyticsEnabled } from "@/lib/analytics";
+import { isR2Configured } from "@/lib/media/r2-env";
+import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
+import { isIntegrationApiKeyConfigured } from "@/lib/security/integration-key";
 import { isSharedRateLimitConfigured } from "@/lib/security/rate-limit";
 import { isTurnstileConfigured } from "@/lib/security/turnstile";
 import { isEnquiryWebhookConfigured } from "@/lib/webhooks/dispatch";
-import { isAnalyticsEnabled } from "@/lib/analytics";
-import { isIntegrationApiKeyConfigured } from "@/lib/security/integration-key";
-import { isR2Configured } from "@/lib/media/r2-env";
 import { isSanityConfigured } from "@/sanity/env";
+import { shouldUseDevFixtures } from "@/sanity/fixtures/development";
 
 export async function GET() {
   return jsonOk({
@@ -14,6 +16,8 @@ export async function GET() {
     status: "ok",
     phase: 4,
     timestamp: new Date().toISOString(),
+    previewMode: isMiroriPreviewMode(),
+    usingDemonstrationFixtures: shouldUseDevFixtures(),
     integrations: {
       sanity: isSanityConfigured() ? "configured" : "pending",
       r2: isR2Configured() ? "configured" : "pending",

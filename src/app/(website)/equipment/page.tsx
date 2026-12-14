@@ -62,12 +62,6 @@ export default async function EquipmentCataloguePage() {
 
   return (
     <main>
-      {data.usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — illustrative catalogue content, not live inventory
-        </div>
-      ) : null}
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

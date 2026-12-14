@@ -71,21 +71,24 @@ export function CookieConsentBanner({ copy }: Props) {
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="mx-auto max-w-3xl rounded-[1.1rem] border border-white/20 bg-navy-text p-5 text-white shadow-[0_20px_60px_rgba(16,38,75,0.35)] sm:p-6">
-        <h2 id={titleId} className="font-serif text-xl text-white sm:text-2xl">
+      <div className="mx-auto max-w-3xl rounded-[1.1rem] border border-subtle-border bg-white p-5 text-navy-text shadow-[var(--shadow-elevated)] sm:p-6">
+        <h2 id={titleId} className="font-serif text-xl text-navy-text sm:text-2xl">
           {title}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/85">{message}</p>
-        <p className="mt-2 text-xs text-white/70">
+        <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text">{message}</p>
+        <p className="mt-2 font-sans text-xs text-secondary-text">
           Read our{" "}
-          <Link className="text-turquoise underline-offset-2 hover:underline" href={proposedRoutes.cookies}>
+          <Link
+            className="font-medium text-turquoise underline-offset-2 hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+            href={proposedRoutes.cookies}
+          >
             cookie policy
           </Link>
           . This banner alone is not legal advice — final policy wording needs client approval.
         </p>
 
         {manageOpen ? (
-          <div className="mt-5 space-y-3 rounded-lg bg-white/10 p-4">
+          <div className="mt-5 space-y-3 rounded-lg border border-subtle-border bg-pale-blue/70 p-4">
             <PreferenceRow
               label="Necessary"
               description="Required for security, form delivery, and basic site function."
@@ -107,14 +110,14 @@ export function CookieConsentBanner({ copy }: Props) {
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
-                className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 text-sm font-semibold text-white"
+                className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-text shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                 onClick={() => persist(draft)}
               >
                 Save preferences
               </button>
               <button
                 type="button"
-                className="inline-flex h-10 items-center rounded-full border border-white/30 px-5 text-sm text-white hover:border-white"
+                className="inline-flex h-10 items-center rounded-full border border-subtle-border bg-white px-5 font-sans text-sm font-medium text-navy-text transition hover:border-neon/40 hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                 onClick={() => setManageOpen(false)}
               >
                 Cancel
@@ -125,21 +128,21 @@ export function CookieConsentBanner({ copy }: Props) {
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 text-sm font-semibold text-white"
+              className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-text shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => persist(acceptAllConsent().categories)}
             >
               {acceptLabel}
             </button>
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-full border border-white/30 px-5 text-sm text-white hover:border-white"
+              className="inline-flex h-10 items-center rounded-full border border-chefchaouen/35 bg-white px-5 font-sans text-sm font-medium text-navy-text transition hover:border-neon hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => persist(rejectNonEssentialConsent().categories)}
             >
               {declineLabel}
             </button>
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-full px-3 text-sm text-turquoise underline-offset-2 hover:underline"
+              className="inline-flex h-10 items-center rounded-full px-3 font-sans text-sm font-medium text-turquoise underline-offset-2 transition hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => {
                 setDraft(consent?.categories ?? DEFAULT_CONSENT);
                 setManageOpen(true);
@@ -168,7 +171,7 @@ function PreferenceRow({
   onChange?: (value: boolean) => void;
 }) {
   return (
-    <label className="flex items-start gap-3 text-sm">
+    <label className="flex items-start gap-3 font-sans text-sm">
       <input
         type="checkbox"
         className="mt-1 h-4 w-4 accent-turquoise"
@@ -177,8 +180,8 @@ function PreferenceRow({
         onChange={(event) => onChange?.(event.target.checked)}
       />
       <span>
-        <span className="font-medium text-white">{label}</span>
-        <span className="mt-0.5 block text-xs text-white/70">{description}</span>
+        <span className="font-medium text-navy-text">{label}</span>
+        <span className="mt-0.5 block text-xs text-secondary-text">{description}</span>
       </span>
     </label>
   );

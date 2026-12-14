@@ -104,6 +104,17 @@ export const serviceCardFields = /* groq */ `
   seo{${seoFields}}
 `;
 
+export const orbitNodeFields = /* groq */ `
+  _key,
+  label,
+  iconKey,
+  orbit,
+  enabled,
+  sortOrder,
+  href,
+  service->{${serviceCardFields}}
+`;
+
 export const galleryCategoryFields = /* groq */ `
   _id,
   title,
@@ -147,6 +158,8 @@ export const galleryItemCardFields = /* groq */ `
 export const testimonialCardFields = /* groq */ `
   _id,
   authorName,
+  designation,
+  company,
   quote,
   rating,
   eventType,
@@ -155,6 +168,8 @@ export const testimonialCardFields = /* groq */ `
   featured,
   sortOrder,
   approvalStatus,
+  externalUrl,
+  ctaLabel,
   customerImage{${mediaRefFields}},
   relatedService->{
     _id,

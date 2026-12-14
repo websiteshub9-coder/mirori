@@ -19,8 +19,7 @@ type Props = {
 export function BlogIndexTemplate({
   page,
   posts,
-  categories,
-  usingFixtures = false,
+  categories
 }: Props) {
   const heading = page.heading?.trim() || page.title?.trim() || "Blog";
   const closingCta = page.cta ?? {
@@ -31,13 +30,7 @@ export function BlogIndexTemplate({
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — fixture articles marked in the grid
-        </div>
-      ) : null}
-
-      <PageHero
+<PageHero
         eyebrow={page.eyebrow}
         heading={heading}
         introduction={page.introduction}
@@ -53,15 +46,15 @@ export function BlogIndexTemplate({
         </div>
       </section>
 
-      <section className="bg-navy-900 text-ivory-50">
+      <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
         <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
           <SectionHeading
             heading="Planning an event?"
             description="Share your brief with Mirori for tailored photo booth, photography or equipment options."
-            tone="dark"
+            tone="light"
           />
           <div className="mt-6">
-            <ButtonLink cta={closingCta} />
+            <ButtonLink cta={closingCta} tone="onLight" />
           </div>
         </div>
       </section>

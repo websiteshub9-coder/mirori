@@ -48,3 +48,6 @@ next-env.d.ts
 
 # OS
 .DS_Store
+
+# Local font files used only to regenerate brand SVGs
+/scripts/tmp-fonts/

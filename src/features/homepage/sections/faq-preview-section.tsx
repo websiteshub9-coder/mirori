@@ -10,7 +10,7 @@ export function FaqPreviewSectionView({ section, faqs }: Props) {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="bg-ivory-100 py-16 sm:py-20">
+    <section className="bg-pale-blue py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 lg:px-10">
         <SectionHeading
           heading={section.heading}
@@ -23,12 +23,12 @@ export function FaqPreviewSectionView({ section, faqs }: Props) {
           {faqs.map((faq) => (
             <details
               key={faq._id}
-              className="group rounded-[0.9rem] border border-ivory-200 bg-white px-5 py-4 shadow-[var(--shadow-soft)] open:shadow-[var(--shadow-elevated)]"
+              className="group rounded-[0.9rem] border border-subtle-border bg-white px-5 py-4 shadow-[var(--shadow-soft)] open:shadow-[var(--shadow-elevated)]"
             >
-              <summary className="cursor-pointer list-none font-medium text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">
+              <summary className="cursor-pointer list-none font-medium text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon">
                 <span className="flex items-center justify-between gap-4">
                   {faq.question}
-                  <span className="text-gold-600 transition group-open:rotate-45" aria-hidden>
+                  <span className="text-neon transition group-open:rotate-45" aria-hidden>
                     +
                   </span>
                 </span>

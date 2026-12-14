@@ -12,7 +12,7 @@ export function FeaturedEquipmentSectionView({ section, items }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading heading={section.heading} description={section.description} />

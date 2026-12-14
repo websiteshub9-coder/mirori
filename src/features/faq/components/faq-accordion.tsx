@@ -60,10 +60,10 @@ export function FaqAccordion({ faqs }: Props) {
               aria-selected={activeCategory === key}
               onClick={() => setActiveCategory(key)}
               className={cn(
-                "rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
+                "rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
                 activeCategory === key
-                  ? "bg-navy-900 text-ivory-50"
-                  : "bg-white text-navy-900 ring-1 ring-navy-950/10 hover:ring-gold-500/50",
+                  ? "bg-neon text-white"
+                  : "bg-white text-navy-900 ring-1 ring-navy-950/10 hover:ring-neon/40",
               )}
             >
               {categoryLabel(key)}
@@ -72,17 +72,17 @@ export function FaqAccordion({ faqs }: Props) {
         </div>
       ) : null}
 
-      <ul className="divide-y divide-ivory-200 rounded-[1.1rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5">
+      <ul className="divide-y divide-subtle-border rounded-[1.1rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5">
         {visible.map((faq) => {
           const answer = faqAnswerText(faq);
           return (
             <li key={faq._id}>
               <details className="group px-5 py-4 sm:px-6">
-                <summary className="cursor-pointer list-none font-serif text-lg text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:text-xl">
+                <summary className="cursor-pointer list-none font-serif text-lg text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon sm:text-xl">
                   <span className="flex items-start justify-between gap-4">
                     <span>{faq.question}</span>
                     <span
-                      className="mt-1 shrink-0 text-gold-600 transition group-open:rotate-45"
+                      className="mt-1 shrink-0 text-neon transition group-open:rotate-45"
                       aria-hidden
                     >
                       +

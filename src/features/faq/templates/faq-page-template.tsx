@@ -12,7 +12,7 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-export function FaqPageTemplate({ page, faqs, usingFixtures = false }: Props) {
+export function FaqPageTemplate({ page, faqs }: Props) {
   const heading = page.heading?.trim() || page.title?.trim() || "FAQ";
   const jsonLd = buildFaqPageJsonLd(faqs);
   const closingCta = page.cta ?? {
@@ -23,12 +23,6 @@ export function FaqPageTemplate({ page, faqs, usingFixtures = false }: Props) {
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not production Sanity content
-        </div>
-      ) : null}
-
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -46,21 +40,21 @@ export function FaqPageTemplate({ page, faqs, usingFixtures = false }: Props) {
         ]}
       />
 
-      <section className="bg-ivory-100 py-16 sm:py-20">
+      <section className="bg-pale-blue py-16 sm:py-20">
         <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
           <FaqAccordion faqs={faqs} />
         </div>
       </section>
 
-      <section className="bg-navy-900 text-ivory-50">
-        <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
+      <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
+        <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-14 sm:py-16 lg:px-10">
           <SectionHeading
             heading="Need a bespoke answer?"
             description="Share your event details and Mirori will respond with tailored guidance."
-            tone="dark"
+            tone="light"
           />
           <div className="mt-6">
-            <ButtonLink cta={closingCta} />
+            <ButtonLink cta={closingCta} tone="onLight" />
           </div>
         </div>
       </section>

@@ -19,7 +19,9 @@ export const testimonialsSection = defineType({
       name: "maxItems",
       title: "Max items (auto mode)",
       type: "number",
-      initialValue: 3,
+      initialValue: 6,
+      description:
+        "When no testimonials are referenced, load up to this many featured approved items for the carousel.",
       validation: (rule) => rule.min(1).max(12).integer(),
     }),
   ],
@@ -28,7 +30,7 @@ export const testimonialsSection = defineType({
     prepare({ title, visible }) {
       return {
         title: title || "Testimonials",
-        subtitle: visible === false ? "Testimonials · Hidden" : "Testimonials",
+        subtitle: visible === false ? "Testimonials · Hidden" : "Testimonials carousel",
       };
     },
   },

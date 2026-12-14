@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type HTMLAttributes } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { MiroriWordmark } from "@/components/brand/mirori-wordmark";
+import { HeaderSocialLinks } from "@/components/layout/header-social-links";
 import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/utils/cn";
 import type { NavigationContent, SiteSettingsContent } from "@/types/content";
@@ -12,14 +14,13 @@ type SiteHeaderProps = {
   siteSettings?: SiteSettingsContent | null;
 };
 
-type InertableDivProps = HTMLAttributes<HTMLDivElement> & { inert?: boolean };
-
 export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const items = (navigation?.primaryItems ?? []).filter((item) => item.visible !== false);
   const brand = siteSettings?.siteName?.trim() || "Mirori";
   const cta = navigation?.cta;
+  const socialLinks = siteSettings?.socialLinks ?? [];
 
   useEffect(() => {
     if (!open) return;
@@ -39,18 +40,31 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
   }, [open]);
 
   return (
-    <header className="relative z-50 border-b border-subtle-border bg-white text-navy-text">
+    <header
+      id="top"
+      className="relative z-50 border-b border-subtle-border bg-white text-navy-text"
+    >
       <div className="relative mx-auto flex h-[4.25rem] w-full max-w-[var(--width-wide)] items-center px-6 sm:h-[4.75rem] lg:px-10">
+        <div className="absolute left-2 z-10 flex items-center sm:left-6 lg:left-10">
+          <HeaderSocialLinks links={socialLinks} />
+        </div>
+
         <Link
           href="/"
-          className="absolute left-1/2 -translate-x-1/2 font-sans text-[1.05rem] font-semibold tracking-[0.34em] text-navy-text uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon sm:text-lg"
+          aria-label={brand}
+          className="absolute left-1/2 z-20 -translate-x-1/2 bg-white px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon sm:px-2"
         >
-          {brand}
+          <MiroriWordmark
+            variant="dark"
+            decorative
+            priority
+            className="h-[1.5rem] w-auto sm:h-[1.9rem]"
+          />
         </Link>
 
         <button
           type="button"
-          className="absolute right-6 inline-flex h-11 w-11 items-center justify-center rounded-md text-navy-text transition hover:bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon lg:right-10"
+          className="absolute right-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-md text-navy-text transition hover:bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon lg:right-10"
           aria-expanded={open}
           aria-controls="site-nav-drawer"
           aria-haspopup="dialog"
@@ -71,7 +85,8 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
           open ? "pointer-events-auto" : "pointer-events-none",
         )}
         aria-hidden={!open}
-        {...({ inert: !open || undefined } as InertableDivProps)}
+        // inert keeps focus out of the closed drawer (boolean attribute).
+        {...(!open ? { inert: true } : {})}
       >
         <button
           type="button"
@@ -95,8 +110,13 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
           )}
         >
           <div className="flex items-center justify-between border-b border-subtle-border px-6 py-5">
-            <p id={titleId} className="font-sans text-sm font-semibold tracking-[0.28em] text-navy-text uppercase">
-              {brand}
+            <p id={titleId} className="m-0">
+              <span className="sr-only">{brand}</span>
+              <MiroriWordmark
+                variant="dark"
+                decorative
+                className="h-[0.95rem] w-auto"
+              />
             </p>
             <button
               type="button"
@@ -110,7 +130,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-6 py-6" aria-label="Primary">
+          <nav className="mirori-scroll flex-1 overflow-y-auto px-6 py-6" aria-label="Primary">
             <ul className="space-y-1">
               {items.map((item) => {
                 const children = (item.children ?? []).filter((child) => child.visible !== false);

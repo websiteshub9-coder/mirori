@@ -42,7 +42,12 @@ export default function RootLayout({
       lang="en-GB"
       className={`${miroriSans.variable} ${miroriSerif.variable} ${miroriScript.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-soft-white text-navy-text">{children}</body>
+      <body className="flex min-h-full flex-col bg-soft-white text-navy-text">
+        <noscript>
+          <style>{`.mirori-reveal{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }

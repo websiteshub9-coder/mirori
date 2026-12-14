@@ -11,7 +11,7 @@ export function ServiceEquipment({ items }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="bg-ivory-100 py-16 sm:py-20">
+    <section className="bg-pale-blue py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

@@ -81,6 +81,7 @@ export function validatePricing(fields: PricingFields): string | true {
 export const HOMEPAGE_SECTION_TYPES = [
   "servicesOverviewSection",
   "brandIntroSection",
+  "experienceOrbitSection",
   "featuredGallerySection",
   "whyChooseSection",
   "enquirySection",

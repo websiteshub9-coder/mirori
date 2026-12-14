@@ -14,7 +14,6 @@ type Props = {
 export function ReviewsPageTemplate({
   page,
   testimonials,
-  usingFixtures = false,
 }: Props) {
   const heading = page.heading?.trim() || page.title?.trim() || "Reviews";
   const featured = testimonials.find((item) => item.featured) ?? null;
@@ -30,13 +29,7 @@ export function ReviewsPageTemplate({
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — illustrative testimonials only
-        </div>
-      ) : null}
-
-      <PageHero
+<PageHero
         eyebrow={page.eyebrow}
         heading={heading}
         introduction={page.introduction}
@@ -59,7 +52,6 @@ export function ReviewsPageTemplate({
                   <TestimonialCard
                     testimonial={featured}
                     featured
-                    fixtureSample={usingFixtures}
                   />
                 </div>
               ) : null}
@@ -67,7 +59,7 @@ export function ReviewsPageTemplate({
                 <ul className="grid gap-5 lg:grid-cols-2">
                   {gridItems.map((item) => (
                     <li key={item._id}>
-                      <TestimonialCard testimonial={item} fixtureSample={usingFixtures} />
+                      <TestimonialCard testimonial={item} />
                     </li>
                   ))}
                 </ul>
@@ -77,15 +69,15 @@ export function ReviewsPageTemplate({
         </div>
       </section>
 
-      <section className="bg-navy-900 text-ivory-50">
+      <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
         <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
           <SectionHeading
             heading="Planning your own celebration?"
             description="Tell Mirori about your event and receive a tailored quote."
-            tone="dark"
+            tone="light"
           />
           <div className="mt-6">
-            <ButtonLink cta={closingCta} />
+            <ButtonLink cta={closingCta} tone="onLight" />
           </div>
         </div>
       </section>

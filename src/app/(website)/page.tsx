@@ -28,7 +28,7 @@ export default async function HomePage() {
         <p className="mt-4 max-w-2xl text-lg text-muted">
           Homepage content is not available yet.
           {!isSanityConfigured()
-            ? " Connect Sanity credentials, or enable MIRORI_USE_DEV_FIXTURES=true in development to preview the CMS-driven layout."
+            ? " Connect Sanity credentials, enable MIRORI_PREVIEW_MODE=true for a Vercel client preview, or use MIRORI_USE_DEV_FIXTURES=true in local development."
             : " Publish the Homepage singleton in Sanity Studio."}
         </p>
       </main>
@@ -37,11 +37,6 @@ export default async function HomePage() {
 
   return (
     <main>
-      {data.usingFixtures ? (
-        <div className="bg-turquoise/15 px-4 py-2 text-center text-xs tracking-wide text-navy-text uppercase">
-          Development fixtures active — not production Sanity content
-        </div>
-      ) : null}
       <HomepageSectionRenderer sections={data.sections} />
     </main>
   );

@@ -12,45 +12,53 @@ export function HeroSectionView({ section }: HeroSectionProps) {
   const hasCollage = polaroids.length > 0;
 
   return (
-    <section className="relative overflow-hidden bg-navy-900 text-ivory-50">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,87,0.16),transparent_42%)]" />
+    <section className="relative overflow-hidden border-b border-subtle-border bg-pale-blue text-navy-text">
+      <div className="pointer-events-none absolute inset-0 bg-hero-glow" />
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-10 lg:py-24 xl:gap-16">
         <div className="max-w-xl">
           {section.eyebrow ? (
-            <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-gold-400 uppercase">
-              <span className="hidden h-px w-8 bg-gold-500 sm:block" aria-hidden />
+            <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-turquoise uppercase">
+              <span className="hidden h-px w-8 bg-turquoise sm:block" aria-hidden />
               {section.eyebrow}
             </p>
           ) : null}
           {section.heading ? (
-            <h1 className="mt-5 font-serif text-4xl leading-[1.05] text-ivory-50 sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-serif text-4xl leading-[1.05] font-medium text-navy-text sm:text-5xl lg:text-6xl">
               {renderHeadline(section.heading)}
             </h1>
           ) : null}
           {section.supportingText ? (
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ivory-200 sm:text-lg">
+            <p className="mt-5 max-w-lg font-sans text-base leading-relaxed text-secondary-text sm:text-lg">
               {section.supportingText}
             </p>
           ) : section.description ? (
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ivory-200 sm:text-lg">
+            <p className="mt-5 max-w-lg font-sans text-base leading-relaxed text-secondary-text sm:text-lg">
               {section.description}
             </p>
           ) : null}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            {section.cta ? <ButtonLink cta={section.cta} /> : null}
+            {section.cta ? <ButtonLink cta={section.cta} tone="onLight" /> : null}
             {section.secondaryCta ? (
-              <ButtonLink cta={{ ...section.secondaryCta, style: section.secondaryCta.style ?? "secondary" }} />
+              <ButtonLink
+                cta={{ ...section.secondaryCta, style: section.secondaryCta.style ?? "secondary" }}
+                tone="onLight"
+              />
             ) : null}
           </div>
 
           {section.trustItems && section.trustItems.length > 0 ? (
             <ul className="mt-10 grid gap-4 sm:grid-cols-2">
               {section.trustItems.map((item) => (
-                <li key={item.title} className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
-                  <p className="text-sm font-medium text-ivory-50">{item.title}</p>
+                <li
+                  key={item.title}
+                  className="rounded-lg border border-subtle-border bg-white px-4 py-3 shadow-[var(--shadow-soft)]"
+                >
+                  <p className="font-sans text-sm font-medium text-navy-text">{item.title}</p>
                   {item.description ? (
-                    <p className="mt-1 text-xs leading-relaxed text-ivory-200">{item.description}</p>
+                    <p className="mt-1 font-sans text-xs leading-relaxed text-secondary-text">
+                      {item.description}
+                    </p>
                   ) : null}
                 </li>
               ))}
@@ -85,7 +93,7 @@ function renderHeadline(heading: string) {
   return (
     <>
       {match[1]}{" "}
-      <span className="font-serif italic text-gold-400">{match[2]}</span>
+      <span className="font-serif italic text-turquoise">{match[2]}</span>
     </>
   );
 }

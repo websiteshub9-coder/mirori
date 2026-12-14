@@ -25,7 +25,7 @@ export function EquipmentSort({ value, onChange, priceSortAvailable }: Props) {
         id="equipment-sort"
         value={value}
         onChange={(event) => onChange(event.target.value as EquipmentSortOption)}
-        className="w-full rounded-md border border-navy-900/10 bg-white px-4 py-3 text-sm text-navy-900 shadow-[var(--shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:min-w-[14rem]"
+        className="w-full rounded-md border border-navy-900/10 bg-white px-4 py-3 text-sm text-navy-900 shadow-[var(--shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon sm:min-w-[14rem]"
       >
         {OPTIONS.map((option) => (
           <option

@@ -33,6 +33,7 @@ export type ResolvedHomepageSection =
       services: ServiceCardContent[];
     }
   | { type: "brandIntroSection"; section: HomepageSectionContent }
+  | { type: "experienceOrbitSection"; section: HomepageSectionContent }
   | {
       type: "featuredGallerySection";
       section: HomepageSectionContent;
@@ -147,6 +148,15 @@ export async function resolveHomepageSections(
         resolved.push({ type: "brandIntroSection", section });
         break;
       }
+      case "experienceOrbitSection": {
+        const nodes = (section.nodes ?? []).filter(
+          (node) => node.enabled !== false && Boolean(node.label?.trim()),
+        );
+        if (nodes.length > 0 || section.heading) {
+          resolved.push({ type: "experienceOrbitSection", section });
+        }
+        break;
+      }
       case "featuredGallerySection": {
         let items = asGalleryItems(section.items);
         const limit = section.maxItems ?? 6;
@@ -164,13 +174,19 @@ export async function resolveHomepageSections(
       }
       case "testimonialsSection": {
         let testimonials = (section.testimonials ?? []).filter(Boolean);
-        const limit = section.maxItems ?? 3;
+        const limit = section.maxItems ?? 6;
         if (testimonials.length === 0) {
           testimonials = useFixtures
             ? devTestimonialsFixture.slice(0, limit)
             : ((await getFeaturedTestimonials(limit, { preview })) ?? []);
         } else {
           testimonials = testimonials.slice(0, limit);
+        }
+        // Production: never surface non-approved items even if referenced in CMS
+        if (!useFixtures) {
+          testimonials = testimonials.filter(
+            (item) => item.approvalStatus === "approved",
+          );
         }
         if (testimonials.length > 0) {
           resolved.push({ type: "testimonialsSection", section, testimonials });

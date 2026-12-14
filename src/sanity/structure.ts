@@ -145,8 +145,17 @@ export const structure: StructureResolver = (S) =>
             ]),
         ),
 
-      S.documentTypeListItem("testimonial").title("Testimonials"),
-      S.documentTypeListItem("faq").title("FAQ entries"),
+      S.listItem()
+        .title("Website Content")
+        .id("website-content")
+        .child(
+          S.list()
+            .title("Website Content")
+            .items([
+              S.documentTypeListItem("testimonial").title("Testimonials"),
+              S.documentTypeListItem("faq").title("FAQ entries"),
+            ]),
+        ),
 
       S.listItem()
         .title("Blog & News")

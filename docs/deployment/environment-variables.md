@@ -6,11 +6,12 @@ Source of truth for names: `.env.example`
 
 None strictly required to run the foundation shell or CMS-backed pages with fixtures. Studio and draft preview require Sanity env vars — see `docs/cms/connect-sanity.md`.
 
-Optional local-only flag (never production):
+Optional content flags:
 
 | Name | Purpose |
 | --- | --- |
-| `MIRORI_USE_DEV_FIXTURES` | Explicitly opt into isolated CMS fixtures for UI work (`true` + `NODE_ENV=development` only) |
+| `MIRORI_PREVIEW_MODE` | Server-only. Explicitly opt into demonstration fixtures on Vercel without Sanity (`true`). Never `NEXT_PUBLIC_`. See `docs/VERCEL_DEPLOYMENT.md`. |
+| `MIRORI_USE_DEV_FIXTURES` | Local-only. Isolated CMS fixtures for UI work (`true` + `NODE_ENV=development` only). Insufficient alone on Vercel. |
 
 ## Public variables
 

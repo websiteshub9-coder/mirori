@@ -10,7 +10,7 @@ export function ServiceIntro({ service }: Props) {
   if (paragraphs.length === 0) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 lg:px-10">
         <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">About this experience</h2>
         <div className="mt-6 space-y-4 text-base leading-relaxed text-muted sm:text-lg">

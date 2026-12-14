@@ -26,6 +26,11 @@ export const sectionRegistry: Record<HomepageSectionType, SectionRegistryEntry> 
     title: "Brand introduction",
     description: "Editorial brand statement below the service panels.",
   },
+  experienceOrbitSection: {
+    type: "experienceOrbitSection",
+    title: "Experience orbit",
+    description: "Animated Mirori experience orbit with revolving service nodes.",
+  },
   featuredGallerySection: {
     type: "featuredGallerySection",
     title: "Featured gallery",

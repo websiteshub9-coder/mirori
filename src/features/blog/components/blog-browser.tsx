@@ -50,7 +50,7 @@ export function BlogBrowser({ posts, categories }: Props) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by title or topic"
-            className="mt-2 w-full rounded-lg border border-ivory-200 bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+            className="mt-2 w-full rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           />
         </label>
         {categories.length > 0 ? (
@@ -63,7 +63,7 @@ export function BlogBrowser({ posts, categories }: Props) {
               onChange={(event) =>
                 setCategorySlug(event.target.value ? event.target.value : null)
               }
-              className="mt-2 w-full rounded-lg border border-ivory-200 bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+              className="mt-2 w-full rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
             >
               <option value="">All categories</option>
               {categories.map((category) => (

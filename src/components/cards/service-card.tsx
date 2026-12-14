@@ -16,10 +16,10 @@ export function ServiceCard({ service }: ServiceCardProps) {
   const description = service.shortDescription?.trim() || service.summary?.trim() || "";
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.1rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)]">
-      <Link href={href} className="relative block aspect-[4/3] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.1rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-subtle-border/80 transition-[transform,box-shadow,ring-color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:-translate-y-1.5 hover:shadow-[var(--shadow-lift)] hover:ring-turquoise/35">
+      <Link href={href} className="relative block aspect-[4/3] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon">
         {priceLabel ? (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-gold-500 px-3 py-1 text-xs font-semibold tracking-wide text-navy-950">
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-turquoise px-3 py-1 text-xs font-semibold tracking-wide text-navy-950">
             {priceLabel}
           </span>
         ) : null}
@@ -29,24 +29,24 @@ export function ServiceCard({ service }: ServiceCardProps) {
             fill
             sizes="(max-width: 768px) 100vw, 25vw"
             className="h-full w-full"
-            imageClassName="transition duration-500 group-hover:scale-[1.03]"
+            imageClassName="transition duration-500 ease-[var(--motion-ease)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-navy-800 text-sm text-ivory-200">
+          <div className="flex h-full items-center justify-center bg-navy-800 text-sm text-white/75">
             Image coming soon
           </div>
         )}
       </Link>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <h3 className="font-serif text-2xl leading-tight text-navy-900">
-          <Link href={href} className="hover:text-gold-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">
+          <Link href={href} className="transition-colors duration-[var(--motion-fast)] hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon">
             {service.title}
           </Link>
         </h3>
         {description ? <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p> : null}
         <Link
           href={href}
-          className="mt-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-ivory-200 text-navy-900 transition group-hover:border-gold-500 group-hover:bg-gold-500 group-hover:text-navy-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          className="mt-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-subtle-border text-navy-900 transition duration-[var(--motion-fast)] group-hover:translate-x-0.5 group-hover:border-turquoise group-hover:bg-turquoise group-hover:text-navy-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           aria-label={`Explore ${service.title}`}
         >
           →

@@ -37,7 +37,7 @@ export function GalleryMedia({
     return (
       <div
         className={cn(
-          "flex h-full w-full items-center justify-center bg-navy-800 text-sm text-ivory-200",
+          "flex h-full w-full items-center justify-center bg-navy-800 text-sm text-white/75",
           className,
         )}
       >
@@ -51,7 +51,7 @@ export function GalleryMedia({
     return (
       <div
         className={cn(
-          "relative flex h-full w-full items-center justify-center bg-navy-800 text-sm text-ivory-200",
+          "relative flex h-full w-full items-center justify-center bg-navy-800 text-sm text-white/75",
           className,
         )}
       >
@@ -83,7 +83,7 @@ function PlayBadge() {
       className="pointer-events-none absolute inset-0 flex items-center justify-center"
       aria-hidden
     >
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-navy-950/70 text-ivory-50 ring-1 ring-white/30">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-navy-950/70 text-white ring-1 ring-white/30">
         <svg viewBox="0 0 24 24" className="h-5 w-5 translate-x-0.5" fill="currentColor">
           <path d="M8 5v14l11-7z" />
         </svg>

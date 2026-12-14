@@ -19,7 +19,7 @@ export function EquipmentGrid({
     return (
       <div
         role="status"
-        className="rounded-[1rem] border border-dashed border-navy-900/15 bg-ivory-50 px-6 py-12 text-center text-muted"
+        className="rounded-[1rem] border border-dashed border-navy-900/15 bg-soft-white px-6 py-12 text-center text-muted"
       >
         {emptyMessage}
       </div>

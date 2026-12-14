@@ -9,26 +9,14 @@ type Props = {
 export function TestimonialCard({
   testimonial,
   featured = false,
-  fixtureSample = false,
 }: Props) {
-  const isFixture =
-    fixtureSample ||
-    testimonial._id.startsWith("dev-") ||
-    /fixture/i.test(testimonial.authorName) ||
-    /fixture/i.test(testimonial.quote);
-
   return (
     <article
-      className={`rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 ${featured ? "lg:p-8" : ""}`}
+      className={`rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-subtle-border/80 transition-[transform,box-shadow,ring-color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] hover:ring-turquoise/30 ${featured ? "lg:p-8" : ""}`}
     >
-      {isFixture ? (
-        <p className="text-xs font-semibold tracking-wide text-gold-600 uppercase">
-          Development fixture — not a genuine review
-        </p>
-      ) : null}
       {typeof testimonial.rating === "number" ? (
         <p
-          className={`text-sm font-medium text-gold-600 ${isFixture ? "mt-2" : ""}`}
+          className="text-sm font-medium text-neon"
           aria-label={`Rated ${testimonial.rating} out of 5`}
         >
           {"★".repeat(Math.max(0, Math.min(5, testimonial.rating)))}
@@ -40,7 +28,13 @@ export function TestimonialCard({
         “{testimonial.quote}”
       </blockquote>
       <p className="mt-5 text-sm font-medium text-navy-800">{testimonial.authorName}</p>
-      {testimonial.eventType ? (
+      {testimonial.designation || testimonial.company ? (
+        <p className="mt-1 text-xs text-secondary-text">
+          {[testimonial.designation?.trim(), testimonial.company?.trim()]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : testimonial.eventType ? (
         <p className="mt-1 text-xs tracking-wide text-muted uppercase">{testimonial.eventType}</p>
       ) : null}
     </article>

@@ -11,7 +11,7 @@ export function RelatedEquipment({ items, currentSlug }: Props) {
   if (related.length === 0) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">
           Related equipment

@@ -24,7 +24,7 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-export function BlogArticleTemplate({ post, usingFixtures = false }: Props) {
+export function BlogArticleTemplate({ post }: Props) {
   const jsonLd = buildBlogPostingJsonLd(post);
   const dateLabel = formatDate(post.publishedAt);
   const related = post.relatedArticles ?? [];
@@ -32,18 +32,6 @@ export function BlogArticleTemplate({ post, usingFixtures = false }: Props) {
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not production editorial content
-        </div>
-      ) : null}
-
-      {post.aiGeneratedDraft ? (
-        <div className="bg-navy-800 px-4 py-2 text-center text-xs tracking-wide text-ivory-100 uppercase">
-          Draft content — confirm before publishing
-        </div>
-      ) : null}
-
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -52,29 +40,29 @@ export function BlogArticleTemplate({ post, usingFixtures = false }: Props) {
       ) : null}
 
       <article>
-        <header className="bg-navy-900 text-ivory-50">
-          <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-10 lg:px-10 lg:py-16">
-            <nav aria-label="Breadcrumb" className="text-xs tracking-wide text-ivory-200">
+        <header className="border-b border-subtle-border bg-pale-blue text-navy-text">
+          <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-10 lg:px-10 lg:py-14">
+            <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
               <ol className="flex flex-wrap items-center gap-2">
                 <li>
-                  <Link href={proposedRoutes.home} className="hover:text-gold-400">
+                  <Link href={proposedRoutes.home} className="hover:text-neon">
                     Home
                   </Link>
                 </li>
                 <li aria-hidden>/</li>
                 <li>
-                  <Link href={proposedRoutes.blog} className="hover:text-gold-400">
+                  <Link href={proposedRoutes.blog} className="hover:text-neon">
                     Blog
                   </Link>
                 </li>
                 <li aria-hidden>/</li>
-                <li className="text-gold-400">{post.title}</li>
+                <li className="text-turquoise">{post.title}</li>
               </ol>
             </nav>
-            <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-tight sm:text-5xl">
+            <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-tight font-medium text-navy-text sm:text-5xl">
               {post.title}
             </h1>
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ivory-200">
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sans text-sm text-secondary-text">
               {post.authorName ? <span>{post.authorName}</span> : null}
               {dateLabel ? (
                 <time dateTime={post.publishedAt ?? undefined}>{dateLabel}</time>
@@ -110,7 +98,7 @@ export function BlogArticleTemplate({ post, usingFixtures = false }: Props) {
       </article>
 
       {services.length > 0 ? (
-        <section className="bg-ivory-100 py-16">
+        <section className="bg-pale-blue py-16">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <h2 className="font-serif text-3xl text-navy-900">Related experiences</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

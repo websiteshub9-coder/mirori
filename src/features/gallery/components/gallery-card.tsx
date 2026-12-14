@@ -48,7 +48,7 @@ export function GalleryCard({
       <button
         type="button"
         onClick={onOpen}
-        className="group relative block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        className="group relative block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
         aria-label={`${video ? "Play" : "View"} ${label}`}
       >
         <div className={cn("relative w-full overflow-hidden", aspectClass(item))}>
@@ -60,12 +60,12 @@ export function GalleryCard({
           />
           <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/75 to-transparent px-3 pt-10 pb-3 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:motion-reduce:opacity-100">
             {category ? (
-              <span className="block text-[0.65rem] font-semibold tracking-[0.16em] text-gold-400 uppercase">
+              <span className="block text-[0.65rem] font-semibold tracking-[0.16em] text-turquoise uppercase">
                 {category}
               </span>
             ) : null}
             {item.title ? (
-              <span className="mt-1 block text-sm text-ivory-50">{item.title}</span>
+              <span className="mt-1 block text-sm text-white">{item.title}</span>
             ) : null}
           </span>
         </div>

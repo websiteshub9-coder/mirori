@@ -6,9 +6,10 @@ describe("development fixtures gate", () => {
     vi.unstubAllEnvs();
   });
 
-  it("never enables fixtures outside explicit local opt-in", async () => {
+  it("never enables fixtures from MIRORI_USE_DEV_FIXTURES alone outside development", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("MIRORI_USE_DEV_FIXTURES", "true");
+    vi.stubEnv("MIRORI_PREVIEW_MODE", undefined);
     const fixtures = await import("@/sanity/fixtures/development");
     expect(fixtures.shouldUseDevFixtures()).toBe(false);
   });

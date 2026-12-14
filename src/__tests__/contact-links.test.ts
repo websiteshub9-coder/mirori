@@ -25,4 +25,18 @@ describe("contact links", () => {
     });
     expect(links.whatsappHref).toBeNull();
   });
+
+  it("resolves the Mirori WhatsApp destination from site settings", () => {
+    const links = resolveContactLinks({
+      siteName: "Mirori",
+      contactPhone: "+44 7769 398914",
+      whatsappNumber: "+44 7769 398914",
+      whatsappDefaultMessage:
+        "Hello Mirori, I'm interested in your event services. Could you please share more details?",
+    });
+    expect(links.whatsappHref).toBe(
+      "https://wa.me/447769398914?text=Hello%20Mirori%2C%20I'm%20interested%20in%20your%20event%20services.%20Could%20you%20please%20share%20more%20details%3F",
+    );
+    expect(links.phoneDisplay).toBe("+44 7769 398914");
+  });
 });

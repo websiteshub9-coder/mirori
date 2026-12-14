@@ -85,6 +85,10 @@ export type FeatureItemContent = {
   iconKey?: string | null;
 };
 
+export type OrbitRing = "inner" | "middle" | "outer";
+
+export type OrbitAnimationPreset = "calm" | "standard" | "lively";
+
 export type StepItemContent = {
   title: string;
   description: string;
@@ -128,6 +132,17 @@ export type ServiceCardContent = {
   featured?: boolean | null;
   sortOrder?: number | null;
   seo?: SeoContent | null;
+};
+
+export type OrbitNodeContent = {
+  _key?: string;
+  label: string;
+  iconKey?: string | null;
+  orbit?: OrbitRing | null;
+  enabled?: boolean | null;
+  sortOrder?: number | null;
+  href?: string | null;
+  service?: ServiceCardContent | null;
 };
 
 /** Full service detail document (serviceBySlugQuery). */
@@ -261,6 +276,8 @@ export type TestimonialContent = {
   _id: string;
   authorName: string;
   quote: string;
+  designation?: string | null;
+  company?: string | null;
   rating?: number | null;
   eventType?: string | null;
   eventDate?: string | null;
@@ -268,6 +285,8 @@ export type TestimonialContent = {
   featured?: boolean | null;
   sortOrder?: number | null;
   approvalStatus?: string | null;
+  externalUrl?: string | null;
+  ctaLabel?: string | null;
   customerImage?: MediaRefContent | null;
   relatedService?: { _id: string; title: string; slug: string } | null;
 };
@@ -316,6 +335,9 @@ export type HomepageSectionContent = SectionBaseContent & {
   steps?: StepItemContent[] | null;
   faqs?: FaqContent[] | null;
   body?: unknown;
+  centreLabel?: string | null;
+  animationPreset?: OrbitAnimationPreset | null;
+  nodes?: OrbitNodeContent[] | null;
 };
 
 export type SiteSettingsContent = {
@@ -447,16 +469,36 @@ export type SimpleListingPageContent = {
   seo?: SeoContent | null;
 };
 
+export type EnquiryOptionContent = {
+  value: string;
+  label: string;
+};
+
 export type ContactPageContent = {
   title?: string | null;
   eyebrow?: string | null;
+  headingLead?: string | null;
+  headingAccent?: string | null;
   introduction?: string | null;
   heroMedia?: MediaRefContent | null;
   formHeading?: string | null;
   useSiteContactDetails?: boolean | null;
   showSocialLinks?: boolean | null;
   enquiryFormIntro?: string | null;
+  formSupportingText?: string | null;
+  submitLabel?: string | null;
+  submitHint?: string | null;
+  privacyConsentLabel?: string | null;
+  privacyPolicyUrl?: string | null;
+  eventTypeOptions?: EnquiryOptionContent[] | null;
+  serviceInterestOptions?: EnquiryOptionContent[] | null;
+  hireDurationOptions?: EnquiryOptionContent[] | null;
+  budgetRangeOptions?: EnquiryOptionContent[] | null;
+  discoverySourceOptions?: EnquiryOptionContent[] | null;
+  successHeading?: string | null;
   successMessage?: string | null;
+  errorMessage?: string | null;
+  reassurancePoints?: FeatureItemContent[] | null;
   privacyNotice?: unknown;
   mapEmbedUrl?: string | null;
   cta?: CtaContent | null;

@@ -5,10 +5,10 @@ import type { CtaContent } from "@/types/content";
 
 const styles = {
   primary:
-    "bg-cta-gradient text-white shadow-[0_12px_28px_rgba(70,101,240,0.28)] hover:brightness-105 focus-visible:outline-neon",
+    "bg-cta-gradient text-white shadow-[0_12px_28px_rgba(70,101,240,0.28)] transition-[filter,box-shadow,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:brightness-105 hover:shadow-[0_16px_32px_rgba(70,101,240,0.34)] focus-visible:outline-neon",
   secondary:
-    "border border-white/50 bg-transparent text-white hover:border-white hover:bg-white/10 focus-visible:outline-white",
-  text: "bg-transparent px-0 text-neon underline-offset-4 hover:underline focus-visible:outline-neon",
+    "border border-white/50 bg-transparent text-white transition-[border-color,background-color] duration-[var(--motion-fast)] hover:border-white hover:bg-white/10 focus-visible:outline-white",
+  text: "bg-transparent px-0 text-neon underline-offset-4 transition-colors duration-[var(--motion-fast)] hover:underline focus-visible:outline-neon",
 } as const;
 
 type ButtonLinkProps = {

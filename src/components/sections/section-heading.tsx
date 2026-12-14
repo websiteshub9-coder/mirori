@@ -36,7 +36,7 @@ export function SectionHeading({
           <p
             className={cn(
               "text-xs font-semibold tracking-[0.22em] uppercase",
-              tone === "dark" ? "text-gold-400" : "text-gold-600",
+              tone === "dark" ? "text-turquoise" : "text-neon",
             )}
           >
             {eyebrow}
@@ -46,7 +46,7 @@ export function SectionHeading({
           <h2
             className={cn(
               "mt-2 font-serif text-3xl leading-tight sm:text-4xl lg:text-5xl",
-              tone === "dark" ? "text-ivory-50" : "text-navy-900",
+              tone === "dark" ? "text-white" : "text-navy-900",
             )}
           >
             {heading}
@@ -56,7 +56,7 @@ export function SectionHeading({
           <p
             className={cn(
               "mt-4 max-w-2xl text-base leading-relaxed sm:text-lg",
-              tone === "dark" ? "text-ivory-200" : "text-muted",
+              tone === "dark" ? "text-white/75" : "text-muted",
             )}
           >
             {description}

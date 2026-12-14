@@ -19,23 +19,24 @@ export function ServiceEnquiryCta({ service }: Props) {
   };
 
   return (
-    <section className="bg-navy-900 text-ivory-50">
-      <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
+    <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
+      <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-14 sm:py-16 lg:px-10">
         <div className="max-w-2xl">
-          <h2 className="font-serif text-3xl leading-tight sm:text-4xl lg:text-5xl">
+          <h2 className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-5xl">
             {heading}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-ivory-200 sm:text-lg">
+          <p className="mt-4 font-sans text-base leading-relaxed text-secondary-text sm:text-lg">
             {description}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink cta={cta} />
+            <ButtonLink cta={cta} tone="onLight" />
             {service.secondaryCta ? (
               <ButtonLink
                 cta={{
                   ...service.secondaryCta,
                   style: service.secondaryCta.style ?? "secondary",
                 }}
+                tone="onLight"
               />
             ) : null}
           </div>

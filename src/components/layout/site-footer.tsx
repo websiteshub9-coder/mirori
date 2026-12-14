@@ -1,7 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { MiroriWordmark } from "@/components/brand/mirori-wordmark";
 import { CookiePreferencesButton } from "@/components/consent/cookie-preferences-button";
 import { TrackedTelLink } from "@/components/contact/tracked-tel-link";
+import { TrackedWhatsAppLink } from "@/components/contact/tracked-whatsapp-link";
+import { BrandSocialIcon } from "@/components/icons/brand-social-icon";
+import { FooterCopyright } from "@/components/layout/footer-copyright";
+import { Reveal } from "@/components/motion/reveal";
+import { brandAssets } from "@/config/brand";
 import { resolveContactLinks } from "@/lib/contact/contact-links";
 import type { FooterContent, SiteSettingsContent } from "@/types/content";
 
@@ -15,48 +22,96 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
   const description =
     footer?.description?.trim() ||
     siteSettings?.businessDescription?.trim() ||
-    "";
+    "Premium event experiences, photography and equipment hire across the UK.";
+  const tagline = siteSettings?.tagline?.trim() || null;
   const groups = footer?.navigationGroups ?? [];
   const legalLinks = footer?.legalLinks ?? [];
   const showContact = footer?.showContactDetails !== false;
   const showSocial = footer?.showSocialLinks !== false;
-  const socialLinks = siteSettings?.socialLinks ?? [];
-  const copyright = footer?.copyrightText?.trim() || "© Mirori. All rights reserved.";
+  const socialLinks = (siteSettings?.socialLinks ?? []).filter((link) => link.url?.trim());
   const contact = resolveContactLinks(siteSettings);
   const areas = siteSettings?.serviceAreas ?? [];
 
   return (
-    <footer className="relative bg-footer-gradient text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-px h-10 overflow-hidden">
+    <footer className="relative overflow-hidden bg-footer-gradient text-white">
+      {/* Soft water-wave crest at the top of the footer */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-14 overflow-hidden sm:h-16"
+      >
         <svg
-          className="h-full w-full text-soft-white"
-          viewBox="0 0 1440 40"
+          className="mirori-footer-wave absolute inset-x-0 top-0 h-full w-[200%] text-soft-white"
+          viewBox="0 0 1440 64"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
+            className="mirori-footer-wave-a"
             fill="currentColor"
-            d="M0,24 C240,40 480,0 720,12 C960,24 1200,40 1440,16 L1440,0 L0,0 Z"
+            fillOpacity="0.92"
+            d="M0,28 C180,52 360,4 540,28 C720,52 900,8 1080,30 C1260,52 1360,18 1440,26 L1440,0 L0,0 Z"
+          />
+          <path
+            className="mirori-footer-wave-b"
+            fill="currentColor"
+            fillOpacity="0.55"
+            d="M0,36 C200,58 380,12 560,34 C740,56 920,14 1100,36 C1280,58 1380,22 1440,34 L1440,0 L0,0 Z"
+          />
+          <path
+            className="mirori-footer-wave-c"
+            fill="currentColor"
+            fillOpacity="0.28"
+            d="M0,42 C220,62 400,18 580,40 C760,62 940,20 1120,42 C1300,64 1390,28 1440,40 L1440,0 L0,0 Z"
           />
         </svg>
       </div>
-      <div className="mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))] lg:gap-8 lg:px-10">
+
+      {/* Oversized official wordmark — full MIRORI visible, centred, never clipped */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none px-[clamp(1rem,5vw,3.5rem)]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative watermark; width capped below viewport so M…I stay in frame */}
+        <img
+          src={brandAssets.wordmarkLight}
+          alt=""
+          className="h-auto w-[min(88vw,68rem)] max-w-full object-contain opacity-[0.075] sm:opacity-[0.07] lg:opacity-[0.065]"
+        />
+      </div>
+
+      <Reveal className="relative z-[2] mx-auto grid w-full max-w-[var(--width-wide)] gap-12 px-6 pt-16 pb-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20 lg:pb-14">
         <div>
-          <p className="font-sans text-xl font-semibold tracking-[0.28em] uppercase">{brand}</p>
-          {description ? (
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/90">{description}</p>
+          <div className="inline-flex">
+            <span className="sr-only">{brand}</span>
+            <MiroriWordmark
+              variant="light"
+              decorative
+              className="h-[1.35rem] w-auto sm:h-[1.55rem]"
+            />
+          </div>
+          {tagline ? (
+            <p className="mt-2 font-sans text-[0.65rem] font-semibold tracking-[0.22em] text-white/90 uppercase">
+              {tagline}
+            </p>
           ) : null}
+          <p className="mt-5 max-w-sm font-sans text-sm leading-relaxed text-white/90">
+            {description}
+          </p>
           {showSocial && socialLinks.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-3">
+            <ul className="mt-6 flex flex-wrap gap-2.5" aria-label="Social media">
               {socialLinks.map((link) => (
                 <li key={`${link.platform}-${link.url}`}>
                   <a
                     href={link.url}
-                    className="inline-flex h-9 items-center rounded-full border border-white/30 px-3 text-xs tracking-wide uppercase transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={link.label || link.platform}
                   >
-                    {link.label || link.platform}
+                    <BrandSocialIcon
+                      platform={link.platform}
+                      className="h-[1.2rem] w-[1.2rem]"
+                    />
                   </a>
                 </li>
               ))}
@@ -66,13 +121,16 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
 
         {groups.map((group) => (
           <div key={group.title}>
-            <p className="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">
+            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-white uppercase">
               {group.title}
             </p>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-5 space-y-2.5">
               {(group.links ?? []).map((link) => (
                 <li key={`${group.title}-${link.href}`}>
-                  <FooterLink href={link.href} external={link.linkType === "external" || link.openInNewTab}>
+                  <FooterLink
+                    href={link.href}
+                    external={link.linkType === "external" || link.openInNewTab}
+                  >
                     {link.label}
                   </FooterLink>
                 </li>
@@ -83,14 +141,14 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
 
         {showContact ? (
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">
+            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-white uppercase">
               Get in Touch
             </p>
-            <ul className="mt-4 space-y-3 text-sm text-white/95">
+            <ul className="mt-5 space-y-3 font-sans text-sm text-white/90">
               {contact.email ? (
                 <li>
                   <a
-                    className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     href={`mailto:${contact.email}`}
                   >
                     {contact.email}
@@ -100,7 +158,7 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
               {contact.phoneDisplay && contact.phoneTelHref ? (
                 <li>
                   <TrackedTelLink
-                    className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     href={contact.phoneTelHref}
                     location="footer"
                   >
@@ -108,16 +166,32 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
                   </TrackedTelLink>
                 </li>
               ) : null}
-              {areas.length > 0 ? <li>{areas.join(" · ")}</li> : null}
+              {contact.whatsappHref ? (
+                <li>
+                  <TrackedWhatsAppLink
+                    href={contact.whatsappHref}
+                    location="footer"
+                    className="inline-flex items-center gap-1.5 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    WhatsApp
+                    <span aria-hidden>↗</span>
+                  </TrackedWhatsAppLink>
+                </li>
+              ) : null}
+              {areas.length > 0 ? (
+                <li className="text-white/80">{areas.join(" · ")}</li>
+              ) : null}
             </ul>
           </div>
         ) : null}
-      </div>
+      </Reveal>
 
-      <div className="border-t border-white/20">
-        <div className="mx-auto flex w-full max-w-[var(--width-wide)] flex-col gap-3 px-6 py-5 text-sm text-white/85 sm:flex-row sm:items-center sm:justify-between lg:px-10">
-          <p>{copyright.includes("©") ? copyright : `© ${brand}. ${copyright}`}</p>
-          <ul className="flex flex-wrap gap-4">
+      <div className="relative z-[2] border-t border-white/20">
+        <div className="mx-auto flex w-full max-w-[var(--width-wide)] flex-col gap-4 px-6 py-5 font-sans text-sm text-white/75 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <Suspense fallback={<p>© MIRORI. All rights reserved.</p>}>
+            <FooterCopyright text={footer?.copyrightText} brand={brand.toUpperCase()} />
+          </Suspense>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {legalLinks.map((link) => (
               <li key={link.href}>
                 <FooterLink href={link.href} external={link.linkType === "external"}>
@@ -127,6 +201,14 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
             ))}
             <li>
               <CookiePreferencesButton className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+            </li>
+            <li>
+              <a
+                href="#top"
+                className="transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Back to top ↑
+              </a>
             </li>
           </ul>
         </div>
@@ -145,7 +227,7 @@ function FooterLink({
   external?: boolean | null;
 }) {
   const className =
-    "hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+    "text-white/90 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
   if (external || href.startsWith("http")) {
     return (

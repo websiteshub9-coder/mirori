@@ -11,7 +11,7 @@ export function ServiceTestimonials({ testimonials }: Props) {
   if (approved.length === 0) return null;
 
   return (
-    <section className="bg-ivory-100 py-16 sm:py-20">
+    <section className="bg-pale-blue py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">Guest words</h2>
         <ul className="mt-10 grid gap-5 lg:grid-cols-2">
@@ -21,7 +21,7 @@ export function ServiceTestimonials({ testimonials }: Props) {
               className="rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5"
             >
               {typeof item.rating === "number" ? (
-                <p className="text-sm font-medium text-gold-600" aria-label={`Rated ${item.rating} out of 5`}>
+                <p className="text-sm font-medium text-neon" aria-label={`Rated ${item.rating} out of 5`}>
                   {"★".repeat(Math.max(0, Math.min(5, item.rating)))}
                 </p>
               ) : null}

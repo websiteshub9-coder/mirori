@@ -25,8 +25,7 @@ type Props = {
  */
 export function ServicePageTemplate({
   service,
-  relatedServices,
-  usingFixtures = false,
+  relatedServices
 }: Props) {
   const jsonLd = buildServiceJsonLd(service);
   const features = service.features ?? [];
@@ -41,12 +40,6 @@ export function ServicePageTemplate({
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not production Sanity content
-        </div>
-      ) : null}
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

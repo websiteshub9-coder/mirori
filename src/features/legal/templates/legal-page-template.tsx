@@ -23,14 +23,8 @@ export function LegalPageTemplate({ page, usingFixtures = false }: Props) {
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not counsel-approved legal text
-        </div>
-      ) : null}
-
       {showReviewBanner ? (
-        <div className="border-b border-gold-500/30 bg-gold-500/10 px-4 py-3 text-center text-sm text-navy-900">
+        <div className="border-b border-turquoise/30 bg-turquoise/10 px-4 py-3 text-center text-sm text-navy-900">
           This legal page is awaiting Mirori legal review and must not be treated as final
           advice.
         </div>
@@ -40,7 +34,7 @@ export function LegalPageTemplate({ page, usingFixtures = false }: Props) {
         <nav aria-label="Breadcrumb" className="text-xs tracking-wide text-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link href={proposedRoutes.home} className="hover:text-gold-600">
+              <Link href={proposedRoutes.home} className="hover:text-neon">
                 Home
               </Link>
             </li>

@@ -1,7 +1,6 @@
 import { draftMode } from "next/headers";
 
 import { getFooter, getNavigation, getSiteSettings } from "@/sanity/lib/content";
-import { isSanityConfigured } from "@/sanity/env";
 import {
   devFooterFixture,
   devNavigationFixture,
@@ -54,17 +53,8 @@ export async function loadSiteChrome(): Promise<SiteChromeData> {
     };
   }
 
-  // Development convenience: if Sanity is not configured and fixtures flag is unset,
-  // still avoid silent production fallbacks — return empty chrome.
-  if (process.env.NODE_ENV === "development" && !isSanityConfigured()) {
-    return {
-      navigation: null,
-      footer: null,
-      siteSettings: null,
-      usingFixtures: false,
-    };
-  }
-
+  // Without fixtures or Sanity content, return empty chrome rather than inventing
+  // production navigation. Preview mode is handled above via shouldUseDevFixtures().
   return {
     navigation: null,
     footer: null,

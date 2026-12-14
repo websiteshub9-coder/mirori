@@ -17,14 +17,23 @@ export type EnquiryCreatedPayload = {
   occurredAt: string;
   enquiry: {
     name: string;
+    firstName?: string;
+    lastName?: string;
     email: string;
     phone?: string;
     eventDate?: string;
+    eventType?: string;
     eventLocation?: string;
+    venueName?: string;
     guestCount?: number;
     serviceInterest?: string;
+    hireDuration?: string;
+    budgetRange?: string;
+    discoverySource?: string;
     equipmentSlug?: string;
     message: string;
+    privacyConsent?: boolean;
+    privacyConsentAt?: string;
     source: EnquiryInput["source"];
   };
 };

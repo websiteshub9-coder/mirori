@@ -1,4 +1,13 @@
 /**
+ * Official brand assets — self-contained SVG wordmarks (no visitor fonts required).
+ * Generated from Archivo Black with tightened tracking to match the supplied reference.
+ */
+export const brandAssets = {
+  wordmark: "/brand/mirori-wordmark.svg",
+  wordmarkLight: "/brand/mirori-wordmark-light.svg",
+} as const;
+
+/**
  * Mirori brand design tokens (source of truth for CSS variables).
  * Palette: turquoise → sky → neon blue, soft white canvas, navy text.
  */
@@ -33,6 +42,7 @@ export const brand = {
       400: "#63D7E8",
       500: "#40E0D0",
       600: "#4665F0",
+      700: "#4665F0",
     },
     ink: "#10264B",
     muted: "#52647D",

@@ -32,7 +32,7 @@ export function PolaroidFrame({ frame, priority = false, className }: PolaroidFr
     <div className={cn("absolute origin-center", slotClasses[frame.slot], className)}>
       <figure
         className={cn(
-          "rounded-[0.65rem] bg-ivory-100 p-2 pb-8 shadow-[0_18px_50px_rgba(11,18,32,0.35)] ring-1 ring-navy-950/5 sm:p-2.5 sm:pb-10",
+          "rounded-[0.65rem] bg-pale-blue p-2 pb-8 shadow-[0_18px_50px_rgba(11,18,32,0.35)] ring-1 ring-navy-950/5 sm:p-2.5 sm:pb-10",
           "motion-safe:animate-[mirori-float_7s_ease-in-out_infinite]",
           floatDelay[frame.slot],
         )}

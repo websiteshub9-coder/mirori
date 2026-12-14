@@ -10,20 +10,38 @@ export const testimonial = defineType({
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
+    { name: "media", title: "Portrait" },
+    { name: "link", title: "External link" },
     { name: "meta", title: "Details" },
     { name: "moderation", title: "Moderation" },
   ],
   fields: [
     defineField({
       name: "authorName",
-      title: "Customer name",
+      title: "Client name",
       type: "string",
       group: "content",
       validation: (rule) => rule.required().max(80),
     }),
     defineField({
+      name: "designation",
+      title: "Designation / job title",
+      type: "string",
+      group: "content",
+      description: "e.g. Wedding Client, Event Coordinator, CEO.",
+      validation: (rule) => rule.max(120),
+    }),
+    defineField({
+      name: "company",
+      title: "Company / organisation",
+      type: "string",
+      group: "content",
+      description: "Optional organisation name shown with the designation.",
+      validation: (rule) => rule.max(120),
+    }),
+    defineField({
       name: "quote",
-      title: "Review text",
+      title: "Testimonial text",
       type: "text",
       rows: 5,
       group: "content",
@@ -31,11 +49,40 @@ export const testimonial = defineType({
     }),
     defineField({
       name: "rating",
-      title: "Rating",
+      title: "Star rating",
       type: "number",
       group: "content",
-      description: "Only publish verified ratings. Leave empty if unknown.",
+      description: "Only publish verified ratings (1–5). Leave empty if unknown.",
       validation: (rule) => rule.min(1).max(5).integer(),
+    }),
+    defineField({
+      name: "customerImage",
+      title: "Client portrait",
+      type: "mediaRef",
+      group: "media",
+      description:
+        "Optional. Only upload when the client has approved use of their photo. Alt text is set on the media asset.",
+    }),
+    defineField({
+      name: "externalUrl",
+      title: "External testimonial / case-study URL",
+      type: "url",
+      group: "link",
+      description:
+        "Optional public link (LinkedIn recommendation, case study, client site, review). Leave empty to hide the card CTA.",
+      validation: (rule) =>
+        rule.uri({
+          scheme: ["http", "https"],
+          allowRelative: false,
+        }),
+    }),
+    defineField({
+      name: "ctaLabel",
+      title: "CTA label",
+      type: "string",
+      group: "link",
+      description: 'Shown only when an external URL is set. Default: "Read Case Study".',
+      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: "eventType",
@@ -60,13 +107,6 @@ export const testimonial = defineType({
       group: "meta",
     }),
     defineField({
-      name: "customerImage",
-      title: "Customer image",
-      type: "mediaRef",
-      group: "meta",
-      description: "Only when the customer has approved use.",
-    }),
-    defineField({
       name: "source",
       title: "Source / platform",
       type: "string",
@@ -77,6 +117,7 @@ export const testimonial = defineType({
           { title: "Direct", value: "direct" },
           { title: "Instagram", value: "instagram" },
           { title: "Facebook", value: "facebook" },
+          { title: "LinkedIn", value: "linkedin" },
           { title: "Other", value: "other" },
         ],
       },
@@ -91,10 +132,11 @@ export const testimonial = defineType({
     }),
     defineField({
       name: "featured",
-      title: "Featured",
+      title: "Featured on homepage",
       type: "boolean",
       group: "moderation",
       initialValue: false,
+      description: "Featured approved testimonials can appear in the homepage carousel.",
     }),
     defineField({
       name: "sortOrder",
@@ -103,6 +145,7 @@ export const testimonial = defineType({
       group: "moderation",
       initialValue: 0,
       validation: (rule) => rule.integer(),
+      description: "Lower numbers appear first.",
     }),
     defineField({
       name: "approvalStatus",
@@ -117,7 +160,8 @@ export const testimonial = defineType({
         ],
       },
       initialValue: "pending",
-      description: "Public site should only show approved testimonials.",
+      description:
+        "Public site only shows approved testimonials. Keep demos as drafts/pending — never publish fictional reviews.",
     }),
   ],
   orderings: [
@@ -136,12 +180,16 @@ export const testimonial = defineType({
       subtitle: "quote",
       rating: "rating",
       approvalStatus: "approvalStatus",
+      designation: "designation",
+      media: "customerImage",
     },
-    prepare({ title, subtitle, rating, approvalStatus }) {
+    prepare({ title, subtitle, rating, approvalStatus, designation }) {
       const ratingLabel = typeof rating === "number" ? `${rating}/5` : null;
       return {
         title: title || "Testimonial",
-        subtitle: [approvalStatus, ratingLabel, subtitle].filter(Boolean).join(" · "),
+        subtitle: [approvalStatus, ratingLabel, designation, subtitle]
+          .filter(Boolean)
+          .join(" · "),
       };
     },
   },

@@ -14,7 +14,7 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
+export function AboutPageTemplate({ page }: Props) {
   const heading = page.heading?.trim() || page.title?.trim() || "About Mirori";
   const team = page.teamMembers ?? [];
   const values = page.values ?? [];
@@ -24,13 +24,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not production Sanity content
-        </div>
-      ) : null}
-
-      <PageHero
+<PageHero
         eyebrow={page.eyebrow}
         heading={heading}
         introduction={page.intro}
@@ -44,7 +38,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       />
 
       {page.brandStory || page.storyHeading ? (
-        <section className="bg-ivory-50 py-16 sm:py-20">
+        <section className="bg-soft-white py-16 sm:py-20">
           <div className="mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 lg:grid-cols-2 lg:items-center lg:gap-14 lg:px-10">
             <div>
               {page.storyHeading ? (
@@ -53,7 +47,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
                 </h2>
               ) : null}
               {page.highlightedStatement ? (
-                <p className="mt-4 font-serif text-xl leading-relaxed text-gold-700">
+                <p className="mt-4 font-serif text-xl leading-relaxed text-neon">
                   {page.highlightedStatement}
                 </p>
               ) : null}
@@ -74,22 +68,22 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       ) : null}
 
       {(page.mission || page.vision) && (
-        <section className="bg-navy-900 py-16 text-ivory-50 sm:py-20">
+        <section className="border-y border-subtle-border bg-pale-blue py-16 text-navy-text sm:py-20">
           <div className="mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 lg:grid-cols-2 lg:px-10">
             {page.mission ? (
               <div>
-                <h2 className="font-serif text-3xl text-gold-400 sm:text-4xl">
+                <h2 className="font-serif text-3xl text-neon sm:text-4xl">
                   {page.missionHeading?.trim() || "Mission"}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-ivory-200">{page.mission}</p>
+                <p className="mt-4 text-base leading-relaxed text-secondary-text">{page.mission}</p>
               </div>
             ) : null}
             {page.vision ? (
               <div>
-                <h2 className="font-serif text-3xl text-gold-400 sm:text-4xl">
+                <h2 className="font-serif text-3xl text-neon sm:text-4xl">
                   {page.visionHeading?.trim() || "Vision"}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-ivory-200">{page.vision}</p>
+                <p className="mt-4 text-base leading-relaxed text-secondary-text">{page.vision}</p>
               </div>
             ) : null}
           </div>
@@ -97,7 +91,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       )}
 
       {values.length > 0 ? (
-        <section className="bg-ivory-100 py-16 sm:py-20">
+        <section className="bg-pale-blue py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading heading="Our values" align="center" className="mx-auto" />
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,7 +112,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       ) : null}
 
       {steps.length > 0 ? (
-        <section className="bg-ivory-50 py-16 sm:py-20">
+        <section className="bg-soft-white py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading
               heading={page.approachHeading || "Our approach"}
@@ -129,7 +123,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
             <ol className="mt-12 grid gap-8 lg:grid-cols-3">
               {steps.map((step, index) => (
                 <li key={`${step.stepNumber ?? index}-${step.title}`} className="text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-gold-500/40 bg-white font-serif text-2xl text-gold-600">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-turquoise/40 bg-white font-serif text-2xl text-neon">
                     {step.stepNumber ?? index + 1}
                   </div>
                   <h3 className="mt-5 font-serif text-2xl text-navy-900">{step.title}</h3>
@@ -144,7 +138,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       ) : null}
 
       {team.length > 0 ? (
-        <section className="bg-ivory-100 py-16 sm:py-20">
+        <section className="bg-pale-blue py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading heading={page.teamHeading || "Team"} align="center" className="mx-auto" />
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -160,7 +154,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
                   ) : null}
                   <h3 className="mt-4 font-serif text-xl text-navy-900">{member.name}</h3>
                   {member.role ? (
-                    <p className="text-sm text-gold-600">{member.role}</p>
+                    <p className="text-sm text-neon">{member.role}</p>
                   ) : null}
                   {member.bio ? (
                     <p className="mt-2 text-sm leading-relaxed text-muted">{member.bio}</p>
@@ -195,7 +189,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       </section>
 
       {gallery.length > 0 ? (
-        <section className="bg-ivory-100 py-16 sm:py-20">
+        <section className="bg-pale-blue py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading
               heading={page.galleryHeading || "Gallery"}
@@ -210,7 +204,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
                 <li key={item._id}>
                   <Link
                     href={proposedRoutes.gallery}
-                    className="group relative block overflow-hidden rounded-[1rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+                    className="group relative block overflow-hidden rounded-[1rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                   >
                     {item.media ? (
                       <CmsImage
@@ -231,7 +225,7 @@ export function AboutPageTemplate({ page, usingFixtures = false }: Props) {
       ) : null}
 
       {(page.closingHeading || page.closingCta) && (
-        <section className="bg-navy-900 text-ivory-50">
+        <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
             <AboutClosingCta page={page} />
           </div>
@@ -248,16 +242,19 @@ function AboutClosingCta({ page }: { page: AboutPageContent }) {
         <h2 className="font-serif text-3xl leading-tight sm:text-4xl">{page.closingHeading}</h2>
       ) : null}
       {page.closingDescription ? (
-        <p className="mt-4 text-base leading-relaxed text-ivory-200">{page.closingDescription}</p>
+        <p className="mt-4 text-base leading-relaxed text-secondary-text">
+          {page.closingDescription}
+        </p>
       ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
-        {page.closingCta ? <ButtonLink cta={page.closingCta} /> : null}
+        {page.closingCta ? <ButtonLink cta={page.closingCta} tone="onLight" /> : null}
         {page.closingSecondaryCta ? (
           <ButtonLink
             cta={{
               ...page.closingSecondaryCta,
               style: page.closingSecondaryCta.style ?? "secondary",
             }}
+            tone="onLight"
           />
         ) : null}
       </div>

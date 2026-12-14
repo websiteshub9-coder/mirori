@@ -24,12 +24,14 @@ import { analyticsConfig } from "./objects/analyticsConfig";
 import { businessAddress } from "./objects/businessAddress";
 import { cookieConsent } from "./objects/cookieConsent";
 import { cta } from "./objects/cta";
+import { enquiryOption } from "./objects/enquiryOption";
 import { featureItem } from "./objects/featureItem";
 import { footerNavGroup } from "./objects/footerNavGroup";
 import { link } from "./objects/link";
 import { mediaRef } from "./objects/mediaRef";
 import { navItem } from "./objects/navItem";
 import { openingHours } from "./objects/openingHours";
+import { orbitNode } from "./objects/orbitNode";
 import { polaroidFrame } from "./objects/polaroidFrame";
 import { pricingInfo } from "./objects/pricingInfo";
 import { r2Media } from "./objects/r2Media";
@@ -56,6 +58,8 @@ export const schemaTypes = [
   openingHours,
   pricingInfo,
   featureItem,
+  enquiryOption,
+  orbitNode,
   specificationItem,
   stepItem,
   valueItem,

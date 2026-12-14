@@ -36,6 +36,8 @@ type Props = {
   turnstileSiteKey?: string | null;
   /** Optional primary button label (e.g. homepage “Get a Quote →”). */
   submitLabel?: string | null;
+  /** Visual treatment — homepage matches the premium contact card. */
+  variant?: "default" | "homepage";
 };
 
 type SubmitState =
@@ -51,7 +53,9 @@ export function EnquiryForm({
   intro,
   turnstileSiteKey = null,
   submitLabel = null,
+  variant = "default",
 }: Props) {
+  const premium = variant === "homepage";
   const safeInitialService = useMemo(() => {
     if (initialServiceSlug && isCanonicalServiceSlug(initialServiceSlug)) {
       return initialServiceSlug;
@@ -185,25 +189,28 @@ export function EnquiryForm({
     }
   }
 
-  const inputClass =
-    "mt-2 w-full rounded-lg border border-ivory-200 bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500";
+  const inputClass = premium
+    ? "mt-2 w-full rounded-[0.75rem] border border-subtle-border/90 bg-white px-4 py-3 font-sans text-sm text-navy-text shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-[border-color,box-shadow] duration-300 focus-visible:border-turquoise/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:opacity-60"
+    : "mt-2 w-full rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm text-navy-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon";
+
+  const cardClass = premium
+    ? "rounded-[1.35rem] border border-white/80 bg-white p-6 shadow-[0_18px_48px_rgba(16,38,75,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] sm:p-8 lg:p-9"
+    : "rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 sm:p-8";
 
   if (submitState.status === "success") {
     return (
-      <div className="rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 sm:p-8">
-        <div
-          className="rounded-lg border border-gold-500/40 bg-gold-500/10 px-4 py-5 text-sm leading-relaxed text-navy-900"
-          role="status"
-          aria-live="polite"
-        >
-          <p className="font-serif text-2xl text-navy-900">Thank you</p>
-          <p className="mt-3">
-            Your enquiry has been sent. We will respond as soon as we can.
-          </p>
-          <p className="mt-3">
-            Reference: <span className="font-semibold tracking-wide">{submitState.reference}</span>
-          </p>
-        </div>
+      <div className={cardClass} role="status" aria-live="polite">
+        <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+          Enquiry received
+        </p>
+        <h3 className="mt-3 font-serif text-2xl text-navy-text sm:text-3xl">Thank you</h3>
+        <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text sm:text-base">
+          Your enquiry has been sent. We will respond as soon as we can.
+        </p>
+        <p className="mt-3 font-sans text-sm text-navy-text">
+          Reference:{" "}
+          <span className="font-semibold tracking-wide">{submitState.reference}</span>
+        </p>
       </div>
     );
   }
@@ -211,17 +218,37 @@ export function EnquiryForm({
   const busy = submitState.status === "submitting";
 
   return (
-    <div className="rounded-[1.1rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-navy-950/5 sm:p-8">
-      {intro ? <p className="text-sm leading-relaxed text-muted">{intro}</p> : null}
+    <div className={cardClass}>
+      {premium ? (
+        <>
+          <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+            Quick enquiry
+          </p>
+          <h3 className="mt-2 font-serif text-2xl text-navy-text sm:text-[1.75rem]">
+            Tell us a little about your plans.
+          </h3>
+          <p className="mt-2 font-sans text-sm leading-relaxed text-secondary-text">
+            The more details you share, the better we can tailor your quote.
+          </p>
+        </>
+      ) : null}
+
+      {intro ? (
+        <p className={`text-sm leading-relaxed text-muted ${premium ? "mt-4" : ""}`}>{intro}</p>
+      ) : null}
 
       {equipmentItem ? (
-        <p className="mt-4 rounded-lg bg-ivory-100 px-4 py-3 text-sm text-navy-900">
+        <p className="mt-4 rounded-[0.85rem] bg-pale-blue/80 px-4 py-3 text-sm text-navy-text">
           Enquiring about equipment:{" "}
           <span className="font-medium">{equipmentItem.title}</span>
         </p>
       ) : null}
 
-      <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
+      <form
+        className={`relative space-y-5 ${premium || intro || equipmentItem ? "mt-7" : "mt-6"}`}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
           <label htmlFor="enquiry-website">Website</label>
           <input
@@ -362,7 +389,7 @@ export function EnquiryForm({
 
         {submitState.status === "error" ? (
           <div
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="rounded-[0.85rem] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
             role="alert"
             aria-live="assertive"
           >
@@ -370,16 +397,23 @@ export function EnquiryForm({
           </div>
         ) : null}
 
-        <div className="flex justify-end pt-1">
+        <div className={premium ? "pt-1" : "flex justify-end pt-1"}>
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex h-12 min-w-[12rem] items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60"
+            className={
+              premium
+                ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-[0.08em] text-white uppercase shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                : "inline-flex h-12 min-w-[12rem] items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60"
+            }
           >
-            {busy
-              ? "Sending…"
-              : submitLabel?.trim() || "Submit enquiry"}
+            {busy ? "Sending…" : submitLabel?.trim() || "Submit enquiry"}
           </button>
+          {premium ? (
+            <p className="mt-3 font-sans text-sm text-secondary-text">
+              We&apos;ll be in touch to discuss your event.
+            </p>
+          ) : null}
         </div>
       </form>
     </div>
@@ -401,9 +435,9 @@ function FormField({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-navy-900" htmlFor={htmlFor}>
+      <label className="block font-sans text-sm font-medium text-navy-text" htmlFor={htmlFor}>
         {label}
-        {required ? <span className="text-gold-600"> *</span> : null}
+        {required ? <span className="text-neon"> *</span> : null}
       </label>
       {children}
       {error ? (

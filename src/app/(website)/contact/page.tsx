@@ -21,9 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const path = page.seo?.canonicalPath?.trim() || proposedRoutes.contact;
   const ogImage = page.seo?.ogImage?.publicUrl || resolveMediaRef(page.heroMedia)?.url || null;
 
+  const titleParts = [page.headingLead?.trim(), page.headingAccent?.trim()]
+    .filter(Boolean)
+    .join(" ");
+
   return buildMetadataFromSeo({
     seo: page.seo,
-    fallbackTitle: page.title?.trim() || "Contact",
+    fallbackTitle: titleParts || page.title?.trim() || "Contact",
     fallbackDescription:
       page.introduction?.trim() ||
       "Enquire about Mirori photo booth hire, photography and event equipment.",
@@ -61,7 +65,7 @@ export default function ContactPage(props: PageProps) {
   return (
     <Suspense
       fallback={
-        <main className="bg-ivory-100 px-6 py-20 text-center text-muted">
+        <main className="bg-pale-blue px-6 py-20 text-center text-muted">
           Loading contact page…
         </main>
       }

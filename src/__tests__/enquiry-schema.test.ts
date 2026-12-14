@@ -38,12 +38,40 @@ describe("enquirySchema", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("accepts canonical service slugs", () => {
+  it("accepts canonical and catalogue service interests", () => {
+    expect(
+      enquirySchema.safeParse({
+        ...validBase,
+        serviceInterest: "360-photo-booth-hire",
+      }).success,
+    ).toBe(true);
+    expect(
+      enquirySchema.safeParse({
+        ...validBase,
+        serviceInterest: "magic-mirror-booth",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("accepts a full contact-page enquiry with privacy consent", () => {
     const parsed = enquirySchema.safeParse({
-      ...validBase,
-      serviceInterest: "360-photo-booth-hire",
+      firstName: "Alex",
+      lastName: "Example",
+      email: "alex@example.com",
+      phone: "+447700900123",
+      eventDate: "2026-09-12",
+      eventType: "wedding",
+      eventLocation: "London",
+      serviceInterest: "ai-photo-booth-hire",
+      message: "Looking forward to discussing details.",
+      privacyConsent: true,
+      formVariant: "contact",
     });
     expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.name).toBe("Alex Example");
+      expect(parsed.data.privacyConsent).toBe(true);
+    }
   });
 
   it("rejects oversized messages", () => {

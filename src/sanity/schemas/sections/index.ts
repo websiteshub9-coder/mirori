@@ -2,6 +2,7 @@ import { brandIntroSection } from "./brandIntroSection";
 import { ctaBannerSection } from "./ctaBannerSection";
 import { enquirySection } from "./enquirySection";
 import { eventTypesSection } from "./eventTypesSection";
+import { experienceOrbitSection } from "./experienceOrbitSection";
 import { faqPreviewSection } from "./faqPreviewSection";
 import { featuredEquipmentSection } from "./featuredEquipmentSection";
 import { featuredGallerySection } from "./featuredGallerySection";
@@ -15,6 +16,7 @@ import { whyChooseSection } from "./whyChooseSection";
 export const sectionTypes = [
   servicesOverviewSection,
   brandIntroSection,
+  experienceOrbitSection,
   featuredGallerySection,
   whyChooseSection,
   enquirySection,

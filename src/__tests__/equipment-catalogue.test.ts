@@ -233,9 +233,10 @@ describe("shared equipment fixtures", () => {
     );
   });
 
-  it("never enables fixtures in production even with the flag", async () => {
+  it("never enables fixtures in production from MIRORI_USE_DEV_FIXTURES alone", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("MIRORI_USE_DEV_FIXTURES", "true");
+    vi.stubEnv("MIRORI_PREVIEW_MODE", undefined);
     const fixtures = await import("@/sanity/fixtures/development");
     expect(fixtures.shouldUseDevFixtures()).toBe(false);
   });

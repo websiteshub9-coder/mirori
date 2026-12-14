@@ -15,7 +15,7 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-export function LocationPageTemplate({ location, usingFixtures = false }: Props) {
+export function LocationPageTemplate({ location }: Props) {
   const services = location.relevantServices ?? [];
   const faqs = location.faqs ?? [];
   const gallery = location.galleryItems ?? [];
@@ -27,13 +27,7 @@ export function LocationPageTemplate({ location, usingFixtures = false }: Props)
 
   return (
     <main>
-      {usingFixtures ? (
-        <div className="bg-gold-500/15 px-4 py-2 text-center text-xs tracking-wide text-navy-900 uppercase">
-          Development fixtures active — not production location copy
-        </div>
-      ) : null}
-
-      <PageHero
+<PageHero
         eyebrow={location.eyebrow}
         heading={location.title}
         introduction={location.introduction || location.summary}
@@ -55,7 +49,7 @@ export function LocationPageTemplate({ location, usingFixtures = false }: Props)
       ) : null}
 
       {services.length > 0 ? (
-        <section className="bg-ivory-100 py-16 sm:py-20">
+        <section className="bg-pale-blue py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading
               heading="Experiences in this area"
@@ -88,7 +82,7 @@ export function LocationPageTemplate({ location, usingFixtures = false }: Props)
                 <li key={item._id}>
                   <Link
                     href={proposedRoutes.gallery}
-                    className="relative block overflow-hidden rounded-[1rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+                    className="relative block overflow-hidden rounded-[1rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                   >
                     {item.media ? (
                       <CmsImage
@@ -108,7 +102,7 @@ export function LocationPageTemplate({ location, usingFixtures = false }: Props)
       ) : null}
 
       {faqs.length > 0 ? (
-        <section className="bg-ivory-100 py-16 sm:py-20">
+        <section className="bg-pale-blue py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
             <SectionHeading heading="Questions for this area" />
             <div className="mt-8">
@@ -118,15 +112,15 @@ export function LocationPageTemplate({ location, usingFixtures = false }: Props)
         </section>
       ) : null}
 
-      <section className="bg-navy-900 text-ivory-50">
+      <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
         <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
           <SectionHeading
             heading={`Plan your ${location.title} event`}
             description="Share your date, venue and preferred experience."
-            tone="dark"
+            tone="light"
           />
           <div className="mt-6">
-            <ButtonLink cta={cta} />
+            <ButtonLink cta={cta} tone="onLight" />
           </div>
         </div>
       </section>

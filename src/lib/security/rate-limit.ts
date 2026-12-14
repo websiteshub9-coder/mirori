@@ -5,12 +5,16 @@
  * - Prefer Upstash Redis REST (UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
  *   so limits are shared across serverless instances.
  * - Development without Upstash: process-local in-memory limiter (not production-safe).
- * - Production without Upstash: fail closed — write endpoints must refuse the request
- *   rather than silently running unprotected.
+ * - Explicit MIRORI_PREVIEW_MODE without Upstash: in-memory limiter (preview only;
+ *   still rate-limits per instance; never pretends email delivery succeeded).
+ * - Production without Upstash (and without preview mode): fail closed — write
+ *   endpoints must refuse the request rather than silently running unprotected.
  *
  * Limitations: durable multi-region quotas require Upstash (or equivalent) credentials
  * from the client. In-memory maps are not shared across Vercel instances.
  */
+
+import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
 
 export type RateLimitResult = {
   success: boolean;
@@ -114,7 +118,8 @@ export async function checkRateLimit(options: RateLimitOptions): Promise<RateLim
       return await checkUpstashRateLimit(options, upstash);
     } catch {
       // Provider outage must not silently disable protection in production.
-      if (isProductionRuntime()) {
+      // Preview mode may fall through to memory so client review stays usable.
+      if (isProductionRuntime() && !isMiroriPreviewMode()) {
         return {
           success: false,
           remaining: 0,
@@ -122,11 +127,11 @@ export async function checkRateLimit(options: RateLimitOptions): Promise<RateLim
           unavailable: true,
         };
       }
-      // Development: fall through to memory so local work can continue.
+      // Development / preview: fall through to memory so local work can continue.
     }
   }
 
-  if (isProductionRuntime()) {
+  if (isProductionRuntime() && !isMiroriPreviewMode()) {
     return {
       success: false,
       remaining: 0,

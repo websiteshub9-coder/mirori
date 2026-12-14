@@ -59,7 +59,7 @@ export function CatalogueBrowser({ items, categories }: Props) {
   })();
 
   return (
-    <section className="bg-ivory-100 py-14 sm:py-20">
+    <section className="bg-pale-blue py-14 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="space-y-6">
           <EquipmentCategoryNavigation

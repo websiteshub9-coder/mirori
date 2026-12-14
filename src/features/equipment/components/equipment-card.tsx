@@ -41,7 +41,7 @@ export function EquipmentCard({
         <Link
           href={href}
           aria-label={`View details for ${item.title}`}
-          className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
         >
           <div className="relative aspect-[4/3] bg-navy-800">
             {item.mainImage ? (
@@ -52,14 +52,14 @@ export function EquipmentCard({
                 sizes={sizes}
               />
             ) : (
-              <div className="flex h-full items-center justify-center px-4 text-center text-sm text-ivory-200">
+              <div className="flex h-full items-center justify-center px-4 text-center text-sm text-white/75">
                 Image coming soon
               </div>
             )}
           </div>
         </Link>
         {item.featured ? (
-          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-navy-900/85 px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.14em] text-gold-400 uppercase ring-1 ring-gold-400/40">
+          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-navy-900/85 px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.14em] text-turquoise uppercase ring-1 ring-turquoise/40">
             Featured
           </span>
         ) : null}
@@ -67,14 +67,14 @@ export function EquipmentCard({
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {category ? (
-          <p className="text-[0.65rem] font-semibold tracking-[0.16em] text-gold-600 uppercase">
+          <p className="text-[0.65rem] font-semibold tracking-[0.16em] text-neon uppercase">
             {category}
           </p>
         ) : null}
         <h3 className="mt-2 font-serif text-xl text-navy-900">
           <Link
             href={href}
-            className="hover:text-gold-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+            className="hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           >
             {item.title}
           </Link>
@@ -88,7 +88,7 @@ export function EquipmentCard({
           <EquipmentPrice item={item} />
           <Link
             href={href}
-            className="text-sm font-medium text-navy-900 underline-offset-4 hover:text-gold-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+            className="text-sm font-medium text-navy-900 underline-offset-4 hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           >
             View details
           </Link>

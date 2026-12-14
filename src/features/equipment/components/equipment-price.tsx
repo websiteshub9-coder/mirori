@@ -18,7 +18,7 @@ export function EquipmentPrice({ item, className }: Props) {
     <p
       className={cn(
         "text-sm font-medium",
-        isPoa ? "text-navy-700" : "text-gold-600",
+        isPoa ? "text-navy-700" : "text-neon",
         className,
       )}
     >

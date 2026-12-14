@@ -6,18 +6,19 @@ Project is Vercel-ready as a single Next.js app. **Production domain is not conn
 
 ## Recommended setup (manual)
 
-1. Push this repository to a **private** GitHub repo
+1. Push this repository to GitHub (`websiteshub9-coder/mirori`, branch `main`)
 2. Import the repo in Vercel as one Next.js project
-3. Set environment variables per `docs/deployment/environment-variables.md`
-4. Use Preview deployments for review
+3. For the first client review deploy, set `MIRORI_PREVIEW_MODE=true` (see `docs/VERCEL_DEPLOYMENT.md`)
+4. Add remaining environment variables per `docs/deployment/environment-variables.md` as integrations go live
 5. Keep Production URL on a Vercel subdomain until cutover is approved
 6. Do **not** attach `mirori.co.uk` or change DNS yet
 
 ## Runtime notes
 
 - Framework preset: Next.js
-- Install command: `pnpm install`
+- Install command: `pnpm install` (pnpm via `packageManager`)
 - Build command: `pnpm build`
+- Node.js: `>=20.9.0`
 - Output: Next.js default (no separate backend service)
 
 ## Environments

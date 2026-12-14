@@ -26,7 +26,7 @@ export function ServiceGallery({ items }: Props) {
   if (usable.length === 0) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -52,7 +52,7 @@ export function ServiceGallery({ items }: Props) {
               >
                 <Link
                   href={proposedRoutes.gallery}
-                  className="group relative block aspect-[4/3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+                  className="group relative block aspect-[4/3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                   aria-label={
                     isGalleryItem(item) && item.title
                       ? `View gallery — ${item.title}`

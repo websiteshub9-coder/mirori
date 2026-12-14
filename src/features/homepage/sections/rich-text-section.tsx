@@ -11,7 +11,7 @@ export function RichTextSectionView({ section }: Props) {
   if (!section.heading && paragraphs.length === 0) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 lg:px-10">
         <SectionHeading heading={section.heading} description={section.description} />
         <div className="mt-8 space-y-4 text-base leading-relaxed text-muted">

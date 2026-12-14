@@ -23,7 +23,7 @@ export function PolaroidCollage({ frames }: PolaroidCollageProps) {
         {ordered.map((frame, index) => (
           <figure
             key={frame._key ?? frame.slot}
-            className="w-[42%] shrink-0 rounded-[0.65rem] bg-ivory-100 p-1.5 pb-7 shadow-[0_14px_36px_rgba(11,18,32,0.28)] ring-1 ring-navy-950/5"
+            className="w-[42%] shrink-0 rounded-[0.65rem] bg-pale-blue p-1.5 pb-7 shadow-[0_14px_36px_rgba(11,18,32,0.28)] ring-1 ring-navy-950/5"
             style={{
               transform: `rotate(${index % 2 === 0 ? -4 : 5}deg) translateY(${index === 1 ? 18 : index === 2 ? 8 : 0}px)`,
               zIndex: index === ordered.length - 1 ? 4 : index + 1,

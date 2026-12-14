@@ -62,10 +62,10 @@ function CategoryChip({
       aria-selected={selected}
       onClick={onClick}
       className={cn(
-        "shrink-0 rounded-md px-4 py-2 text-sm font-medium tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
+        "shrink-0 rounded-md px-4 py-2 text-sm font-medium tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
         selected
-          ? "bg-navy-900 text-ivory-50 ring-1 ring-navy-900"
-          : "bg-white text-navy-900 ring-1 ring-navy-900/10 hover:ring-gold-500/50",
+          ? "bg-neon text-white ring-1 ring-neon"
+          : "bg-white text-navy-900 ring-1 ring-navy-900/10 hover:ring-neon/40",
       )}
     >
       {label}

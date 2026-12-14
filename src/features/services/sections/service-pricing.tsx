@@ -15,11 +15,11 @@ export function ServicePricing({ pricing, startingPriceLabel, slug, cta }: Props
   if (!label && !pricing?.pricingExplanation?.trim()) return null;
 
   return (
-    <section className="bg-ivory-50 py-16 sm:py-20">
+    <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 text-center lg:px-10">
         <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">Pricing</h2>
         {label ? (
-          <p className="mt-5 font-serif text-4xl text-gold-600 sm:text-5xl">{label}</p>
+          <p className="mt-5 font-serif text-4xl text-neon sm:text-5xl">{label}</p>
         ) : null}
         {pricing?.pricingExplanation ? (
           <p className="mt-4 text-base leading-relaxed text-muted">{pricing.pricingExplanation}</p>

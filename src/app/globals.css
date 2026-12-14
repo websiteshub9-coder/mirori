@@ -29,8 +29,10 @@
   --color-gold-400: #63d7e8;
   --color-gold-500: #40e0d0;
   --color-gold-600: #4665f0;
+  --color-gold-700: #4665f0;
   --color-ink: #10264b;
   --color-muted: #52647d;
+  --color-hero-glow: rgba(64, 224, 208, 0.16);
 
   --background: var(--color-soft-white);
   --foreground: var(--color-navy-text);
@@ -90,6 +92,14 @@
   --radius-lg: 0.75rem;
   --shadow-soft: 0 10px 30px rgba(16, 38, 75, 0.08);
   --shadow-elevated: 0 18px 44px rgba(16, 38, 75, 0.14);
+  --shadow-lift: 0 16px 36px rgba(16, 38, 75, 0.12);
+
+  /* Motion design tokens */
+  --motion-fast: 280ms;
+  --motion-normal: 560ms;
+  --motion-slow: 720ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-distance: 16px;
 
   --width-content: 72rem;
   --width-narrow: 42rem;
@@ -127,6 +137,7 @@
   --color-gold-400: var(--color-gold-400);
   --color-gold-500: var(--color-gold-500);
   --color-gold-600: var(--color-gold-600);
+  --color-gold-700: var(--color-gold-700);
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
   --font-sans: var(--font-mirori-sans);
@@ -149,6 +160,52 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-mirori-sans), system-ui, sans-serif;
+}
+
+/* Mirori-branded scrollbar — desktop / non-touch only */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #59d2fe #f0f9fc;
+  }
+
+  html::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: #f0f9fc;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 2px solid #f0f9fc;
+    background: linear-gradient(180deg, #40e0d0 0%, #59d2fe 48%, #4665f0 100%);
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #52dce0 0%, #4a8fe7 55%, #4665f0 100%);
+  }
+
+  .mirori-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #59d2fe #f0f9fc;
+  }
+
+  .mirori-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .mirori-scroll::-webkit-scrollbar-track {
+    background: #f0f9fc;
+  }
+
+  .mirori-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 2px solid #f0f9fc;
+    background: linear-gradient(180deg, #40e0d0 0%, #59d2fe 48%, #4665f0 100%);
+  }
 }
 
 h1,
@@ -177,6 +234,68 @@ h3 {
   color: transparent;
 }
 
+.bg-soft-aqua {
+  background-color: var(--color-pale-blue);
+}
+
+.bg-hero-glow {
+  background-image: radial-gradient(
+    80% 55% at 100% 0%,
+    var(--color-hero-glow),
+    transparent 55%
+  );
+}
+
+.section-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--width-wide);
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  .section-shell {
+    padding-inline: 2.5rem;
+  }
+}
+
+.section-pad {
+  padding-block: 3.5rem;
+}
+
+@media (min-width: 40rem) {
+  .section-pad {
+    padding-block: 4rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .section-pad {
+    padding-block: 5rem;
+  }
+}
+
+.page-heading {
+  font-family: var(--font-mirori-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  color: var(--color-navy-text);
+}
+
+.section-heading {
+  font-family: var(--font-mirori-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  color: var(--color-navy-text);
+}
+
+.focus-ring-brand {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.focus-ring-brand:focus-visible {
+  outline-color: var(--color-neon);
+}
+
 @keyframes mirori-float {
   0%,
   100% {
@@ -184,5 +303,435 @@ h3 {
   }
   50% {
     transform: translateY(-6px);
+  }
+}
+
+/*
+ * Single-element orbital motion: rotate → translate → counter-rotate.
+ * Labels stay upright for the full revolution.
+ */
+@keyframes mirori-orbit-node-cw {
+  from {
+    transform: rotate(var(--orbit-start, 0deg)) translateX(var(--orbit-radius, 12rem))
+      rotate(calc(-1 * var(--orbit-start, 0deg)));
+  }
+  to {
+    transform: rotate(calc(var(--orbit-start, 0deg) + 360deg))
+      translateX(var(--orbit-radius, 12rem))
+      rotate(calc(-1 * (var(--orbit-start, 0deg) + 360deg)));
+  }
+}
+
+@keyframes mirori-orbit-node-ccw {
+  from {
+    transform: rotate(var(--orbit-start, 0deg)) translateX(var(--orbit-radius, 12rem))
+      rotate(calc(-1 * var(--orbit-start, 0deg)));
+  }
+  to {
+    transform: rotate(calc(var(--orbit-start, 0deg) - 360deg))
+      translateX(var(--orbit-radius, 12rem))
+      rotate(calc(-1 * (var(--orbit-start, 0deg) - 360deg)));
+  }
+}
+
+.mirori-orbit-node-cw {
+  animation: mirori-orbit-node-cw var(--orbit-duration, 44s) linear infinite;
+}
+
+.mirori-orbit-node-ccw {
+  animation: mirori-orbit-node-ccw var(--orbit-duration, 44s) linear infinite;
+}
+
+/* Pause only while keyboard-focusing a node — hover must not stop the orbit. */
+.mirori-orbit-stage:focus-within .mirori-orbit-node-cw,
+.mirori-orbit-stage:focus-within .mirori-orbit-node-ccw {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-orbit-node-cw,
+  .mirori-orbit-node-ccw {
+    animation: none !important;
+    transform: rotate(var(--orbit-start, 0deg)) translateX(var(--orbit-radius, 12rem))
+      rotate(calc(-1 * var(--orbit-start, 0deg))) !important;
+  }
+}
+
+@keyframes mirori-whatsapp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mirori-whatsapp-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45);
+    opacity: 0.9;
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(37, 211, 102, 0);
+    opacity: 0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    opacity: 0;
+  }
+}
+
+.mirori-whatsapp-fab {
+  animation: mirori-whatsapp-enter 0.45s ease-out both;
+}
+
+.mirori-whatsapp-halo {
+  animation: mirori-whatsapp-halo 2.4s ease-out infinite;
+}
+
+.mirori-whatsapp-popup {
+  animation: mirori-whatsapp-enter 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-whatsapp-fab,
+  .mirori-whatsapp-popup,
+  .mirori-whatsapp-halo {
+    animation: none !important;
+  }
+}
+
+/* Scroll reveal */
+.mirori-reveal {
+  opacity: 0;
+  transform: translateY(var(--motion-distance));
+  transition:
+    opacity var(--motion-normal) var(--motion-ease),
+    transform var(--motion-normal) var(--motion-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.mirori-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Typewriter caret */
+@keyframes mirori-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.mirori-type-caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.85em;
+  margin-left: 0.08em;
+  vertical-align: -0.05em;
+  background: linear-gradient(180deg, #40e0d0, #4665f0);
+  animation: mirori-caret-blink 0.9s steps(1) infinite;
+}
+
+/* Hand-drawn underline stroke */
+@keyframes mirori-underline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.mirori-hand-underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.mirori-hand-underline.is-drawn path {
+  animation: mirori-underline-draw 0.75s var(--motion-ease) forwards;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-type-caret {
+    display: none !important;
+  }
+
+  .mirori-hand-underline path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}
+
+/* Footer water-wave crest */
+@keyframes mirori-footer-wave-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mirori-footer-wave {
+  width: 200%;
+  animation: mirori-footer-wave-drift 18s linear infinite;
+}
+
+.mirori-footer-wave-b {
+  animation: mirori-footer-wave-drift 26s linear infinite reverse;
+}
+
+.mirori-footer-wave-c {
+  animation: mirori-footer-wave-drift 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-footer-wave,
+  .mirori-footer-wave-b,
+  .mirori-footer-wave-c {
+    animation: none !important;
+  }
+}
+
+/* Extremely slow hero side-wave drift */
+@keyframes mirori-hero-wave-drift-left {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, -4px, 0);
+  }
+}
+
+@keyframes mirori-hero-wave-drift-right {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5px, 4px, 0);
+  }
+}
+
+.mirori-hero-wave-left {
+  animation: mirori-hero-wave-drift-left 28s ease-in-out infinite;
+}
+
+.mirori-hero-wave-right {
+  animation: mirori-hero-wave-drift-right 32s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-hero-wave-left,
+  .mirori-hero-wave-right {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  .mirori-hero-wave-left,
+  .mirori-hero-wave-right {
+    opacity: 0.85;
+  }
+}
+
+/* Homepage feature cards — soft ambient wash */
+@keyframes mirori-feature-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(1.5%, -1%, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+.mirori-feature-ambient {
+  background:
+    radial-gradient(55% 70% at 12% 18%, rgba(64, 224, 208, 0.14), transparent 58%),
+    radial-gradient(50% 60% at 88% 22%, rgba(87, 206, 235, 0.12), transparent 55%),
+    radial-gradient(45% 55% at 50% 100%, rgba(70, 101, 240, 0.08), transparent 60%);
+  animation: mirori-feature-ambient-drift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mirori-feature-card:hover {
+    transform: translate3d(0, -5px, 0);
+    box-shadow:
+      0 22px 48px rgba(16, 38, 75, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-feature-ambient {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .mirori-feature-card:hover {
+    transform: none;
+  }
+}
+
+/* Premium glass services marquee — seamless CSS loop (right → left) */
+@keyframes mirori-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Homepage testimonials carousel — continuous left → right */
+@keyframes mirori-testimonial-carousel-ltr {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mirori-testimonial-carousel {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+  padding-block: 0.5rem;
+}
+
+.mirori-testimonial-carousel-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  animation: mirori-testimonial-carousel-ltr 55s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mirori-testimonial-carousel:hover .mirori-testimonial-carousel-track,
+  .mirori-testimonial-carousel:focus-within .mirori-testimonial-carousel-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-testimonial-carousel {
+    mask-image: none;
+    -webkit-mask-image: none;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-inline: 1.5rem;
+  }
+
+  .mirori-testimonial-carousel-track {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .mirori-testimonial-carousel-clone {
+    display: none !important;
+  }
+}
+
+.mirori-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 94%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.mirori-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  animation: mirori-marquee-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+/* Pause on desktop hover only — keep motion on touch devices */
+@media (hover: hover) and (pointer: fine) {
+  .mirori-marquee:hover .mirori-marquee-track,
+  .mirori-marquee:focus-within .mirori-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-marquee {
+    mask-image: none;
+    -webkit-mask-image: none;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mirori-marquee-track {
+    animation: none !important;
+    will-change: auto;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0.65rem;
+    column-gap: 0;
+  }
+
+  .mirori-marquee-clone {
+    display: none !important;
+  }
+
+  .mirori-marquee-group {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0.65rem;
+  }
+
+  /*
+   * Densify repeats the unique set once when catalogue is short (<5).
+   * Under reduced motion, keep only the first unique set visible.
+   */
+  .mirori-marquee-group.mirori-marquee-densify > a:nth-child(n + 5) {
+    display: none;
   }
 }

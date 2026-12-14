@@ -20,13 +20,24 @@ function fieldRows(enquiry: EnquiryInput): Array<[string, string]> {
     ["Name", enquiry.name],
     ["Email", enquiry.email],
     ["Phone", enquiry.phone || "—"],
-    ["Service", serviceLabel(enquiry.serviceInterest)],
-    ["Equipment", enquiry.equipmentSlug || "—"],
     ["Event date", enquiry.eventDate || "—"],
+    ["Event type", serviceLabel(enquiry.eventType)],
     ["Event location", enquiry.eventLocation || "—"],
+    ["Venue", enquiry.venueName || "—"],
+    ["Service", serviceLabel(enquiry.serviceInterest)],
     ["Guest count", enquiry.guestCount != null ? String(enquiry.guestCount) : "—"],
+    ["Hire duration", serviceLabel(enquiry.hireDuration)],
+    ["Budget range", serviceLabel(enquiry.budgetRange)],
+    ["How they found Mirori", serviceLabel(enquiry.discoverySource)],
+    ["Equipment", enquiry.equipmentSlug || "—"],
+    ["Message", enquiry.message || "—"],
+    [
+      "Privacy consent",
+      enquiry.privacyConsent
+        ? `Yes (${enquiry.privacyConsentAt || "timestamp unavailable"})`
+        : "Not provided",
+    ],
     ["Source", enquiry.source],
-    ["Message", enquiry.message],
   ];
 }
 

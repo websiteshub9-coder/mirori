@@ -2,13 +2,26 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { jsonError, jsonOk } from "@/lib/api/responses";
 import { deliverEnquiry } from "@/lib/enquiries/deliver";
+import {
+  DEFAULT_BUDGET_RANGES,
+  DEFAULT_DISCOVERY_SOURCES,
+  DEFAULT_EVENT_TYPES,
+  DEFAULT_HIRE_DURATIONS,
+  DEFAULT_SERVICE_INTERESTS,
+  mergeOptions,
+  optionValues,
+} from "@/lib/enquiries/form-options";
 import { getClientIp } from "@/lib/security/client-ip";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import {
-  enquirySchema,
+  createEnquirySchema,
+  DEFAULT_ENQUIRY_ALLOWLISTS,
   formatEnquiryZodErrors,
+  type EnquiryOptionAllowlists,
 } from "@/lib/validation/enquiry";
+import { getContactPage } from "@/sanity/lib/content";
+import { CANONICAL_SERVICE_SLUGS } from "@/features/services/lib/service-slugs";
 
 export type EnquiryRequestOptions = {
   /** When true, require Turnstile verification (website form). */
@@ -72,7 +85,10 @@ export async function handleEnquiryRequest(
     });
   }
 
-  const parsed = enquirySchema.safeParse({
+  const allowlists = await resolveEnquiryAllowlists();
+  const schema = createEnquirySchema(allowlists);
+
+  const parsed = schema.safeParse({
     ...raw,
     source: raw.source ?? options.defaultSource,
   });
@@ -105,11 +121,22 @@ export async function handleEnquiryRequest(
     }
   }
 
-  const { turnstileToken: _token, website: _honeypot, ...enquiry } = parsed.data;
+  const {
+    turnstileToken: _token,
+    website: _honeypot,
+    formVariant: _variant,
+    ...enquiryFields
+  } = parsed.data;
   void _token;
   void _honeypot;
+  void _variant;
 
-  const delivery = await deliverEnquiry(enquiry);
+  const delivery = await deliverEnquiry({
+    ...enquiryFields,
+    turnstileToken: undefined,
+    website: undefined,
+    formVariant: undefined,
+  });
   if (!delivery.ok) {
     const status = delivery.code === "email_not_configured" ? 503 : 502;
     return jsonError(status, delivery.code, delivery.message);
@@ -120,4 +147,44 @@ export async function handleEnquiryRequest(
     message: "Thank you. Your enquiry has been sent.",
     webhookDelivered: delivery.webhook.delivered,
   });
+}
+
+async function resolveEnquiryAllowlists(): Promise<EnquiryOptionAllowlists> {
+  try {
+    const page = await getContactPage({ preview: false });
+    if (!page) return DEFAULT_ENQUIRY_ALLOWLISTS;
+
+    const eventTypes = mergeOptions(DEFAULT_EVENT_TYPES, page.eventTypeOptions);
+    const services = mergeOptions(
+      DEFAULT_SERVICE_INTERESTS,
+      page.serviceInterestOptions,
+    );
+    const hireDurations = mergeOptions(
+      DEFAULT_HIRE_DURATIONS,
+      page.hireDurationOptions,
+    );
+    const budgetRanges = mergeOptions(
+      DEFAULT_BUDGET_RANGES,
+      page.budgetRangeOptions,
+    );
+    const discoverySources = mergeOptions(
+      DEFAULT_DISCOVERY_SOURCES,
+      page.discoverySourceOptions,
+    );
+
+    return {
+      eventTypes: optionValues(eventTypes),
+      serviceInterests: Array.from(
+        new Set([
+          ...optionValues(services),
+          ...(CANONICAL_SERVICE_SLUGS as readonly string[]),
+        ]),
+      ),
+      hireDurations: optionValues(hireDurations),
+      budgetRanges: optionValues(budgetRanges),
+      discoverySources: optionValues(discoverySources),
+    };
+  } catch {
+    return DEFAULT_ENQUIRY_ALLOWLISTS;
+  }
 }
