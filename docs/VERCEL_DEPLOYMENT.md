@@ -142,12 +142,17 @@ Cookie consent UI works without GA; analytics scripts stay gated.
 2. **Add New… → Project** → **Import** the GitHub repository  
    `https://github.com/websiteshub9-coder/mirori.git`
 3. Select branch: **`main`**
-4. Framework Preset: **Next.js** (auto-detected)
+4. Framework Preset: **Next.js** (repo `vercel.json` forces this)
 5. Root Directory: **`.`** (repository root)
 6. Install Command: leave default (`pnpm install` — Vercel reads `packageManager`)
 7. Build Command: `pnpm build` (default)
-8. Output Directory: leave empty (Next.js default)
+8. Output Directory: leave **empty / not overridden** — must **not** be `dist`
+   (Next.js publishes via the Next builder / `.next`, not a static `dist` folder)
 9. Node.js: 20.x or newer
+
+If a previous import set Output Directory to `dist`, open **Project Settings →
+Build & Development Settings**, turn **off** the Output Directory override
+(or clear the value), ensure Framework is Next.js, then Redeploy.
 
 ### Environment variables for client preview
 
