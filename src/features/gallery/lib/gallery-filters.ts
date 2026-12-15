@@ -1,3 +1,4 @@
+import { resolveMediaRef } from "@/sanity/lib/media";
 import type { GalleryItemContent } from "@/types/content";
 
 function normalize(value: string): string {
@@ -62,17 +63,17 @@ export function galleryDisplayMedia(item: GalleryItemContent) {
   return item.media ?? null;
 }
 
-/** True when an item has a resolvable image (or video poster) suitable for homepage Polaroids. */
+/**
+ * True when an item has a resolvable public image (or video poster).
+ * Uses the shared media resolver so Sanity uploads without R2 metadata count as usable.
+ */
 export function hasUsableGalleryImage(item: GalleryItemContent): boolean {
-  const media = galleryDisplayMedia(item);
-  if (!media) return false;
-  if (media.source === "r2") {
-    return Boolean(media.r2?.publicUrl?.trim());
-  }
-  if (media.source === "sanity") {
-    return Boolean(media.sanityImage?.asset?.url);
-  }
-  return false;
+  return Boolean(resolveMediaRef(galleryDisplayMedia(item))?.url);
+}
+
+/** Published + approved + usable media — matches the public Gallery page eligibility. */
+export function isPublicGalleryEligible(item: GalleryItemContent): boolean {
+  return item.approvalStatus === "approved" && hasUsableGalleryImage(item);
 }
 
 /**
@@ -83,10 +84,7 @@ export function selectHomepageGalleryPool(
   items: GalleryItemContent[],
   limit: number,
 ): GalleryItemContent[] {
-  const usable = items.filter(
-    (item) => item.approvalStatus !== "rejected" && hasUsableGalleryImage(item),
-  );
-  const approved = usable.filter((item) => item.approvalStatus === "approved" || !item.approvalStatus);
+  const approved = items.filter(isPublicGalleryEligible);
   const featured = approved.filter((item) => item.featured === true);
   const rest = approved.filter((item) => item.featured !== true);
   const merged: GalleryItemContent[] = [];
@@ -97,6 +95,42 @@ export function selectHomepageGalleryPool(
     merged.push(item);
     if (merged.length >= limit) break;
   }
+  return merged;
+}
+
+/**
+ * Homepage collage pool:
+ * - Manual Studio references first (order preserved)
+ * - Remaining slots filled from the automatic approved pool
+ * - Deduped by `_id`, capped at `limit`
+ */
+export function mergeManualAndAutomaticGalleryPool(
+  manualItems: GalleryItemContent[],
+  automaticItems: GalleryItemContent[],
+  limit: number,
+): GalleryItemContent[] {
+  const cappedLimit = Math.max(0, limit);
+  if (cappedLimit === 0) return [];
+
+  const merged: GalleryItemContent[] = [];
+  const seen = new Set<string>();
+
+  for (const item of manualItems) {
+    if (!isPublicGalleryEligible(item)) continue;
+    if (seen.has(item._id)) continue;
+    seen.add(item._id);
+    merged.push(item);
+    if (merged.length >= cappedLimit) return merged;
+  }
+
+  for (const item of automaticItems) {
+    if (!isPublicGalleryEligible(item)) continue;
+    if (seen.has(item._id)) continue;
+    seen.add(item._id);
+    merged.push(item);
+    if (merged.length >= cappedLimit) break;
+  }
+
   return merged;
 }
 

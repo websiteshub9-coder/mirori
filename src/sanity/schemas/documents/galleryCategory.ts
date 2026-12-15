@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Reusable gallery categories — managed in Studio without code changes.
  */
@@ -32,7 +34,9 @@ export const galleryCategory = defineType({
       name: "image",
       title: "Thumbnail",
       type: "mediaRef",
-      description: "Optional category image for Studio or future UI use.",
+      description:
+        "Optional category image for Studio or future UI use. Add descriptive alt text when uploaded.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "sortOrder",

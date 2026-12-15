@@ -1,6 +1,9 @@
 import { defineField, defineType } from "sanity";
 
-import { validateMediaRefValue } from "../../lib/validation";
+import {
+  validateMediaRefValue,
+  type MediaRefValidationValue,
+} from "../../lib/validation";
 
 /**
  * Unified media reference for content documents.
@@ -10,6 +13,10 @@ import { validateMediaRefValue } from "../../lib/validation";
  * Nested R2 fields stay optional when source is Sanity. Completely empty mediaRefs
  * are valid for optional slots (poster, secondary images). Required slots add
  * `requirePayload` via the document field validation.
+ *
+ * Alt text is NOT enforced on the object type itself — parent fields choose
+ * descriptive vs allowEmpty so optional unused media does not block publish,
+ * and we avoid duplicate errors on both the media object and nested alt field.
  */
 export const mediaRef = defineType({
   name: "mediaRef",
@@ -56,39 +63,22 @@ export const mediaRef = defineType({
           name: "alt",
           title: "Alt text",
           type: "string",
-          description: "Required for public images. Describe what the photo shows.",
-          validation: (rule) =>
-            rule.custom((value, context) => {
-              // Parent of alt is the image object; grandparent path is mediaRef.
-              const image = context.parent as { asset?: { _ref?: string } } | undefined;
-              if (image?.asset?._ref && !value?.trim()) {
-                return "Alt text is required for uploaded images.";
-              }
-              return true;
-            }),
+          description:
+            "Describe what the photo shows for accessibility. Leave empty only for decorative images (renders as alt=\"\"). Meaningful public images are validated on the parent media field.",
         }),
       ],
       hidden: ({ parent }) => parent?.source !== "sanity",
-      description: "Upload from Studio. Add clear alt text for accessibility and SEO.",
+      description:
+        "Upload from Studio. Add descriptive alt text for meaningful photos; empty alt is for decorative images only.",
     }),
   ],
   validation: (rule) =>
     rule.custom((value) =>
-      validateMediaRefValue(
-        value as
-          | {
-              source?: string;
-              r2?: {
-                objectKey?: string;
-                publicUrl?: string;
-                mediaType?: string;
-                altText?: string;
-              };
-              sanityImage?: { asset?: { _ref?: string }; alt?: string };
-            }
-          | undefined,
-        { requirePayload: false },
-      ),
+      // Structure / R2 completeness only — alt policy lives on parent fields.
+      validateMediaRefValue(value as MediaRefValidationValue | undefined, {
+        requirePayload: false,
+        altMode: "skip",
+      }),
     ),
   preview: {
     select: {

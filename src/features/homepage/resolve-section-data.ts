@@ -17,6 +17,8 @@ import {
 } from "@/sanity/fixtures/development";
 import {
   hasUsableGalleryImage,
+  isPublicGalleryEligible,
+  mergeManualAndAutomaticGalleryPool,
   selectHomepageGalleryPool,
 } from "@/features/gallery/lib/gallery-filters";
 import type {
@@ -163,32 +165,37 @@ export async function resolveHomepageSections(
         break;
       }
       case "featuredGallerySection": {
-        const limit = section.maxItems ?? 12;
-        let items = asGalleryItems(section.items).filter(hasUsableGalleryImage);
+        const limit = Math.max(1, section.maxItems ?? 12);
+        const manual = asGalleryItems(section.items).filter((item) =>
+          useFixtures
+            ? item.approvalStatus !== "rejected" && hasUsableGalleryImage(item)
+            : isPublicGalleryEligible(item),
+        );
 
-        if (items.length === 0) {
-          if (useFixtures) {
-            items = selectHomepageGalleryPool(devGalleryFixture, limit);
-          } else {
-            const featured =
-              (await getFeaturedGalleryItems(limit, { preview })) ?? [];
-            let pool = selectHomepageGalleryPool(featured, limit);
-            if (pool.length < Math.min(4, limit)) {
-              const all = (await getGalleryItems({ preview })) ?? [];
-              pool = selectHomepageGalleryPool(all, limit);
-            }
-            items = pool;
-          }
+        let automatic: GalleryItemContent[] = [];
+        if (useFixtures) {
+          automatic = selectHomepageGalleryPool(devGalleryFixture, limit);
         } else {
-          // Manual curation: keep Studio order, cap pool, drop unusable media.
-          // Production: never surface non-approved items even if referenced.
-          if (!useFixtures) {
-            items = items.filter((item) => item.approvalStatus === "approved");
-          }
-          items = items.slice(0, limit);
+          // Featured first, then fill from the full approved gallery so new
+          // publishes enter the homepage pool without editing the homepage doc.
+          const featured =
+            (await getFeaturedGalleryItems(limit, { preview })) ?? [];
+          const all = (await getGalleryItems({ preview })) ?? [];
+          automatic = selectHomepageGalleryPool([...featured, ...all], limit);
         }
 
-        // Always surface the section when configured — empty pool shows a polished fallback.
+        // Manual Studio order is preserved; remaining slots auto-fill.
+        // Empty manual selection → pure automatic pool.
+        const items = useFixtures
+          ? mergeManualAndAutomaticGalleryPool(
+              manual.filter((item) => item.approvalStatus !== "rejected"),
+              automatic,
+              limit,
+            )
+          : mergeManualAndAutomaticGalleryPool(manual, automatic, limit);
+
+        // Always surface the section when configured — empty pool shows a polished fallback
+        // only when zero usable approved images exist.
         if (items.length > 0 || section.heading || section.eyebrow) {
           resolved.push({ type: "featuredGallerySection", section, items });
         }

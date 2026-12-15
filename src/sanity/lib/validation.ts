@@ -141,15 +141,38 @@ export function isEmptyR2Media(value: R2MediaValidationValue | null | undefined)
 }
 
 /**
+ * Alt-text policy for Studio image fields.
+ * - descriptive: meaningful/content images need non-empty alt when media is present
+ * - allowEmpty: decorative or unused optional slots may use empty alt (`alt=""`)
+ * - skip: do not enforce alt here (parent field owns the rule — avoids duplicates)
+ */
+export type MediaAltMode = "descriptive" | "allowEmpty" | "skip";
+
+export function hasMediaRefPayload(
+  value: MediaRefValidationValue | null | undefined,
+): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (value.sanityImage?.asset?._ref) return true;
+  return !isEmptyR2Media(value.r2);
+}
+
+export type ValidateR2MediaOptions = {
+  altMode?: MediaAltMode;
+};
+
+/**
  * R2 media objects are optional when completely empty (nested under Sanity uploads,
  * optional SEO OG images, unused poster slots). Once any R2 field is set, require
- * object key + https public URL + media type (+ alt for images).
+ * object key + https public URL + media type. Alt is required for images only when
+ * altMode is descriptive (default).
  */
 export function validateR2MediaValue(
   value: R2MediaValidationValue | null | undefined,
+  options: ValidateR2MediaOptions = {},
 ): string | true {
   if (isEmptyR2Media(value)) return true;
 
+  const altMode = options.altMode ?? "descriptive";
   const objectKey = value?.objectKey?.trim() ?? "";
   const publicUrl = value?.publicUrl?.trim() ?? "";
   const mediaType = value?.mediaType?.trim() ?? "";
@@ -166,8 +189,8 @@ export function validateR2MediaValue(
   if (mediaType !== "image" && mediaType !== "video") {
     return "Media type is required when R2 media is used.";
   }
-  if (mediaType === "image" && !value?.altText?.trim()) {
-    return "Alt text is required for R2 images.";
+  if (mediaType === "image" && altMode === "descriptive" && !value?.altText?.trim()) {
+    return "Add descriptive alt text for this image, or clear unused media.";
   }
   return true;
 }
@@ -175,19 +198,26 @@ export function validateR2MediaValue(
 export type ValidateMediaRefOptions = {
   /** When true, empty media fails (e.g. required gallery item media). */
   requirePayload?: boolean;
+  /**
+   * Alt policy when an image payload is present.
+   * Default `descriptive` keeps accessibility for public content images.
+   */
+  altMode?: MediaAltMode;
 };
 
 /**
  * mediaRef validation:
  * - Empty / source-only values are valid unless requirePayload is set.
- * - source=sanity → require Sanity asset + alt; ignore empty nested R2.
+ * - source=sanity → require Sanity asset; ignore empty nested R2.
  * - source=r2 → require complete R2 fields via validateR2MediaValue.
+ * - Alt text follows altMode (descriptive by default when media is present).
  */
 export function validateMediaRefValue(
   value: MediaRefValidationValue | null | undefined,
   options: ValidateMediaRefOptions = {},
 ): string | true {
   const requirePayload = Boolean(options.requirePayload);
+  const altMode = options.altMode ?? "descriptive";
 
   if (!value || typeof value !== "object") {
     return requirePayload ? "Add media for this field." : true;
@@ -204,7 +234,7 @@ export function validateMediaRefValue(
   }
 
   if (source === "r2") {
-    const r2Result = validateR2MediaValue(value.r2);
+    const r2Result = validateR2MediaValue(value.r2, { altMode });
     if (r2Result !== true) return r2Result;
     return true;
   }
@@ -219,9 +249,26 @@ export function validateMediaRefValue(
       : true;
   }
 
-  if (!value.sanityImage?.alt?.trim()) {
-    return "Add alt text for the Sanity image.";
+  if (altMode === "descriptive" && !value.sanityImage?.alt?.trim()) {
+    return "Add descriptive alt text for this image, or clear unused media.";
   }
 
   return true;
+}
+
+/**
+ * Hero fallback: only require descriptive alt when the fallback is the active
+ * public image (no collage frames with media). Unused fallbacks must not block publish.
+ */
+export function validateHeroFallbackMedia(
+  value: MediaRefValidationValue | null | undefined,
+  polaroids: Array<{ media?: MediaRefValidationValue | null } | null> | null | undefined,
+): string | true {
+  const hasCollage = Boolean(
+    polaroids?.some((frame) => hasMediaRefPayload(frame?.media ?? undefined)),
+  );
+  return validateMediaRefValue(value, {
+    requirePayload: false,
+    altMode: hasCollage ? "allowEmpty" : "descriptive",
+  });
 }

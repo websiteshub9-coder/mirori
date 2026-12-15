@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Blog / news posts.
  * AI-assisted drafts must remain unpublished until an authorized editor publishes.
@@ -50,6 +52,8 @@ export const blogPost = defineType({
       title: "Featured image",
       type: "mediaRef",
       group: "content",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "authorName",

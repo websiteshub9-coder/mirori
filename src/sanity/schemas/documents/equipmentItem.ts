@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
 import { validatePricing } from "../../lib/validation";
 
 /**
@@ -185,6 +186,8 @@ export const equipmentItem = defineType({
       title: "Main image",
       type: "mediaRef",
       group: "media",
+      description: "Primary catalogue photo. Add descriptive alt text when uploaded.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "media",
@@ -198,7 +201,12 @@ export const equipmentItem = defineType({
       title: "Additional images",
       type: "array",
       group: "media",
-      of: [defineArrayMember({ type: "mediaRef" })],
+      of: [
+        defineArrayMember({
+          type: "mediaRef",
+          validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        }),
+      ],
     }),
     defineField({
       name: "relatedEquipment",

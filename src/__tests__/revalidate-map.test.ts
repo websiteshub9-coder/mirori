@@ -22,9 +22,12 @@ describe("planRevalidation", () => {
     );
   });
 
-  it("revalidates gallery and testimonials without full-site blast", () => {
+  it("revalidates gallery items onto gallery + homepage without full-site blast", () => {
     const gallery = planRevalidation({ _type: "galleryItem" });
-    expect(gallery.tags).toEqual([contentTags.gallery]);
+    expect(gallery.tags).toEqual(
+      expect.arrayContaining([contentTags.gallery, contentTags.homepage]),
+    );
+    expect(gallery.paths).toEqual(expect.arrayContaining(["/gallery/", "/"]));
 
     const testimonial = planRevalidation({ _type: "testimonial" });
     expect(testimonial.tags).toEqual([contentTags.testimonials]);

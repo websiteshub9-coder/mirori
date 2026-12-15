@@ -7,6 +7,7 @@ import {
   DEFAULT_HIRE_DURATIONS,
   DEFAULT_SERVICE_INTERESTS,
 } from "@/lib/enquiries/form-options";
+import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
 
 /**
  * Contact / enquiry page singleton.
@@ -76,6 +77,10 @@ export const contactPage = defineType({
       title: "Optional decorative image",
       type: "mediaRef",
       group: "intro",
+      description:
+        "Optional. Empty alt is allowed for decorative images. Leave empty if unused.",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "formHeading",

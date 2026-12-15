@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateRequiredDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Individual Polaroid in the homepage hero collage.
  * Each frame is its own media element — never flatten into a single composite image.
@@ -28,7 +30,9 @@ export const polaroidFrame = defineType({
       name: "media",
       title: "Photo",
       type: "mediaRef",
-      validation: (rule) => rule.required(),
+      description: "Required collage photo. Add descriptive alt text for accessibility.",
+      validation: (rule) =>
+        rule.required().custom((value) => validateRequiredDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "caption",

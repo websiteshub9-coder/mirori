@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Footer singleton. Contact/social can override siteSettings when needed;
  * prefer siteSettings as the source of truth for business details.
@@ -34,7 +36,10 @@ export const footer = defineType({
       title: "Footer logo",
       type: "mediaRef",
       group: "content",
-      description: "Optional. Falls back to site settings logo.",
+      description:
+        "Optional. Falls back to site settings logo. When uploaded, add descriptive alt text (or leave empty only if treated as decorative beside a text brand).",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "navigationGroups",

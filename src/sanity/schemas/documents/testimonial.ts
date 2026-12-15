@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Customer testimonials / reviews.
  * Do not fabricate names, quotes, or ratings. Only publish verified content.
@@ -61,7 +63,8 @@ export const testimonial = defineType({
       type: "mediaRef",
       group: "media",
       description:
-        "Client portrait shown on the homepage carousel card. Replace this image any time from Studio. For real clients, only upload when photo use is approved.",
+        "Optional client portrait for the homepage carousel. Leave empty if unused. When uploaded, add descriptive alt text (do not invent names beyond the verified client). Only upload when photo use is approved.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "externalUrl",

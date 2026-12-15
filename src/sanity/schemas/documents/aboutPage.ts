@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * About page singleton — editorial company story.
  * Do not invent history, awards, team members or statistics.
@@ -54,12 +56,16 @@ export const aboutPage = defineType({
       title: "Hero image",
       type: "mediaRef",
       group: "hero",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "secondaryMedia",
       title: "Secondary image",
       type: "mediaRef",
       group: "hero",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "cta",
@@ -92,6 +98,8 @@ export const aboutPage = defineType({
       title: "Story supporting image",
       type: "mediaRef",
       group: "story",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "highlightedStatement",

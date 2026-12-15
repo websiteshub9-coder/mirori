@@ -78,7 +78,8 @@ export const r2Media = defineType({
       name: "altText",
       title: "Alt text",
       type: "string",
-      description: "Required for R2 images used on public pages. Describe the visual content.",
+      description:
+        "Required for meaningful R2 images on public pages. Leave empty only for decorative images. Describe the visual content — do not invent details.",
     }),
     defineField({
       name: "caption",
@@ -135,6 +136,7 @@ export const r2Media = defineType({
   ],
   validation: (rule) =>
     rule.custom((value) =>
+      // Structure only — parent fields choose descriptive vs allowEmpty alt policy.
       validateR2MediaValue(
         value as
           | {
@@ -146,6 +148,7 @@ export const r2Media = defineType({
               mimeType?: string;
             }
           | undefined,
+        { altMode: "skip" },
       ),
     ),
   preview: {

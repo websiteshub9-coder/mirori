@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Gallery landing page singleton — hero copy for /gallery/.
  */
@@ -47,6 +49,8 @@ export const galleryPage = defineType({
       title: "Supporting image",
       type: "mediaRef",
       group: "content",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "cta",

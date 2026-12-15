@@ -16,31 +16,39 @@ function isLocalPublicPath(url: string): boolean {
 
 /**
  * Resolve a mediaRef to a public URL + alt for rendering.
- * Prefers R2. Sanity assets are development fallbacks.
+ * Prefer an explicit source; otherwise infer from whichever payload is present
+ * so older documents without `source` still render (Sanity upload first).
  * Relative `/images/...` paths are allowed for local fixtures only.
  */
 export function resolveMediaRef(
   media: MediaRefContent | null | undefined,
 ): ResolvedMedia | null {
-  if (!media?.source) return null;
+  if (!media) return null;
 
-  if (media.source === "r2") {
+  const sanityUrl = media.sanityImage?.asset?.url?.trim() || null;
+  const r2Url = media.r2?.publicUrl?.trim() || null;
+  const source =
+    media.source ||
+    (sanityUrl ? "sanity" : r2Url ? "r2" : null);
+  if (!source) return null;
+
+  if (source === "r2") {
     const r2 = media.r2;
-    if (!r2?.publicUrl) return null;
+    if (!r2?.publicUrl?.trim()) return null;
     const local = isLocalPublicPath(r2.publicUrl);
     return {
       source: local ? "local" : "r2",
-      url: r2.publicUrl,
+      url: r2.publicUrl.trim(),
       alt: r2.altText ?? undefined,
       width: r2.width ?? undefined,
       height: r2.height ?? undefined,
-      mediaType: r2.mediaType,
+      mediaType: r2.mediaType === "video" ? "video" : "image",
       r2,
     };
   }
 
   const image = media.sanityImage;
-  const url = image?.asset?.url;
+  const url = image?.asset?.url?.trim();
   if (!url) return null;
 
   return {

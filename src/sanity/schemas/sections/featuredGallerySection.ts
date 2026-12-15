@@ -9,12 +9,19 @@ export const featuredGallerySection = defineType({
   fields: [
     ...sectionBaseFields,
     defineField({
+      name: "eyebrow",
+      title: "Eyebrow",
+      type: "string",
+      description: 'Small label above the heading (e.g. "Our Gallery").',
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
       name: "items",
-      title: "Featured gallery photographs",
+      title: "Pinned gallery photographs (optional)",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] })],
       description:
-        "Leave empty to automatically display approved photographs from the Gallery. Select photographs here to curate the homepage display.",
+        "Optional. Leave empty for a fully automatic pool of approved Gallery photographs. If you pin photographs here, they appear first; remaining slots still auto-fill from newly approved Gallery items.",
     }),
     defineField({
       name: "enableAutoRotation",
@@ -30,7 +37,7 @@ export const featuredGallerySection = defineType({
       type: "number",
       initialValue: 12,
       description:
-        "How many approved Gallery photographs to pull into the homepage rotation pool when selection is empty (or to cap a manual selection).",
+        "Total homepage rotation pool size. Set this higher than any pinned photographs (recommended 8–12) so newly approved Gallery uploads can still join the collage automatically.",
       validation: (rule) => rule.min(1).max(24).integer(),
     }),
   ],

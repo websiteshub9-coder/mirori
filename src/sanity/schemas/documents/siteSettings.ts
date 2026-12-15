@@ -1,5 +1,9 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import {
+  validateDescriptiveMediaRef,
+  validateOptionalDecorativeMediaRef,
+} from "../../lib/media-field-validation";
 import { isValidEmail, isValidPhone } from "../../lib/validation";
 
 /**
@@ -53,19 +57,28 @@ export const siteSettings = defineType({
       title: "Logo",
       type: "mediaRef",
       group: "brand",
+      description:
+        "Primary brand mark. Prefer descriptive alt (e.g. “Mirori”) when the logo conveys the brand name as an image.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "logoAlt",
       title: "Alternate logo",
       type: "mediaRef",
       group: "brand",
-      description: "Optional inverted/light variant for dark backgrounds.",
+      description:
+        "Optional inverted/light variant for dark backgrounds. Empty alt is fine when decorative alongside a text brand name.",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "favicon",
       title: "Favicon",
       type: "mediaRef",
       group: "brand",
+      description: "Optional. Empty alt is allowed — favicons are not content images.",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "contactEmail",

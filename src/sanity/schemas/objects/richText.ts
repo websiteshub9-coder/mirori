@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Portable Text for long-form editable content.
  * No raw HTML — marks and styles are constrained.
@@ -50,6 +52,7 @@ const portableTextBlocks = [
   defineArrayMember({
     type: "mediaRef",
     title: "Media",
+    validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
   }),
 ];
 

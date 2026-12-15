@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Location / service-area pages (London, Manchester, UK Nationwide).
  * Do not invent physical office addresses or false local-presence claims.
@@ -58,13 +60,20 @@ export const locationPage = defineType({
       title: "Hero media",
       type: "mediaRef",
       group: "content",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "images",
       title: "Images",
       type: "array",
       group: "content",
-      of: [defineArrayMember({ type: "mediaRef" })],
+      of: [
+        defineArrayMember({
+          type: "mediaRef",
+          validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        }),
+      ],
     }),
     defineField({
       name: "relevantServices",

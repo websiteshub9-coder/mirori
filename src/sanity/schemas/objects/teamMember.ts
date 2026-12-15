@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 export const teamMember = defineType({
   name: "teamMember",
   title: "Team member",
@@ -28,6 +30,8 @@ export const teamMember = defineType({
       name: "photo",
       title: "Photo",
       type: "mediaRef",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
   ],
   preview: {

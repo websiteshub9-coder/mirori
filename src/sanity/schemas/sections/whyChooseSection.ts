@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
 import { sectionBaseFields } from "./sectionFields";
 
 export const whyChooseSection = defineType({
@@ -20,7 +21,9 @@ export const whyChooseSection = defineType({
       title: "Supporting media",
       type: "mediaRef",
       description:
-        "Optional. Not shown on the current homepage benefits cards — safe to leave empty. Upload only if you plan a future layout that uses a side image.",
+        "Optional. Not shown on the current homepage benefits cards — safe to leave empty. Empty alt is allowed for unused or decorative media; add a description only if you plan to display this image.",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
   ],
   preview: {

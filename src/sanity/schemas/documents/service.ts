@@ -1,5 +1,10 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import {
+  validateDescriptiveMediaRef,
+  validateOptionalDecorativeMediaRef,
+} from "../../lib/media-field-validation";
+
 /**
  * Service catalogue document.
  * Starting prices are CMS-editable — never invent or hardcode prices in the frontend.
@@ -91,6 +96,8 @@ export const service = defineType({
       title: "Hero media",
       type: "mediaRef",
       group: "media",
+      description: "Primary service image. Add descriptive alt text when an image is uploaded.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "panelVideo",
@@ -121,7 +128,9 @@ export const service = defineType({
           title: "Poster image (optional)",
           type: "mediaRef",
           description:
-            "Shown while the video loads and when visitors prefer reduced motion. Defaults to hero media when empty.",
+            "Shown while the video loads and when visitors prefer reduced motion. Defaults to hero media when empty. Empty alt is allowed when unused.",
+          validation: (rule) =>
+            rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
         }),
       ],
     }),
@@ -131,7 +140,10 @@ export const service = defineType({
       type: "array",
       group: "media",
       of: [
-        defineArrayMember({ type: "mediaRef" }),
+        defineArrayMember({
+          type: "mediaRef",
+          validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        }),
         defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] }),
       ],
     }),

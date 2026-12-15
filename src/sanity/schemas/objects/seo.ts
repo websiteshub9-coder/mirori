@@ -1,6 +1,10 @@
 import { defineField, defineType } from "sanity";
 
-import { validateCanonicalPath } from "../../lib/validation";
+import {
+  validateCanonicalPath,
+  validateR2MediaValue,
+  type R2MediaValidationValue,
+} from "../../lib/validation";
 
 export const seo = defineType({
   name: "seo",
@@ -50,7 +54,13 @@ export const seo = defineType({
       title: "Open Graph image",
       type: "r2Media",
       description:
-        "Optional social sharing image (prefer 1200×630). Leave completely empty unless you have R2 media URLs. Not required for a normal Sanity gallery image.",
+        "Optional social sharing image (prefer 1200×630). Leave completely empty unless you have R2 media URLs. When set, add descriptive alt text. Not required for a normal Sanity gallery image.",
+      validation: (rule) =>
+        rule.custom((value) =>
+          validateR2MediaValue(value as R2MediaValidationValue | undefined, {
+            altMode: "descriptive",
+          }),
+        ),
     }),
     defineField({
       name: "noIndex",

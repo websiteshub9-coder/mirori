@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { validateHeroFallbackMediaRef } from "../../lib/media-field-validation";
 import { sectionBaseFields } from "./sectionFields";
 
 export const heroSection = defineType({
@@ -35,7 +36,12 @@ export const heroSection = defineType({
       title: "Fallback hero image",
       type: "mediaRef",
       description:
-        "Optional. Only needed when collage photos are empty. Leave blank when Hero collage photos are set — the website uses the collage first.",
+        "Optional. Only used when collage photos are empty. Leave blank when Hero collage photos are set — unused fallback images do not block publishing. If this image is shown publicly, add descriptive alt text.",
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as { polaroids?: unknown } | undefined;
+          return validateHeroFallbackMediaRef(value, parent?.polaroids);
+        }),
     }),
     defineField({
       name: "secondaryCta",

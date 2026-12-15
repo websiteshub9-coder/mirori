@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
+
 /**
  * Reusable equipment catalogue categories.
  * Managed in Studio — no code changes required to add/rename categories.
@@ -33,6 +35,8 @@ export const equipmentCategory = defineType({
       name: "image",
       title: "Image",
       type: "mediaRef",
+      description: "Optional. When uploaded, add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "sortOrder",

@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 
+import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
 import { sectionBaseFields } from "./sectionFields";
 
 export const ctaBannerSection = defineType({
@@ -19,6 +20,10 @@ export const ctaBannerSection = defineType({
       name: "media",
       title: "Background / supporting media",
       type: "mediaRef",
+      description:
+        "Optional background. Empty alt is allowed when decorative; leave empty if unused.",
+      validation: (rule) =>
+        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
   ],
   preview: {
