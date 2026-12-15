@@ -49,7 +49,8 @@ export const seo = defineType({
       name: "ogImage",
       title: "Open Graph image",
       type: "r2Media",
-      description: "Social sharing image. Prefer 1200×630.",
+      description:
+        "Optional social sharing image (prefer 1200×630). Leave completely empty unless you have R2 media URLs. Not required for a normal Sanity gallery image.",
     }),
     defineField({
       name: "noIndex",

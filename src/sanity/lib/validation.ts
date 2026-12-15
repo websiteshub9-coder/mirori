@@ -108,3 +108,120 @@ export function validateCanonicalPath(value: string | undefined | null): string 
   }
   return true;
 }
+
+/** Shape used by Studio mediaRef / r2Media custom validators (pure, testable). */
+export type R2MediaValidationValue = {
+  objectKey?: string | null;
+  publicUrl?: string | null;
+  mediaType?: string | null;
+  altText?: string | null;
+  originalFilename?: string | null;
+  mimeType?: string | null;
+};
+
+export type MediaRefValidationValue = {
+  source?: string | null;
+  r2?: R2MediaValidationValue | null;
+  sanityImage?: {
+    asset?: { _ref?: string | null } | null;
+    alt?: string | null;
+  } | null;
+};
+
+export function isEmptyR2Media(value: R2MediaValidationValue | null | undefined): boolean {
+  if (!value || typeof value !== "object") return true;
+  return !(
+    value.objectKey?.trim() ||
+    value.publicUrl?.trim() ||
+    value.mediaType?.trim() ||
+    value.originalFilename?.trim() ||
+    value.mimeType?.trim() ||
+    value.altText?.trim()
+  );
+}
+
+/**
+ * R2 media objects are optional when completely empty (nested under Sanity uploads,
+ * optional SEO OG images, unused poster slots). Once any R2 field is set, require
+ * object key + https public URL + media type (+ alt for images).
+ */
+export function validateR2MediaValue(
+  value: R2MediaValidationValue | null | undefined,
+): string | true {
+  if (isEmptyR2Media(value)) return true;
+
+  const objectKey = value?.objectKey?.trim() ?? "";
+  const publicUrl = value?.publicUrl?.trim() ?? "";
+  const mediaType = value?.mediaType?.trim() ?? "";
+
+  if (!objectKey) {
+    return "R2 object key is required when R2 media is used.";
+  }
+  if (!publicUrl) {
+    return "Public media URL is required when R2 media is used.";
+  }
+  if (!isValidAbsoluteUrl(publicUrl) || !publicUrl.startsWith("https://")) {
+    return "Public media URL must be a valid https URL.";
+  }
+  if (mediaType !== "image" && mediaType !== "video") {
+    return "Media type is required when R2 media is used.";
+  }
+  if (mediaType === "image" && !value?.altText?.trim()) {
+    return "Alt text is required for R2 images.";
+  }
+  return true;
+}
+
+export type ValidateMediaRefOptions = {
+  /** When true, empty media fails (e.g. required gallery item media). */
+  requirePayload?: boolean;
+};
+
+/**
+ * mediaRef validation:
+ * - Empty / source-only values are valid unless requirePayload is set.
+ * - source=sanity → require Sanity asset + alt; ignore empty nested R2.
+ * - source=r2 → require complete R2 fields via validateR2MediaValue.
+ */
+export function validateMediaRefValue(
+  value: MediaRefValidationValue | null | undefined,
+  options: ValidateMediaRefOptions = {},
+): string | true {
+  const requirePayload = Boolean(options.requirePayload);
+
+  if (!value || typeof value !== "object") {
+    return requirePayload ? "Add media for this field." : true;
+  }
+
+  const hasSanityAsset = Boolean(value.sanityImage?.asset?._ref);
+  const r2Empty = isEmptyR2Media(value.r2);
+  const source = value.source?.trim() || (hasSanityAsset ? "sanity" : r2Empty ? "" : "r2");
+
+  if (!hasSanityAsset && r2Empty) {
+    return requirePayload
+      ? "Upload a Sanity image (recommended), or switch media source to Cloudflare R2 and complete those fields."
+      : true;
+  }
+
+  if (source === "r2") {
+    const r2Result = validateR2MediaValue(value.r2);
+    if (r2Result !== true) return r2Result;
+    return true;
+  }
+
+  // Sanity workflow (default)
+  if (!hasSanityAsset) {
+    if (!r2Empty) {
+      return "Clear unused R2 fields, or switch Media source to Cloudflare R2.";
+    }
+    return requirePayload
+      ? "Upload an image, or switch source to R2 if you already have production media URLs."
+      : true;
+  }
+
+  if (!value.sanityImage?.alt?.trim()) {
+    return "Add alt text for the Sanity image.";
+  }
+
+  return true;
+}

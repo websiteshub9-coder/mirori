@@ -1,9 +1,15 @@
 import { defineField, defineType } from "sanity";
 
+import { validateMediaRefValue } from "../../lib/validation";
+
 /**
  * Unified media reference for content documents.
  * Sanity Studio uploads are the supported editor path until the R2 uploader ships.
  * R2 (`r2Media`) remains the long-term production delivery contract.
+ *
+ * Nested R2 fields stay optional when source is Sanity. Completely empty mediaRefs
+ * are valid for optional slots (poster, secondary images). Required slots add
+ * `requirePayload` via the document field validation.
  */
 export const mediaRef = defineType({
   name: "mediaRef",
@@ -17,11 +23,11 @@ export const mediaRef = defineType({
       options: {
         list: [
           {
-            title: "Sanity upload (current CMS workflow)",
+            title: "Sanity upload (current CMS workflow — recommended)",
             value: "sanity",
           },
           {
-            title: "Cloudflare R2 (production media pipeline)",
+            title: "Cloudflare R2 (only when the R2 media pipeline is connected)",
             value: "r2",
           },
         ],
@@ -30,14 +36,15 @@ export const mediaRef = defineType({
       initialValue: "sanity",
       validation: (rule) => rule.required(),
       description:
-        "Use Sanity upload for day-to-day editing. Switch to R2 once the dedicated media pipeline is connected.",
+        "Use Sanity upload for day-to-day gallery and page images. Choose Cloudflare R2 only for real R2 object keys and public URLs.",
     }),
     defineField({
       name: "r2",
       title: "R2 media",
       type: "r2Media",
       hidden: ({ parent }) => parent?.source !== "r2",
-      description: "Filled by the future R2 uploader. Manual entry is for migration only.",
+      description:
+        "Shown only when Media source is Cloudflare R2. Leave unused for Sanity uploads.",
     }),
     defineField({
       name: "sanityImage",
@@ -49,7 +56,16 @@ export const mediaRef = defineType({
           name: "alt",
           title: "Alt text",
           type: "string",
-          validation: (rule) => rule.required().warning(),
+          description: "Required for public images. Describe what the photo shows.",
+          validation: (rule) =>
+            rule.custom((value, context) => {
+              // Parent of alt is the image object; grandparent path is mediaRef.
+              const image = context.parent as { asset?: { _ref?: string } } | undefined;
+              if (image?.asset?._ref && !value?.trim()) {
+                return "Alt text is required for uploaded images.";
+              }
+              return true;
+            }),
         }),
       ],
       hidden: ({ parent }) => parent?.source !== "sanity",
@@ -57,35 +73,23 @@ export const mediaRef = defineType({
     }),
   ],
   validation: (rule) =>
-    rule.custom((value) => {
-      // Empty / untouched media is allowed. Required usage belongs on the
-      // document/section field via `rule.required()` (e.g. gallery item media).
-      if (!value || typeof value !== "object") return true;
-      const media = value as {
-        source?: string;
-        r2?: { publicUrl?: string; objectKey?: string };
-        sanityImage?: { asset?: { _ref?: string } };
-      };
-      const hasSanityAsset = Boolean(media.sanityImage?.asset?._ref);
-      const hasR2 =
-        Boolean(media.r2?.publicUrl?.trim()) && Boolean(media.r2?.objectKey?.trim());
-      const hasAnyPayload = hasSanityAsset || hasR2 || Boolean(media.r2);
-
-      // Studio may initialise `{ source: "sanity" }` before an upload — treat as empty.
-      if (!hasAnyPayload) return true;
-
-      if (media.source === "r2") {
-        if (!hasR2) {
-          return "Complete the R2 media fields (object key and public URL), or switch source to Sanity upload.";
-        }
-      }
-      if (media.source === "sanity" || !media.source) {
-        if (!hasSanityAsset) {
-          return "Upload an image, or switch source to R2 if you already have production media URLs.";
-        }
-      }
-      return true;
-    }),
+    rule.custom((value) =>
+      validateMediaRefValue(
+        value as
+          | {
+              source?: string;
+              r2?: {
+                objectKey?: string;
+                publicUrl?: string;
+                mediaType?: string;
+                altText?: string;
+              };
+              sanityImage?: { asset?: { _ref?: string }; alt?: string };
+            }
+          | undefined,
+        { requirePayload: false },
+      ),
+    ),
   preview: {
     select: {
       source: "source",

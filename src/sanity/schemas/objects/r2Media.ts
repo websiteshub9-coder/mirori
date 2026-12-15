@@ -1,9 +1,12 @@
 import { defineField, defineType } from "sanity";
 
+import { validateR2MediaValue } from "../../lib/validation";
+
 /**
  * R2 media reference object.
  * Binary files live in Cloudflare R2; Sanity stores metadata + public URL.
- * Custom Studio uploader (presigned URL flow) lands in a later media phase.
+ * Completely empty values are valid (optional nests under Sanity uploads / SEO).
+ * Once any R2 field is filled, object key + https URL + media type are required.
  */
 export const r2Media = defineType({
   name: "r2Media",
@@ -14,14 +17,14 @@ export const r2Media = defineType({
       name: "objectKey",
       title: "R2 object key",
       type: "string",
-      description: "e.g. gallery/wedding-2025/hero.jpg — filled by the future uploader.",
-      validation: (rule) => rule.required(),
+      description:
+        "e.g. gallery/wedding-2025/hero.jpg — filled by the future uploader. Required only when using R2.",
     }),
     defineField({
       name: "publicUrl",
       title: "Public media URL",
       type: "url",
-      validation: (rule) => rule.required().uri({ scheme: ["https"] }),
+      description: "Required only when using R2. Must be https.",
     }),
     defineField({
       name: "mediaType",
@@ -34,7 +37,7 @@ export const r2Media = defineType({
         ],
         layout: "radio",
       },
-      validation: (rule) => rule.required(),
+      description: "Required only when using R2.",
     }),
     defineField({
       name: "originalFilename",
@@ -75,15 +78,7 @@ export const r2Media = defineType({
       name: "altText",
       title: "Alt text",
       type: "string",
-      description: "Required for images used on public pages. Describe the visual content.",
-      validation: (rule) =>
-        rule.custom((value, context) => {
-          const parent = context.parent as { mediaType?: string } | undefined;
-          if (parent?.mediaType === "image" && !value?.trim()) {
-            return "Alt text is required for images.";
-          }
-          return true;
-        }),
+      description: "Required for R2 images used on public pages. Describe the visual content.",
     }),
     defineField({
       name: "caption",
@@ -138,6 +133,21 @@ export const r2Media = defineType({
       initialValue: "pending",
     }),
   ],
+  validation: (rule) =>
+    rule.custom((value) =>
+      validateR2MediaValue(
+        value as
+          | {
+              objectKey?: string;
+              publicUrl?: string;
+              mediaType?: string;
+              altText?: string;
+              originalFilename?: string;
+              mimeType?: string;
+            }
+          | undefined,
+      ),
+    ),
   preview: {
     select: {
       title: "originalFilename",

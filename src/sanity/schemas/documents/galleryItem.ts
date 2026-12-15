@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { validateMediaRefValue } from "../../lib/validation";
+
 /**
  * Editorial gallery portfolio item.
  * Images are primary; video is supported via mediaRef + optional poster.
@@ -53,9 +55,26 @@ export const galleryItem = defineType({
       title: "Media",
       type: "mediaRef",
       group: "media",
-      validation: (rule) => rule.required(),
+      validation: (rule) =>
+        rule.required().custom((value) =>
+          validateMediaRefValue(
+            value as
+              | {
+                  source?: string;
+                  r2?: {
+                    objectKey?: string;
+                    publicUrl?: string;
+                    mediaType?: string;
+                    altText?: string;
+                  };
+                  sanityImage?: { asset?: { _ref?: string }; alt?: string };
+                }
+              | undefined,
+            { requirePayload: true },
+          ),
+        ),
       description:
-        "Upload an image here (Sanity upload). Recommended ~1600×1200 or larger. Add clear alt text on the image. R2 remains available for the future media pipeline.",
+        "Upload an image here (Sanity upload — recommended). Recommended ~1600×1200 or larger. Add clear alt text on the image. Only switch to Cloudflare R2 when that pipeline is connected.",
     }),
     defineField({
       name: "posterImage",
@@ -63,7 +82,25 @@ export const galleryItem = defineType({
       type: "mediaRef",
       group: "media",
       description:
-        "Recommended when the main media is video. Used in the grid and before playback.",
+        "Optional. Recommended when the main media is video. Leave empty for ordinary image items. Sanity uploads do not need any R2 fields.",
+      validation: (rule) =>
+        rule.custom((value) =>
+          validateMediaRefValue(
+            value as
+              | {
+                  source?: string;
+                  r2?: {
+                    objectKey?: string;
+                    publicUrl?: string;
+                    mediaType?: string;
+                    altText?: string;
+                  };
+                  sanityImage?: { asset?: { _ref?: string }; alt?: string };
+                }
+              | undefined,
+            { requirePayload: false },
+          ),
+        ),
     }),
     defineField({
       name: "altText",
