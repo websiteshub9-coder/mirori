@@ -4,6 +4,7 @@ import { ServiceCard } from "@/components/cards/service-card";
 import { PageHero } from "@/components/content/page-hero";
 import { RichTextBlocks } from "@/components/content/rich-text-blocks";
 import { CmsImage } from "@/components/media/cms-image";
+import { BackNav } from "@/components/navigation/back-nav";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { ButtonLink } from "@/components/ui/button-link";
 import { FaqAccordion } from "@/features/faq/components/faq-accordion";
@@ -27,7 +28,7 @@ export function LocationPageTemplate({ location }: Props) {
 
   return (
     <main>
-<PageHero
+      <PageHero
         eyebrow={location.eyebrow}
         heading={location.title}
         introduction={location.introduction || location.summary}
@@ -35,9 +36,10 @@ export function LocationPageTemplate({ location }: Props) {
         primaryCta={cta}
         breadcrumbs={[
           { label: "Home", href: proposedRoutes.home },
-          { label: "Locations", href: proposedRoutes.locations.london },
+          { label: "Locations", href: proposedRoutes.home },
           { label: location.title },
         ]}
+        endAction={<BackNav fallbackHref={proposedRoutes.home} label="Back" />}
       />
 
       {location.body ? (

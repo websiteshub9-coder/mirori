@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { RichTextBlocks } from "@/components/content/rich-text-blocks";
 import { CmsImage } from "@/components/media/cms-image";
+import { BackNav } from "@/components/navigation/back-nav";
 import { ServiceCard } from "@/components/cards/service-card";
 import { BlogCard } from "@/features/blog/components/blog-card";
 import { buildBlogPostingJsonLd } from "@/features/blog/lib/blog-json-ld";
@@ -42,23 +43,26 @@ export function BlogArticleTemplate({ post }: Props) {
       <article>
         <header className="border-b border-subtle-border bg-pale-blue text-navy-text">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-10 lg:px-10 lg:py-14">
-            <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
-              <ol className="flex flex-wrap items-center gap-2">
-                <li>
-                  <Link href={proposedRoutes.home} className="hover:text-neon">
-                    Home
-                  </Link>
-                </li>
-                <li aria-hidden>/</li>
-                <li>
-                  <Link href={proposedRoutes.blog} className="hover:text-neon">
-                    Blog
-                  </Link>
-                </li>
-                <li aria-hidden>/</li>
-                <li className="text-turquoise">{post.title}</li>
-              </ol>
-            </nav>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
+                <ol className="flex flex-wrap items-center gap-2">
+                  <li>
+                    <Link href={proposedRoutes.home} className="hover:text-neon">
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden>/</li>
+                  <li>
+                    <Link href={proposedRoutes.blog} className="hover:text-neon">
+                      Blog
+                    </Link>
+                  </li>
+                  <li aria-hidden>/</li>
+                  <li className="text-turquoise">{post.title}</li>
+                </ol>
+              </nav>
+              <BackNav fallbackHref={proposedRoutes.blog} label="Back to blog" />
+            </div>
             <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-tight font-medium text-navy-text sm:text-5xl">
               {post.title}
             </h1>

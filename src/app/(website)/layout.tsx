@@ -5,6 +5,8 @@ import { WhatsAppFloat } from "@/components/contact/whatsapp-float";
 import { BackToTopButton } from "@/components/layout/back-to-top";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { HashScroll } from "@/components/navigation/hash-scroll";
+import { NavigationProgress } from "@/components/navigation/navigation-progress";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
 import { Ga4ConsentLoader } from "@/lib/analytics/ga4";
 import { resolveContactLinks } from "@/lib/contact/contact-links";
@@ -28,6 +30,10 @@ export default async function WebsiteLayout({
   return (
     <>
       <SiteJsonLd siteSettings={chrome.siteSettings} />
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
+      <HashScroll />
       <SiteHeader navigation={chrome.navigation} siteSettings={chrome.siteSettings} />
       <div className="flex-1">{children}</div>
       <SiteFooter footer={chrome.footer} siteSettings={chrome.siteSettings} />

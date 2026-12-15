@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -15,6 +16,7 @@ type Props = {
   primaryCta?: CtaContent | null;
   secondaryCta?: CtaContent | null;
   breadcrumbs?: Crumb[];
+  endAction?: ReactNode;
 };
 
 export function PageHero({
@@ -25,11 +27,12 @@ export function PageHero({
   primaryCta,
   secondaryCta,
   breadcrumbs = [{ label: "Home", href: proposedRoutes.home }, { label: heading }],
+  endAction,
 }: Props) {
   return (
     <section className="relative overflow-hidden border-b border-subtle-border bg-pale-blue text-navy-text">
       <div className="pointer-events-none absolute inset-0 bg-hero-glow opacity-80" />
-      <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 pt-6 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-[var(--width-wide)] flex-wrap items-center justify-between gap-3 px-6 pt-6 lg:px-10">
         <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
           <ol className="flex flex-wrap items-center gap-2">
             {breadcrumbs.map((crumb, index) => (
@@ -49,6 +52,7 @@ export function PageHero({
             ))}
           </ol>
         </nav>
+        {endAction}
       </div>
 
       <div

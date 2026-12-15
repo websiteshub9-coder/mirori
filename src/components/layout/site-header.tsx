@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
 import { MiroriWordmark } from "@/components/brand/mirori-wordmark";
@@ -14,13 +15,28 @@ type SiteHeaderProps = {
   siteSettings?: SiteSettingsContent | null;
 };
 
+function normalizePath(path: string): string {
+  if (!path) return "/";
+  const trimmed = path.replace(/\/+$/, "");
+  return trimmed || "/";
+}
+
 export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [pathForOpen, setPathForOpen] = useState(pathname);
   const titleId = useId();
   const items = (navigation?.primaryItems ?? []).filter((item) => item.visible !== false);
   const brand = siteSettings?.siteName?.trim() || "Mirori";
   const cta = navigation?.cta;
   const socialLinks = siteSettings?.socialLinks ?? [];
+  const currentPath = normalizePath(pathname);
+
+  // Close the drawer when the route changes (adjust state during render).
+  if (pathname !== pathForOpen) {
+    setPathForOpen(pathname);
+    if (open) setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -134,11 +150,27 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             <ul className="space-y-1">
               {items.map((item) => {
                 const children = (item.children ?? []).filter((child) => child.visible !== false);
+                let itemPath = "/";
+                try {
+                  itemPath = normalizePath(new URL(item.href, "https://mirori.local").pathname);
+                } catch {
+                  itemPath = normalizePath(item.href);
+                }
+                const isActive =
+                  itemPath === "/"
+                    ? currentPath === "/"
+                    : currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
                 return (
                   <li key={`${item.label}-${item.href}`}>
                     <Link
                       href={item.href}
-                      className="block rounded-lg px-3 py-3 text-base font-medium text-navy-text transition hover:bg-pale-blue hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "block rounded-lg px-3 py-3 text-base font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                        isActive
+                          ? "bg-pale-blue text-neon"
+                          : "text-navy-text hover:bg-pale-blue hover:text-neon",
+                      )}
                       target={item.openInNewTab ? "_blank" : undefined}
                       rel={item.openInNewTab ? "noopener noreferrer" : undefined}
                       onClick={() => setOpen(false)}
@@ -147,17 +179,36 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
                     </Link>
                     {children.length > 0 ? (
                       <ul className="mb-2 ml-3 space-y-1 border-l border-subtle-border pl-3">
-                        {children.map((child) => (
-                          <li key={`${child.label}-${child.href}`}>
-                            <Link
-                              href={child.href}
-                              className="block rounded-lg px-3 py-2 text-sm text-secondary-text transition hover:bg-pale-blue hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
-                              onClick={() => setOpen(false)}
-                            >
-                              {child.label}
-                            </Link>
-                          </li>
-                        ))}
+                        {children.map((child) => {
+                          let childPath = "/";
+                          try {
+                            childPath = normalizePath(
+                              new URL(child.href, "https://mirori.local").pathname,
+                            );
+                          } catch {
+                            childPath = normalizePath(child.href);
+                          }
+                          const childActive =
+                            currentPath === childPath ||
+                            currentPath.startsWith(`${childPath}/`);
+                          return (
+                            <li key={`${child.label}-${child.href}`}>
+                              <Link
+                                href={child.href}
+                                aria-current={childActive ? "page" : undefined}
+                                className={cn(
+                                  "block rounded-lg px-3 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                                  childActive
+                                    ? "bg-pale-blue text-neon"
+                                    : "text-secondary-text hover:bg-pale-blue hover:text-neon",
+                                )}
+                                onClick={() => setOpen(false)}
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          );
+                        })}
                       </ul>
                     ) : null}
                   </li>

@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 import { CmsImage } from "@/components/media/cms-image";
+import { BackNav } from "@/components/navigation/back-nav";
 import { ButtonLink } from "@/components/ui/button-link";
 import { proposedRoutes } from "@/config/routes";
-import { servicePathFromSlug } from "@/lib/content/service-paths";
 import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
 import { resolvePriceLabel } from "@/sanity/lib/media";
 import type { ServiceDetailContent } from "@/types/content";
@@ -26,7 +26,7 @@ export function ServiceHero({ service }: Props) {
   return (
     <section className="relative overflow-hidden border-b border-subtle-border bg-pale-blue text-navy-text">
       <div className="pointer-events-none absolute inset-0 bg-hero-glow opacity-80" />
-      <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 pt-6 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-[var(--width-wide)] flex-wrap items-center justify-between gap-3 px-6 pt-6 lg:px-10">
         <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
@@ -40,7 +40,7 @@ export function ServiceHero({ service }: Props) {
             <li aria-hidden>/</li>
             <li>
               <Link
-                href={servicePathFromSlug("360-photo-booth-hire")}
+                href={proposedRoutes.home}
                 className="hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               >
                 Experiences
@@ -50,6 +50,7 @@ export function ServiceHero({ service }: Props) {
             <li className="text-turquoise">{service.title}</li>
           </ol>
         </nav>
+        <BackNav fallbackHref={proposedRoutes.home} label="Back" />
       </div>
 
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14 lg:px-10 lg:py-16">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BackNav } from "@/components/navigation/back-nav";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EquipmentGallery } from "@/features/equipment/components/equipment-gallery";
 import { EquipmentPrice } from "@/features/equipment/components/equipment-price";
@@ -50,7 +51,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
 
       <section className="relative overflow-hidden border-b border-subtle-border bg-pale-blue text-navy-text">
         <div className="pointer-events-none absolute inset-0 bg-hero-glow" />
-        <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 pt-6 lg:px-10">
+        <div className="relative mx-auto flex w-full max-w-[var(--width-wide)] flex-wrap items-center justify-between gap-3 px-6 pt-6 lg:px-10">
           <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
@@ -74,6 +75,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
               <li className="text-turquoise">{item.title}</li>
             </ol>
           </nav>
+          <BackNav fallbackHref={proposedRoutes.equipment} label="Back to catalogue" />
         </div>
 
         <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-14 lg:px-10 lg:py-16">
