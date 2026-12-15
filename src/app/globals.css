@@ -162,6 +162,71 @@ body {
   font-family: var(--font-mirori-sans), system-ui, sans-serif;
 }
 
+/* In-page anchors — small offset for header chrome */
+#top {
+  scroll-margin-top: 0.75rem;
+}
+
+/* Gallery lightbox dialog backdrop (progressive enhancement for browsers that support it) */
+.mirori-gallery-lightbox::backdrop {
+  background: rgba(250, 248, 244, 0.52);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+}
+
+.mirori-gallery-lightbox[open] .mirori-gallery-lightbox-card {
+  animation: mirori-lightbox-enter var(--motion-fast) var(--motion-ease) both;
+}
+
+.mirori-gallery-lightbox-media > * {
+  animation: mirori-lightbox-media-fade var(--motion-fast) var(--motion-ease) both;
+}
+
+.mirori-page-enter {
+  animation: mirori-page-enter var(--motion-fast) var(--motion-ease) both;
+}
+
+@keyframes mirori-lightbox-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mirori-lightbox-media-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mirori-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-gallery-lightbox[open] .mirori-gallery-lightbox-card,
+  .mirori-gallery-lightbox-media > *,
+  .mirori-page-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Mirori-branded scrollbar — desktop / non-touch only */
 @media (hover: hover) and (pointer: fine) {
   html {

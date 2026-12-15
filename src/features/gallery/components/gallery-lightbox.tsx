@@ -6,6 +6,8 @@ import {
   useId,
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import { CmsImage } from "@/components/media/cms-image";
@@ -15,6 +17,7 @@ import {
   isGalleryVideo,
 } from "@/features/gallery/lib/gallery-filters";
 import { resolveMediaRef } from "@/sanity/lib/media";
+import { cn } from "@/lib/utils/cn";
 import type { GalleryItemContent } from "@/types/content";
 
 type Props = {
@@ -24,17 +27,24 @@ type Props = {
   onChangeIndex: (index: number) => void;
 };
 
+const SWIPE_THRESHOLD_PX = 48;
+
+/**
+ * Premium floating glass lightbox for gallery photographs.
+ * Keeps a single dialog mounted; media crossfades via CSS key on item id.
+ */
 export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const titleId = useId();
   const open = index !== null && items[index] != null;
   const item = open ? items[index]! : null;
 
   const go = useCallback(
     (delta: number) => {
-      if (index === null || items.length === 0) return;
+      if (index === null || items.length <= 1) return;
       const next = (index + delta + items.length) % items.length;
       onChangeIndex(next);
     },
@@ -47,7 +57,10 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
 
     if (open) {
       previouslyFocused.current = document.activeElement as HTMLElement | null;
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
+      }
       closeButtonRef.current?.focus();
       const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
@@ -56,7 +69,10 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
       };
     }
 
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
     previouslyFocused.current?.focus?.();
     return undefined;
   }, [open]);
@@ -83,10 +99,14 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
     onClose();
   }
 
+  function onDialogClick(event: ReactMouseEvent<HTMLDialogElement>) {
+    if (event.target === dialogRef.current) onClose();
+  }
+
   function onDialogKeyDown(event: ReactKeyboardEvent<HTMLDialogElement>) {
     if (event.key === "Tab" && dialogRef.current) {
       const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], video, [tabindex]:not([tabindex="-1"])',
+        'button:not([disabled]), [href], video, [tabindex]:not([tabindex="-1"])',
       );
       if (focusable.length === 0) return;
       const first = focusable[0]!;
@@ -101,8 +121,27 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
     }
   }
 
+  function onPointerDown(event: ReactPointerEvent) {
+    if (event.pointerType === "mouse") return;
+    pointerStart.current = { x: event.clientX, y: event.clientY };
+  }
+
+  function onPointerUp(event: ReactPointerEvent) {
+    if (event.pointerType === "mouse" || !pointerStart.current) return;
+    const dx = event.clientX - pointerStart.current.x;
+    const dy = event.clientY - pointerStart.current.y;
+    pointerStart.current = null;
+    if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(dy)) return;
+    go(dx < 0 ? 1 : -1);
+  }
+
   if (!item) {
-    return <dialog ref={dialogRef} className="fixed inset-0 z-50 m-0 max-h-none max-w-none bg-transparent p-0 backdrop:bg-navy-950/80" />;
+    return (
+      <dialog
+        ref={dialogRef}
+        className="mirori-gallery-lightbox fixed inset-0 z-50 m-0 max-h-none max-w-none border-0 bg-transparent p-0 backdrop:bg-transparent"
+      />
+    );
   }
 
   const displayMedia = galleryDisplayMedia(item);
@@ -113,46 +152,90 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
   const meta = [category, item.locationLabel, item.relatedService?.title]
     .filter(Boolean)
     .join(" · ");
+  const caption = item.caption?.trim() || item.description?.trim() || null;
+  const showNav = items.length > 1;
 
   return (
     <dialog
       ref={dialogRef}
       onClose={onDialogClose}
+      onClick={onDialogClick}
       onKeyDown={onDialogKeyDown}
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-transparent p-0 backdrop:bg-navy-950/85 open:flex"
+      className={cn(
+        "mirori-gallery-lightbox fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center",
+        "border-0 bg-transparent p-0 open:flex",
+        "backdrop:bg-[rgba(250,248,244,0.52)] backdrop:backdrop-blur-[10px] backdrop:backdrop-saturate-125",
+      )}
     >
-      <div className="relative flex h-full w-full flex-col bg-navy-950/95 text-white">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p id={titleId} className="truncate font-serif text-lg sm:text-xl">
+      <div
+        role="document"
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        className={cn(
+          "mirori-gallery-lightbox-card relative mx-3 flex w-full max-w-[min(56rem,calc(100vw-1.5rem))] flex-col",
+          "max-h-[min(92dvh,56rem)] overflow-hidden rounded-[1.4rem] sm:mx-6 sm:rounded-[1.55rem]",
+          "border border-white/55 bg-white/55 text-navy-text shadow-[0_24px_80px_rgba(16,38,75,0.18),0_2px_0_rgba(255,255,255,0.45)_inset]",
+          "backdrop-blur-2xl backdrop-saturate-150",
+        )}
+      >
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
+          <div className="min-w-0 pr-2">
+            <p
+              id={titleId}
+              className="truncate font-serif text-lg leading-tight text-navy-text sm:text-xl"
+            >
               {item.title?.trim() || "Gallery"}
             </p>
-            {meta ? <p className="truncate text-xs text-white/75">{meta}</p> : null}
+            {meta ? (
+              <p className="mt-1 truncate font-sans text-xs tracking-wide text-secondary-text">
+                {meta}
+              </p>
+            ) : null}
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-md bg-white/10 px-3 py-2 text-sm hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+            className={cn(
+              "mirori-glass-control shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full",
+              "border border-white/60 bg-white/45 text-navy-text shadow-[0_8px_20px_rgba(16,38,75,0.08)]",
+              "backdrop-blur-md transition-[transform,opacity,background-color] duration-200 ease-[var(--motion-ease)]",
+              "hover:scale-[1.04] hover:bg-white/70 hover:opacity-100",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+              "active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100",
+            )}
+            aria-label="Close gallery preview"
           >
-            Close
+            <span aria-hidden className="text-xl leading-none">
+              ×
+            </span>
           </button>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-4 sm:px-8">
-          {items.length > 1 ? (
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 sm:px-5">
+          {showNav ? (
             <button
               type="button"
               onClick={() => go(-1)}
-              className="absolute left-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise sm:left-4"
-              aria-label="Previous image"
+              className={cn(
+                "mirori-glass-control absolute left-2 z-10 hidden h-11 w-11 items-center justify-center rounded-full sm:inline-flex",
+                "border border-white/60 bg-white/50 text-navy-text shadow-[0_8px_20px_rgba(16,38,75,0.1)]",
+                "backdrop-blur-md transition-[transform,opacity,background-color] duration-200",
+                "hover:scale-[1.05] hover:bg-white/75",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                "motion-reduce:transition-none motion-reduce:hover:scale-100",
+              )}
+              aria-label="Previous photograph"
             >
-              Prev
+              <span aria-hidden className="text-lg leading-none">
+                ‹
+              </span>
             </button>
           ) : null}
 
-          <div className="relative flex h-full max-h-[calc(100vh-9rem)] w-full max-w-5xl items-center justify-center">
+          <div className="mirori-gallery-lightbox-media relative flex max-h-[min(68dvh,40rem)] w-full max-w-4xl items-center justify-center py-2">
             {video && videoUrl ? (
               <video
                 key={item._id}
@@ -160,7 +243,7 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
                 playsInline
                 preload="metadata"
                 poster={posterUrl}
-                className="max-h-full max-w-full rounded-[1rem] bg-black"
+                className="max-h-[min(68dvh,40rem)] max-w-full rounded-[1.1rem] bg-navy-950/5 object-contain"
                 aria-label={galleryAltText(item)}
               >
                 <source src={videoUrl} />
@@ -168,41 +251,87 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
               </video>
             ) : displayMedia ? (
               <CmsImage
+                key={item._id}
                 media={displayMedia}
                 alt={galleryAltText(item)}
-                sizes="100vw"
-                className="h-auto max-h-[calc(100vh-9rem)] w-auto max-w-full rounded-[1rem]"
-                imageClassName="h-auto max-h-[calc(100vh-9rem)] w-auto max-w-full object-contain"
+                sizes="(max-width: 768px) 92vw, min(56rem, 80vw)"
+                className="h-auto max-h-[min(68dvh,40rem)] w-auto max-w-full rounded-[1.1rem]"
+                imageClassName="h-auto max-h-[min(68dvh,40rem)] w-auto max-w-full object-contain"
                 priority
               />
             ) : (
-              <p className="text-sm text-white/75">Media unavailable</p>
+              <p className="font-sans text-sm text-secondary-text">Media unavailable</p>
             )}
           </div>
 
-          {items.length > 1 ? (
+          {showNav ? (
             <button
               type="button"
               onClick={() => go(1)}
-              className="absolute right-2 z-10 rounded-md bg-navy-900/80 px-3 py-2 text-sm ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise sm:right-4"
-              aria-label="Next image"
+              className={cn(
+                "mirori-glass-control absolute right-2 z-10 hidden h-11 w-11 items-center justify-center rounded-full sm:inline-flex",
+                "border border-white/60 bg-white/50 text-navy-text shadow-[0_8px_20px_rgba(16,38,75,0.1)]",
+                "backdrop-blur-md transition-[transform,opacity,background-color] duration-200",
+                "hover:scale-[1.05] hover:bg-white/75",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                "motion-reduce:transition-none motion-reduce:hover:scale-100",
+              )}
+              aria-label="Next photograph"
             >
-              Next
+              <span aria-hidden className="text-lg leading-none">
+                ›
+              </span>
             </button>
           ) : null}
         </div>
 
-        <div className="px-4 pb-5 text-center sm:px-6" aria-live="polite">
-          {item.caption ? (
-            <p className="mx-auto max-w-2xl text-sm text-white/75">{item.caption}</p>
-          ) : item.description ? (
-            <p className="mx-auto max-w-2xl text-sm text-white/75">{item.description}</p>
-          ) : null}
-          {items.length > 1 ? (
-            <p className="mt-2 text-xs text-white/60">
-              {index! + 1} of {items.length}
-            </p>
-          ) : null}
+        <div
+          className="flex flex-col items-center gap-3 px-4 pt-2 pb-4 sm:flex-row sm:justify-between sm:px-5 sm:pb-5"
+          aria-live="polite"
+        >
+          <div className="min-w-0 text-center sm:text-left">
+            {caption ? (
+              <p className="mx-auto max-w-xl font-sans text-sm leading-relaxed text-secondary-text sm:mx-0">
+                {caption}
+              </p>
+            ) : (
+              <span className="sr-only">No caption</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {showNav ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  className={cn(
+                    "mirori-glass-control inline-flex h-10 w-10 items-center justify-center rounded-full sm:hidden",
+                    "border border-white/60 bg-white/50 text-navy-text",
+                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                  )}
+                  aria-label="Previous photograph"
+                >
+                  <span aria-hidden>‹</span>
+                </button>
+                <p className="font-sans text-xs tracking-[0.14em] text-secondary-text tabular-nums">
+                  {index! + 1} / {items.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  className={cn(
+                    "mirori-glass-control inline-flex h-10 w-10 items-center justify-center rounded-full sm:hidden",
+                    "border border-white/60 bg-white/50 text-navy-text",
+                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+                  )}
+                  aria-label="Next photograph"
+                >
+                  <span aria-hidden>›</span>
+                </button>
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </dialog>
