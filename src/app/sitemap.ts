@@ -82,24 +82,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? locationSlugs
       : [...CANONICAL_LOCATION_SLUGS];
 
+  const isPublicSlug = (slug: string) => Boolean(slug) && slug !== "__pending__";
+
   return [
     ...staticPages,
-    ...serviceSlugs.map((slug) => ({
+    ...serviceSlugs.filter(isPublicSlug).map((slug) => ({
       url: `${siteUrl}${servicePathFromSlug(slug)}`,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...equipmentSlugs.map((slug) => ({
+    ...equipmentSlugs.filter(isPublicSlug).map((slug) => ({
       url: `${siteUrl}${equipmentPathFromSlug(slug)}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...blogSlugs.map((slug) => ({
+    ...blogSlugs.filter(isPublicSlug).map((slug) => ({
       url: `${siteUrl}/blog/${slug}/`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...locationEntries.map((slug) => ({
+    ...locationEntries.filter(isPublicSlug).map((slug) => ({
       url: `${siteUrl}${locationPathFromSlug(slug)}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
