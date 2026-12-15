@@ -13,7 +13,10 @@ import {
   devSiteSettingsFixture,
   shouldUseDevFixtures,
 } from "@/sanity/fixtures/development";
-import { selectRenderableSections } from "@/sanity/sections/registry";
+import {
+  canonicalizeHomepageSectionOrder,
+  selectRenderableSections,
+} from "@/sanity/sections/registry";
 import { resolveHomepageSections } from "@/features/homepage/resolve-section-data";
 import type {
   FooterContent,
@@ -58,7 +61,9 @@ export async function loadHomepagePageData(): Promise<HomepagePageData> {
   const effectiveSettings =
     siteSettings ?? (usingFixtures ? devSiteSettingsFixture : null);
 
-  const renderable = selectRenderableSections(effectiveHomepage?.sections);
+  const renderable = canonicalizeHomepageSectionOrder(
+    selectRenderableSections(effectiveHomepage?.sections),
+  );
   const sections = await resolveHomepageSections(renderable, {
     preview,
     useFixtures: usingFixtures && !homepage,

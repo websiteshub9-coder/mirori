@@ -1,20 +1,20 @@
-import { draftMode } from "next/headers";
-import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "next-sanity";
 
-import { getSiteUrl } from "@/config/site";
-import { getSanityReadToken, isSanityConfigured } from "@/sanity/env";
+import {
+  apiVersion,
+  dataset,
+  getSanityReadToken,
+  isSanityConfigured,
+  projectId,
+} from "@/sanity/env";
 
 /**
- * Secure draft-mode activation.
- * Presentation / preview integrations call this with a valid Sanity preview secret flow.
- * Until credentials exist, this route refuses to enable draft mode.
- *
- * Pending: wire Sanity Presentation `previewUrl.previewMode.enable` secret validation
- * once the real project + read token are available.
+ * Presentation / preview draft-mode activation.
+ * Uses next-sanity `defineEnableDraftMode` when Sanity + read token are configured.
  */
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   if (!isSanityConfigured()) {
-    return NextResponse.json(
+    return Response.json(
       {
         ok: false,
         error: {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   const token = getSanityReadToken();
   if (!token) {
-    return NextResponse.json(
+    return Response.json(
       {
         ok: false,
         error: {
@@ -40,25 +40,16 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const secret = process.env.SANITY_REVALIDATE_SECRET?.trim();
-  const provided = request.nextUrl.searchParams.get("secret");
-  if (!secret || provided !== secret) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: {
-          code: "unauthorized",
-          message: "Invalid or missing draft-mode secret.",
-        },
-      },
-      { status: 401 },
-    );
-  }
+  const { defineEnableDraftMode } = await import("next-sanity/draft-mode");
+  const client = createClient({
+    projectId,
+    dataset,
+    apiVersion,
+    useCdn: false,
+    token,
+    perspective: "previewDrafts",
+  });
 
-  const draft = await draftMode();
-  draft.enable();
-
-  const redirectTo = request.nextUrl.searchParams.get("redirect") || "/";
-  const safePath = redirectTo.startsWith("/") ? redirectTo : "/";
-  return NextResponse.redirect(new URL(safePath, getSiteUrl()));
+  const { GET: enableDraftMode } = defineEnableDraftMode({ client });
+  return enableDraftMode(request);
 }

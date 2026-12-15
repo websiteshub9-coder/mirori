@@ -55,7 +55,7 @@ export const galleryItem = defineType({
       group: "media",
       validation: (rule) => rule.required(),
       description:
-        "R2 preferred. Sanity assets allowed for development until the Studio → R2 uploader ships.",
+        "Upload an image here (Sanity upload). Recommended ~1600×1200 or larger. Add clear alt text on the image. R2 remains available for the future media pipeline.",
     }),
     defineField({
       name: "posterImage",

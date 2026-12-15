@@ -45,6 +45,7 @@ const sectionProjection = /* groq */ `
   trustItems[]{${featureItemFields}},
   secondaryCta{${ctaFields}},
   maxItems,
+  enableAutoRotation,
   services[]->{${serviceCardFields}},
   items[]{
     _type == "featureItem" => {_key, ${featureItemFields}},

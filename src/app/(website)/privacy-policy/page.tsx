@@ -6,6 +6,8 @@ import { loadLegalPageData } from "@/features/legal/load-legal";
 import { proposedRoutes } from "@/config/routes";
 import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadLegalPageData("privacy-policy");
   if (!data) {

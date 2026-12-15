@@ -5,6 +5,8 @@ import { loadReviewsPageData } from "@/features/reviews/load-reviews";
 import { proposedRoutes } from "@/config/routes";
 import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadReviewsPageData();
   const page = data.page;

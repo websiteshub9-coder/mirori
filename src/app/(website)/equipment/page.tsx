@@ -8,6 +8,8 @@ import { getSiteUrl, siteConfig } from "@/config/site";
 import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadEquipmentCatalogueData();
   const page = data.page;

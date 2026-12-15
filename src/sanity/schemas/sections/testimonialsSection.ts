@@ -13,7 +13,8 @@ export const testimonialsSection = defineType({
       title: "Testimonials",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "testimonial" }] })],
-      description: "Only reference approved testimonials. Leave empty to use featured approved items.",
+      description:
+        "Select testimonials to show in the homepage carousel (drag to reorder). Leave empty to auto-load featured approved testimonials. Remove a reference or unpublish/unapprove a testimonial document to hide it.",
     }),
     defineField({
       name: "maxItems",

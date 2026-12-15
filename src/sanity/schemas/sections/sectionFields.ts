@@ -4,27 +4,30 @@ import { defineField } from "sanity";
 export const sectionBaseFields = [
   defineField({
     name: "visible",
-    title: "Visible",
+    title: "Show on website",
     type: "boolean",
     initialValue: true,
-    description: "Hidden sections stay in the CMS but are not rendered on the public site.",
+    description: "Turn off to hide this section without deleting it.",
   }),
   defineField({
     name: "heading",
-    title: "Heading",
+    title: "Section heading",
     type: "string",
     validation: (rule) => rule.max(120),
+    description: "Main heading visitors see for this section.",
   }),
   defineField({
     name: "description",
-    title: "Description",
+    title: "Supporting text",
     type: "text",
     rows: 3,
     validation: (rule) => rule.max(400),
+    description: "Short paragraph under the heading.",
   }),
   defineField({
     name: "cta",
-    title: "Section CTA",
+    title: "Button / link",
     type: "cta",
+    description: "Optional call-to-action for this section.",
   }),
 ];

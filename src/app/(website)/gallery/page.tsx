@@ -11,6 +11,8 @@ import { proposedRoutes } from "@/config/routes";
 import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadGalleryPageData();
   const page = data.page;

@@ -13,6 +13,8 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+export const instant = false;
+
 export async function generateStaticParams() {
   const slugs = await listBlogSlugsForStaticParams();
   return slugs.map((slug) => ({ slug }));

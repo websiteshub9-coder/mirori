@@ -13,7 +13,9 @@ export type SanityFetchOptions = {
 };
 
 /**
- * Published-content client (CDN). Safe for public reads when Sanity is configured.
+ * Published-content client.
+ * Uses the API (not CDN) so on-demand revalidation always receives fresh
+ * published documents instead of a potentially stale CDN edge cache.
  */
 export function getSanityClient() {
   if (!isSanityConfigured()) {
@@ -24,7 +26,7 @@ export function getSanityClient() {
     projectId,
     dataset,
     apiVersion,
-    useCdn: true,
+    useCdn: false,
     perspective: "published",
   });
 }
@@ -72,6 +74,15 @@ export async function sanityFetch<T>({
   if (!client) return null;
 
   if (preview) {
+    return client.fetch<T>(query, params, {
+      cache: "no-store",
+    });
+  }
+
+  // Local Studio publishes cannot reach this machine via Sanity cloud webhooks.
+  // Skip the Next.js Data Cache in development so a normal refresh shows the
+  // newly published document. Production keeps tagged ISR + webhook revalidation.
+  if (process.env.NODE_ENV === "development") {
     return client.fetch<T>(query, params, {
       cache: "no-store",
     });

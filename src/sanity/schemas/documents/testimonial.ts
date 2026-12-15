@@ -61,7 +61,7 @@ export const testimonial = defineType({
       type: "mediaRef",
       group: "media",
       description:
-        "Optional. Only upload when the client has approved use of their photo. Alt text is set on the media asset.",
+        "Client portrait shown on the homepage carousel card. Replace this image any time from Studio. For real clients, only upload when photo use is approved.",
     }),
     defineField({
       name: "externalUrl",
@@ -161,7 +161,7 @@ export const testimonial = defineType({
       },
       initialValue: "pending",
       description:
-        "Public site only shows approved testimonials. Keep demos as drafts/pending — never publish fictional reviews.",
+        "Public site only shows approved testimonials. Set to Pending or Rejected (or delete the document) to remove an entry from the website. Demo placeholders can be approved for layout preview — replace with genuine client quotes before launch.",
     }),
   ],
   orderings: [

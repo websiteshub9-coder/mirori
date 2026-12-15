@@ -6,6 +6,13 @@ import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 import { proposedRoutes } from "@/config/routes";
 import { isSanityConfigured } from "@/sanity/env";
 
+/**
+ * Sanity loaders use draftMode() + uncached fetch in dev. Layout `instant=false`
+ * does not opt out child pages — set it here until Cache Components migration.
+ * @see https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/instant
+ */
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadHomepagePageData();
   const seo = data.homepage?.seo;

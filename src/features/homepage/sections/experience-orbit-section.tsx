@@ -89,7 +89,7 @@ export function ExperienceOrbitSectionView({ section }: Props) {
     ({
       label: "Explore our experiences",
       href: proposedRoutes.experiences.photoBooth360,
-      style: "text" as const,
+      style: "primary" as const,
     } satisfies NonNullable<HomepageSectionContent["cta"]>);
 
   return (
@@ -134,9 +134,12 @@ export function ExperienceOrbitSectionView({ section }: Props) {
           {cta?.label && cta.href ? (
             <div className="mt-8">
               <ButtonLink
-                cta={cta}
+                cta={{
+                  ...cta,
+                  style: cta.style === "text" ? "primary" : (cta.style ?? "primary"),
+                }}
                 tone="onLight"
-                className="group px-0 text-base font-semibold text-neon transition duration-[var(--motion-fast)] hover:text-chefchaouen"
+                className="mirori-velvet-cta px-6 py-3.5 text-sm shadow-[0_14px_32px_rgba(70,101,240,0.28)]"
               />
             </div>
           ) : null}

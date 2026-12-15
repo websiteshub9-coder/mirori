@@ -34,7 +34,7 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
 
   return (
     <footer className="relative overflow-hidden bg-footer-gradient text-white">
-      {/* Soft water-wave crest at the top of the footer */}
+      {/* Soft water-wave crest */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-14 overflow-hidden sm:h-16"
@@ -66,12 +66,12 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
         </svg>
       </div>
 
-      {/* Oversized official wordmark — full MIRORI visible, centred, never clipped */}
+      {/* Compact watermark — restrained opacity, centred, never oversized */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none px-[clamp(1rem,5vw,3.5rem)]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative watermark; width capped below viewport so M…I stay in frame */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative watermark */}
         <img
           src={brandAssets.wordmarkLight}
           alt=""
@@ -79,8 +79,9 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
         />
       </div>
 
-      <Reveal className="relative z-[2] mx-auto grid w-full max-w-[var(--width-wide)] gap-12 px-6 pt-16 pb-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20 lg:pb-14">
-        <div>
+      {/* Desktop: brand + 3 columns in one row (original compact size). Mobile: brand full-width, then 2-col nav. */}
+      <Reveal className="relative z-[2] mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 pt-16 pb-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.35fr_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20 lg:pb-14">
+        <div className="sm:col-span-2 lg:col-span-1">
           <div className="inline-flex">
             <span className="sr-only">{brand}</span>
             <MiroriWordmark
@@ -201,14 +202,6 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
             ))}
             <li>
               <CookiePreferencesButton className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
-            </li>
-            <li>
-              <a
-                href="#top"
-                className="transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Back to top ↑
-              </a>
             </li>
           </ul>
         </div>

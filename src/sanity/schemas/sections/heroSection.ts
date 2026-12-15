@@ -23,22 +23,23 @@ export const heroSection = defineType({
     }),
     defineField({
       name: "polaroids",
-      title: "Polaroid collage",
+      title: "Hero collage photos",
       type: "array",
       of: [defineArrayMember({ type: "polaroidFrame" })],
       description:
-        "Four independent photos for the hero collage (upper-left, lower-left, main, right-rear). Do not upload a single flattened collage image.",
+        "Up to four photos for the Polaroid collage (upper-left, lower-left, main, right-rear). Upload separate photos — do not use one pre-composited collage image. Ideal ~1200×1600 portrait or ~1600×1200 landscape per frame.",
       validation: (rule) => rule.max(4),
     }),
     defineField({
       name: "media",
-      title: "Fallback hero media",
+      title: "Fallback hero image",
       type: "mediaRef",
-      description: "Optional single image if Polaroids are not yet configured.",
+      description:
+        "Optional. Only needed when collage photos are empty. Leave blank when Hero collage photos are set — the website uses the collage first.",
     }),
     defineField({
       name: "secondaryCta",
-      title: "Secondary CTA",
+      title: "Secondary button",
       type: "cta",
     }),
     defineField({
@@ -55,8 +56,11 @@ export const heroSection = defineType({
     select: { title: "heading", visible: "visible" },
     prepare({ title, visible }) {
       return {
-        title: title || "Hero",
-        subtitle: visible === false ? "Hero · Hidden" : "Hero",
+        title: title || "Extraordinary Event Moments",
+        subtitle:
+          visible === false
+            ? "Hero collage · Hidden (matches live homepage)"
+            : "Hero collage · Optional — turn off to match live layout",
       };
     },
   },

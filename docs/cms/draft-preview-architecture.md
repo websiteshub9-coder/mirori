@@ -5,40 +5,37 @@
 - Public site: published content only
 - Authorized preview: drafts via draft mode
 - Secure enable/disable endpoints
-- Presentation / Visual Editing ready
+- Presentation ready
 
-## Implemented in Phase 2A
+## Implemented
 
 | Piece | Status |
 | --- | --- |
 | Published client (`perspective: "published"`, CDN) | Done |
 | Preview client (`previewDrafts` + read token + stega) | Done |
 | `sanityFetch({ preview })` | Done |
-| Draft mode enable route | `/api/draft-mode/enable` (secret + token required) |
-| Draft mode disable route | `/api/draft-mode/disable` |
+| Draft mode enable | `/api/draft-mode/enable` via `defineEnableDraftMode` |
+| Draft mode disable | `/api/draft-mode/disable` |
 | Presentation tool plugin | Registered in `sanity.config.ts` |
 | Content helpers honour `draftMode()` | `src/sanity/lib/content.ts` |
-
-## Not verified yet (needs credentials)
-
-- Live Presentation session in Studio
-- `defineLive` wiring (`src/sanity/live.ts` still reports `enabled: false`)
-- End-to-end stega Visual Editing overlays on pages
-- Webhook-driven revalidation
-
-Do **not** claim preview works until those are tested against a real Sanity project.
+| Webhook revalidation | `/api/webhooks/sanity` + `/api/revalidate` |
 
 ## Security
 
-- Enable requires `SANITY_REVALIDATE_SECRET` query param match
-- Enable requires `SANITY_API_READ_TOKEN`
+- Enable requires configured project + `SANITY_API_READ_TOKEN`
+- Presentation supplies Sanity’s preview secret to `defineEnableDraftMode`
 - Tokens are never `NEXT_PUBLIC_*`
-- Redirect targets are path-only (open redirect hardened)
+- Disable redirects are path-only (open-redirect hardened)
 
-## Tomorrow (after credentials)
+## Not fully migrated
 
-1. Set project ID, dataset, read token, revalidate secret in `.env.local`
-2. Open Studio → Presentation
-3. Confirm draft-mode cookie is set via enable route
-4. Load a draft document on the site and confirm unpublished fields appear
-5. Then wire `defineLive` and mark `sanityLiveStatus.enabled` only after verification
+- `defineLive` / Live Content API cache-component rewrite (`src/sanity/live.ts` still `enabled: false`)
+- End-to-end Visual Editing overlays still need a verified Presentation session in your browser after Sanity login
+
+## Smoke test
+
+1. Publish a homepage heading change and confirm `/` updates (ISR/webhook)
+2. Leave a draft-only change unpublished
+3. Open Presentation or enable draft mode and confirm the draft appears for you
+4. In a private/incognito window without draft mode, confirm the draft is absent
+5. Hit `/api/draft-mode/disable`

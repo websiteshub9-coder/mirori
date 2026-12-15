@@ -57,6 +57,21 @@ export type MediaRefContent = {
   sanityImage?: SanityImageContent | null;
 };
 
+/** Optional short homepage panel loop — Sanity file today, R2-ready. */
+export type ServicePanelVideoContent = {
+  file?: {
+    asset?: {
+      _id?: string;
+      url?: string | null;
+      mimeType?: string | null;
+      size?: number | null;
+      originalFilename?: string | null;
+    } | null;
+  } | null;
+  r2?: R2MediaContent | null;
+  poster?: MediaRefContent | null;
+};
+
 export type CtaContent = {
   label: string;
   href: string;
@@ -129,6 +144,8 @@ export type ServiceCardContent = {
   pricing?: PricingContent | null;
   startingPriceLabel?: string | null;
   heroMedia?: MediaRefContent | null;
+  /** Optional muted homepage panel video (5–10s). Falls back to heroMedia. */
+  panelVideo?: ServicePanelVideoContent | null;
   featured?: boolean | null;
   sortOrder?: number | null;
   seo?: SeoContent | null;
@@ -329,6 +346,8 @@ export type HomepageSectionContent = SectionBaseContent & {
   trustItems?: FeatureItemContent[] | null;
   secondaryCta?: CtaContent | null;
   maxItems?: number | null;
+  /** Homepage gallery: rotate Polaroid frames through the image pool. */
+  enableAutoRotation?: boolean | null;
   services?: ServiceCardContent[] | null;
   items?: Array<FeatureItemContent | GalleryItemContent | EquipmentCardContent> | null;
   testimonials?: TestimonialContent[] | null;

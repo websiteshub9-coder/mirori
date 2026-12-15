@@ -48,11 +48,11 @@
     #4665f0 100%
   );
   --gradient-footer: linear-gradient(
-    135deg,
-    #40e0d0 0%,
-    #59d2fe 35%,
-    #4a8fe7 70%,
-    #4665f0 100%
+    145deg,
+    #3ad6c6 0%,
+    #4fcfe8 28%,
+    #4a8fe7 68%,
+    #3f5de6 100%
   );
   --gradient-cta: linear-gradient(100deg, #40e0d0 0%, #59d2fe 50%, #4665f0 100%);
   --gradient-wave: linear-gradient(
@@ -369,16 +369,13 @@ h3 {
 }
 
 @keyframes mirori-whatsapp-halo {
-  0% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45);
-    opacity: 0.9;
-  }
-  70% {
-    box-shadow: 0 0 0 16px rgba(37, 211, 102, 0);
-    opacity: 0;
-  }
+  0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.28);
+    opacity: 0.75;
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(37, 211, 102, 0);
     opacity: 0;
   }
 }
@@ -388,7 +385,7 @@ h3 {
 }
 
 .mirori-whatsapp-halo {
-  animation: mirori-whatsapp-halo 2.4s ease-out infinite;
+  animation: mirori-whatsapp-halo 3.6s ease-in-out infinite;
 }
 
 .mirori-whatsapp-popup {
@@ -400,6 +397,149 @@ h3 {
   .mirori-whatsapp-popup,
   .mirori-whatsapp-halo {
     animation: none !important;
+  }
+}
+
+/* Premium velvet sheen — homepage service Explore chips */
+@keyframes mirori-velvet-sheen {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.mirori-velvet-explore {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.4rem 0.95rem;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px rgba(10, 26, 51, 0.12);
+  transition:
+    transform 280ms var(--motion-ease),
+    background-color 280ms var(--motion-ease),
+    border-color 280ms var(--motion-ease),
+    box-shadow 280ms var(--motion-ease);
+}
+
+.mirori-velvet-explore::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 68%
+  );
+  opacity: 0;
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.mirori-velvet-explore__arrow {
+  display: inline-block;
+  transition: transform 280ms var(--motion-ease);
+}
+
+.group:hover .mirori-velvet-explore,
+.group:focus-visible .mirori-velvet-explore {
+  transform: translateY(-1px) scale(1.02);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 10px 24px rgba(10, 26, 51, 0.18);
+}
+
+.group:hover .mirori-velvet-explore::before,
+.group:focus-visible .mirori-velvet-explore::before {
+  opacity: 1;
+  animation: mirori-velvet-sheen 0.95s var(--motion-ease) both;
+}
+
+.group:hover .mirori-velvet-explore__arrow,
+.group:focus-visible .mirori-velvet-explore__arrow {
+  transform: translateX(3px);
+}
+
+.group:active .mirori-velvet-explore {
+  transform: translateY(0) scale(1);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Soft sheen for primary CTAs (orbit “Explore our experiences”) */
+.mirori-velvet-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+.mirori-velvet-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: translateX(-130%) skewX(-16deg);
+  pointer-events: none;
+}
+
+.mirori-velvet-cta:hover::after,
+.mirori-velvet-cta:focus-visible::after {
+  opacity: 1;
+  animation: mirori-velvet-sheen 0.9s var(--motion-ease) both;
+}
+
+.mirori-velvet-cta:hover,
+.mirori-velvet-cta:focus-visible {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-velvet-explore,
+  .mirori-velvet-explore__arrow,
+  .mirori-velvet-cta {
+    transition: none !important;
+  }
+
+  .mirori-velvet-explore::before,
+  .mirori-velvet-cta::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .group:hover .mirori-velvet-explore,
+  .group:focus-visible .mirori-velvet-explore,
+  .mirori-velvet-cta:hover,
+  .mirori-velvet-cta:focus-visible {
+    transform: none !important;
+  }
+
+  .group:hover .mirori-velvet-explore__arrow,
+  .group:focus-visible .mirori-velvet-explore__arrow {
+    transform: none !important;
   }
 }
 
@@ -448,21 +588,59 @@ h3 {
   animation: mirori-caret-blink 0.9s steps(1) infinite;
 }
 
-/* Hand-drawn underline stroke */
-@keyframes mirori-underline-draw {
+/* Realistic dry-brush scratch underline under “by Mirori.” */
+@keyframes mirori-scratch-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.2;
+  }
   to {
-    stroke-dashoffset: 0;
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
   }
 }
 
-.mirori-hand-underline path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+.mirori-scratch-underline {
+  overflow: visible;
 }
 
-.mirori-hand-underline.is-drawn path {
-  animation: mirori-underline-draw 0.75s var(--motion-ease) forwards;
-  stroke-dashoffset: 0;
+.mirori-scratch-underline__stroke {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+  transform: rotate(-1.8deg);
+  opacity: 0;
+  /* Recolour the white-alpha brush into turquoise → sky */
+  filter: brightness(0) saturate(100%) invert(78%) sepia(47%) saturate(650%)
+    hue-rotate(121deg) brightness(101%) contrast(101%);
+}
+
+.mirori-scratch-underline__wave {
+  pointer-events: none;
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 42%;
+  height: 45%;
+  opacity: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(64, 224, 208, 0.35),
+    rgba(89, 210, 254, 0.22),
+    rgba(91, 140, 255, 0.18)
+  );
+  filter: blur(1.5px);
+  transform: rotate(-2.4deg) scaleY(0.7);
+}
+
+.mirori-scratch-underline.is-drawn .mirori-scratch-underline__stroke {
+  animation: mirori-scratch-reveal 0.95s var(--motion-ease) forwards;
+}
+
+.mirori-scratch-underline.is-drawn .mirori-scratch-underline__wave {
+  animation: mirori-scratch-reveal 1.05s var(--motion-ease) 0.05s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -470,8 +648,78 @@ h3 {
     display: none !important;
   }
 
-  .mirori-hand-underline path {
-    stroke-dashoffset: 0 !important;
+  .mirori-scratch-underline__stroke,
+  .mirori-scratch-underline__wave {
+    opacity: 1 !important;
+    animation: none !important;
+    clip-path: none !important;
+  }
+}
+
+/* Brand intro photography-studio atmosphere */
+@keyframes mirori-studio-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes mirori-studio-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes mirori-studio-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+
+@keyframes mirori-studio-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.mirori-studio-float {
+  animation: mirori-studio-float 7.5s ease-in-out infinite;
+}
+
+.mirori-studio-float-slow {
+  animation: mirori-studio-float-slow 9.5s ease-in-out infinite;
+}
+
+.mirori-studio-halo {
+  animation: mirori-studio-halo-breathe 10s ease-in-out infinite;
+}
+
+.mirori-studio-glow {
+  animation: mirori-studio-glow 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirori-studio-float,
+  .mirori-studio-float-slow,
+  .mirori-studio-halo,
+  .mirori-studio-glow {
     animation: none !important;
   }
 }

@@ -51,16 +51,16 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
   }
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className="pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1.15rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-7">
       {popupOpen ? (
         <div
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}
-          className="mirori-whatsapp-popup pointer-events-auto w-[min(18.5rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-white p-4 text-navy-text shadow-[0_18px_48px_rgba(16,38,75,0.22)]"
+          className="mirori-whatsapp-popup pointer-events-auto mb-1 w-[min(18.5rem,calc(100vw-5.5rem))] rounded-2xl border border-white/10 bg-white p-4 text-navy-text shadow-[0_18px_48px_rgba(16,38,75,0.22)]"
         >
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_20px_rgba(37,211,102,0.35)]">
               <WhatsAppIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
               openChat("popup");
               dismissPopup();
             }}
-            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 font-sans text-sm font-semibold text-white transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 font-sans text-sm font-semibold text-white shadow-[0_10px_24px_rgba(37,211,102,0.35)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Chat with us on WhatsApp
@@ -105,10 +105,24 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
         rel="noopener noreferrer"
         aria-label={label}
         onClick={() => openChat("float")}
-        className="mirori-whatsapp-fab pointer-events-auto relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_32px_rgba(37,211,102,0.38)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+        className={cn(
+          "mirori-whatsapp-fab pointer-events-auto relative inline-flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-full sm:h-16 sm:w-16",
+          "bg-[#25D366] text-white",
+          "shadow-[0_14px_36px_rgba(37,211,102,0.42),0_4px_12px_rgba(16,38,75,0.12)]",
+          "ring-1 ring-white/25",
+          "transition-[transform,box-shadow,filter] duration-300 ease-[var(--motion-ease)]",
+          "hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(37,211,102,0.48)] hover:brightness-[1.03]",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+          "active:translate-y-0 active:scale-[0.98]",
+          "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        )}
       >
         <span aria-hidden className="mirori-whatsapp-halo absolute inset-0 rounded-full" />
-        <WhatsAppIcon className="relative h-7 w-7" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.35),transparent_55%)]"
+        />
+        <WhatsAppIcon className="relative h-8 w-8 sm:h-[2.15rem] sm:w-[2.15rem]" />
       </a>
     </div>
   );

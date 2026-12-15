@@ -89,6 +89,20 @@ export const stepItemFields = /* groq */ `
   stepNumber
 `;
 
+export const servicePanelVideoFields = /* groq */ `
+  file{
+    asset->{
+      _id,
+      url,
+      mimeType,
+      size,
+      originalFilename
+    }
+  },
+  r2{${r2MediaFields}},
+  poster{${mediaRefFields}}
+`;
+
 export const serviceCardFields = /* groq */ `
   _id,
   title,
@@ -99,6 +113,7 @@ export const serviceCardFields = /* groq */ `
   pricing{${pricingFields}},
   startingPriceLabel,
   heroMedia{${mediaRefFields}},
+  panelVideo{${servicePanelVideoFields}},
   featured,
   sortOrder,
   seo{${seoFields}}

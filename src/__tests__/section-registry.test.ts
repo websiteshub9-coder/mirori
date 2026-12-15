@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { HOMEPAGE_SECTION_TYPES } from "@/sanity/lib/validation";
 import {
+  canonicalizeHomepageSectionOrder,
   getRegisteredSectionTypes,
   isRegisteredSectionType,
   sectionRegistry,
@@ -50,5 +51,55 @@ describe("section registry", () => {
     expect(selectRenderableSections(null)).toEqual([]);
     expect(selectRenderableSections(undefined)).toEqual([]);
     expect(selectRenderableSections([])).toEqual([]);
+  });
+
+  it("pins the live Mirori section order and leaves optional hero after", () => {
+    const sections = [
+      {
+        _type: "enquirySection",
+        _key: "enquiry",
+        visible: true,
+        heading: "Enquiry",
+      },
+      {
+        _type: "heroSection",
+        _key: "hero",
+        visible: true,
+        heading: "Hero",
+      },
+      {
+        _type: "featuredGallerySection",
+        _key: "gallery",
+        visible: true,
+        heading: "Gallery",
+      },
+      {
+        _type: "brandIntroSection",
+        _key: "intro",
+        visible: true,
+        heading: "Intro",
+      },
+      {
+        _type: "servicesOverviewSection",
+        _key: "services",
+        visible: true,
+        heading: "Services",
+      },
+      {
+        _type: "experienceOrbitSection",
+        _key: "orbit",
+        visible: true,
+        heading: "Orbit",
+      },
+    ] as HomepageSectionContent[];
+
+    expect(canonicalizeHomepageSectionOrder(sections).map((s) => s._type)).toEqual([
+      "servicesOverviewSection",
+      "brandIntroSection",
+      "experienceOrbitSection",
+      "featuredGallerySection",
+      "enquirySection",
+      "heroSection",
+    ]);
   });
 });

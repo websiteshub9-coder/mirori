@@ -14,7 +14,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "sanity:ensure-env": "node scripts/ensure-local-env.mjs",
+    "sanity:seed": "node scripts/seed-sanity.mjs",
+    "sanity:audit": "node scripts/sanity-audit.mjs",
+    "sanity:verify": "node scripts/verify-sanity-content.mjs",
+    "sanity:repair-types": "node scripts/repair-object-types.mjs",
+    "sanity:repair-homepage": "node scripts/repair-homepage-order.mjs",
+    "sanity:revalidate-home": "node scripts/revalidate-homepage.mjs"
   },
   "dependencies": {
     "@sanity/image-url": "^2.2.0",

@@ -1,9 +1,6 @@
 /**
- * Presentation Tool / Visual Editing preparation.
- * Configure preview URLs once NEXT_PUBLIC_SITE_URL and Sanity project exist.
- *
- * Live preview is NOT claimed working until credentials are connected and a
- * Presentation session is verified end-to-end.
+ * Presentation Tool / Visual Editing configuration.
+ * Draft enable uses next-sanity `defineEnableDraftMode` at `/api/draft-mode/enable`.
  */
 
 export const presentationConfig = {

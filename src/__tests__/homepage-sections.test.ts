@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveHomepageSections } from "@/features/homepage/resolve-section-data";
-import { selectRenderableSections } from "@/sanity/sections/registry";
+import {
+  canonicalizeHomepageSectionOrder,
+  selectRenderableSections,
+} from "@/sanity/sections/registry";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import { proposedRoutes } from "@/config/routes";
 import type { HomepageSectionContent } from "@/types/content";
@@ -69,6 +72,39 @@ describe("homepage section rendering helpers", () => {
     expect(resolved.map((entry) => entry.type)).toEqual([
       "heroSection",
       "ctaBannerSection",
+    ]);
+  });
+
+  it("canonicalizes load order before resolve when Studio order is wrong", async () => {
+    const sections = [
+      {
+        _type: "brandIntroSection",
+        _key: "intro",
+        visible: true,
+        heading: "Premium Event Experiences",
+      },
+      {
+        _type: "servicesOverviewSection",
+        _key: "services",
+        visible: true,
+        heading: "Services",
+        services: [
+          {
+            _id: "1",
+            title: "360 Photo Booth Hire",
+            slug: "360-photo-booth-hire",
+            shortDescription: "Immersive booths",
+            pricing: null,
+          },
+        ],
+      },
+    ] as HomepageSectionContent[];
+
+    const ordered = canonicalizeHomepageSectionOrder(selectRenderableSections(sections));
+    const resolved = await resolveHomepageSections(ordered, { useFixtures: false });
+    expect(resolved.map((entry) => entry.type)).toEqual([
+      "servicesOverviewSection",
+      "brandIntroSection",
     ]);
   });
 

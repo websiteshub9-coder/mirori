@@ -3,10 +3,10 @@ import type { NextConfig } from "next";
 /**
  * Remote image hosts:
  * - Cloudflare R2 public media domain (planned: media.mirori.co.uk)
- * - Temporary local/dev hosts may be added once R2 is connected
+ * - Sanity CDN for Studio-uploaded assets until the R2 uploader ships
  *
- * Do not enable Sanity CDN as the primary media delivery path.
- * Website media binaries live in Cloudflare R2.
+ * Primary long-term media delivery remains Cloudflare R2.
+ * Sanity CDN is allowed so CMS-uploaded images render correctly now.
  */
 const r2PublicHostname =
   process.env.NEXT_PUBLIC_R2_PUBLIC_HOSTNAME ?? "media.mirori.co.uk";
@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: r2PublicHostname,
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
       },
     ],
   },

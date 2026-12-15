@@ -19,6 +19,8 @@ export const whyChooseSection = defineType({
       name: "media",
       title: "Supporting media",
       type: "mediaRef",
+      description:
+        "Optional. Not shown on the current homepage benefits cards — safe to leave empty. Upload only if you plan a future layout that uses a side image.",
     }),
   ],
   preview: {
@@ -26,7 +28,7 @@ export const whyChooseSection = defineType({
     prepare({ title, visible }) {
       return {
         title: title || "Why choose Mirori",
-        subtitle: visible === false ? "Why choose · Hidden" : "Why choose Mirori",
+        subtitle: visible === false ? "Why choose · Hidden" : "Why Mirori · Benefits",
       };
     },
   },

@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button-link";
 import { GalleryCollage } from "@/features/homepage/components/gallery-collage";
-import { GallerySectionWaves } from "@/features/homepage/components/gallery-section-waves";
+import { GallerySectionAtmosphere } from "@/features/homepage/components/gallery-section-atmosphere";
 import { proposedRoutes } from "@/config/routes";
 import type { GalleryItemContent, HomepageSectionContent } from "@/types/content";
 
@@ -11,9 +11,7 @@ type Props = {
 };
 
 export function FeaturedGallerySectionView({ section, items }: Props) {
-  if (items.length === 0) return null;
-
-  const collageItems = items.slice(0, 4);
+  const collageItems = items;
   const eyebrow = section.eyebrow?.trim() || "Our Gallery";
   const heading = section.heading?.trim() || "Real Events. Real Moments.";
   const [firstLine, secondLine] = splitHeading(heading);
@@ -23,23 +21,24 @@ export function FeaturedGallerySectionView({ section, items }: Props) {
   const cta =
     section.cta ??
     ({
-      label: "View Gallery",
+      label: "View Gallery →",
       href: proposedRoutes.gallery,
       style: "primary" as const,
     });
+  const enableAutoRotation = section.enableAutoRotation !== false;
 
   return (
-    <section className="relative overflow-hidden bg-soft-white pt-14 pb-6 sm:pt-16 lg:pt-20 lg:pb-8">
-      <GallerySectionWaves />
+    <section className="relative overflow-hidden pt-14 pb-8 sm:pt-16 lg:pt-20 lg:pb-12">
+      <GallerySectionAtmosphere />
 
-      <div className="relative z-[1] mx-auto grid w-full max-w-[var(--width-wide)] items-center gap-12 px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-10 lg:px-10 xl:gap-14">
-        <Reveal className="max-w-md lg:max-w-lg lg:py-6">
-          <p className="flex items-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
+      <div className="relative z-[1] mx-auto grid w-full max-w-[var(--width-wide)] items-center gap-10 px-5 sm:gap-12 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.2fr)] lg:gap-10 lg:px-10 xl:gap-14">
+        <Reveal className="mx-auto max-w-md text-center sm:max-w-lg lg:mx-0 lg:max-w-lg lg:py-6 lg:text-left">
+          <p className="flex items-center justify-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase lg:justify-start">
             <span aria-hidden className="inline-block h-px w-8 bg-gradient-to-r from-turquoise to-vivid-sky" />
             {eyebrow}
           </p>
 
-          <h2 className="mt-4 font-serif text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
+          <h2 className="mt-4 font-serif text-[2.15rem] leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
             {firstLine}
             {secondLine ? (
               <>
@@ -52,13 +51,13 @@ export function FeaturedGallerySectionView({ section, items }: Props) {
           </h2>
 
           {description ? (
-            <p className="mt-5 max-w-md font-sans text-base leading-relaxed text-secondary-text sm:text-lg">
+            <p className="mx-auto mt-5 max-w-md font-sans text-base leading-relaxed text-secondary-text sm:text-lg lg:mx-0">
               {description}
             </p>
           ) : null}
 
           {cta?.label && cta.href ? (
-            <div className="mt-8">
+            <div className="mt-8 flex justify-center lg:justify-start">
               <ButtonLink
                 cta={cta}
                 tone="onLight"
@@ -68,9 +67,29 @@ export function FeaturedGallerySectionView({ section, items }: Props) {
           ) : null}
         </Reveal>
 
-        <GalleryCollage items={collageItems} />
+        {collageItems.length > 0 ? (
+          <GalleryCollage
+            items={collageItems}
+            enableAutoRotation={enableAutoRotation}
+          />
+        ) : (
+          <EmptyGalleryState />
+        )}
       </div>
     </section>
+  );
+}
+
+function EmptyGalleryState() {
+  return (
+    <div className="relative mx-auto flex aspect-[5/4] w-full max-w-md items-center justify-center rounded-[1.5rem] border border-turquoise/15 bg-white/70 px-6 text-center shadow-[0_18px_40px_rgba(16,38,75,0.06)] backdrop-blur-sm">
+      <div>
+        <p className="font-serif text-2xl text-navy-text">Gallery coming soon</p>
+        <p className="mt-2 font-sans text-sm text-secondary-text">
+          Approved event photographs will appear here automatically once published in the Gallery.
+        </p>
+      </div>
+    </div>
   );
 }
 

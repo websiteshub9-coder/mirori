@@ -2,6 +2,7 @@ import {
   getFeaturedFaqs,
   getFeaturedGalleryItems,
   getFeaturedTestimonials,
+  getGalleryItems,
   getServices,
 } from "@/sanity/lib/content";
 import { sanityFetch } from "@/sanity/client";
@@ -14,6 +15,10 @@ import {
   devServicesFixture,
   devTestimonialsFixture,
 } from "@/sanity/fixtures/development";
+import {
+  hasUsableGalleryImage,
+  selectHomepageGalleryPool,
+} from "@/features/gallery/lib/gallery-filters";
 import type {
   EquipmentCardContent,
   FaqContent,
@@ -158,16 +163,33 @@ export async function resolveHomepageSections(
         break;
       }
       case "featuredGallerySection": {
-        let items = asGalleryItems(section.items);
-        const limit = section.maxItems ?? 6;
+        const limit = section.maxItems ?? 12;
+        let items = asGalleryItems(section.items).filter(hasUsableGalleryImage);
+
         if (items.length === 0) {
-          items = useFixtures
-            ? devGalleryFixture.slice(0, limit)
-            : ((await getFeaturedGalleryItems(limit, { preview })) ?? []);
+          if (useFixtures) {
+            items = selectHomepageGalleryPool(devGalleryFixture, limit);
+          } else {
+            const featured =
+              (await getFeaturedGalleryItems(limit, { preview })) ?? [];
+            let pool = selectHomepageGalleryPool(featured, limit);
+            if (pool.length < Math.min(4, limit)) {
+              const all = (await getGalleryItems({ preview })) ?? [];
+              pool = selectHomepageGalleryPool(all, limit);
+            }
+            items = pool;
+          }
         } else {
+          // Manual curation: keep Studio order, cap pool, drop unusable media.
+          // Production: never surface non-approved items even if referenced.
+          if (!useFixtures) {
+            items = items.filter((item) => item.approvalStatus === "approved");
+          }
           items = items.slice(0, limit);
         }
-        if (items.length > 0) {
+
+        // Always surface the section when configured — empty pool shows a polished fallback.
+        if (items.length > 0 || section.heading || section.eyebrow) {
           resolved.push({ type: "featuredGallerySection", section, items });
         }
         break;

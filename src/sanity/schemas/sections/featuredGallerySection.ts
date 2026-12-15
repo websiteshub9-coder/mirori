@@ -10,16 +10,27 @@ export const featuredGallerySection = defineType({
     ...sectionBaseFields,
     defineField({
       name: "items",
-      title: "Gallery items",
+      title: "Featured gallery photographs",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] })],
-      description: "Leave empty to show featured published gallery items automatically.",
+      description:
+        "Leave empty to automatically display approved photographs from the Gallery. Select photographs here to curate the homepage display.",
+    }),
+    defineField({
+      name: "enableAutoRotation",
+      title: "Automatic photograph rotation",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "When enabled, Polaroid frames gently crossfade through the selected (or automatically fetched) photographs.",
     }),
     defineField({
       name: "maxItems",
-      title: "Max items (auto mode)",
+      title: "Max photographs (pool size)",
       type: "number",
-      initialValue: 6,
+      initialValue: 12,
+      description:
+        "How many approved Gallery photographs to pull into the homepage rotation pool when selection is empty (or to cap a manual selection).",
       validation: (rule) => rule.min(1).max(24).integer(),
     }),
   ],

@@ -1,83 +1,121 @@
-# Connect the Sanity project (tomorrow)
+# Connect the Sanity project
 
-Phase 2A is built to connect with **minimal code changes**. Follow these steps exactly.
+Mirori’s website is already wired to Sanity. Use this checklist to finish credentials, seed content, and verify editing.
 
-## 1. Create the Sanity project
+## Current project
 
-1. Go to https://www.sanity.io/manage
-2. Create a project (name: Mirori)
-3. Create dataset `production` (or match `NEXT_PUBLIC_SANITY_DATASET`)
-4. Note the **Project ID**
+| Setting | Value |
+| --- | --- |
+| Project ID | `cvubs1pr` |
+| Dataset | `production` |
+| Studio | `/studio` |
+| API version | `2025-01-01` (override with `NEXT_PUBLIC_SANITY_API_VERSION`) |
 
-## 2. Create tokens
+## Environment variables
 
-In the Sanity project → API → Tokens:
+Copy `.env.example` → `.env.local` (or keep your existing file). Required keys:
+
+```bash
+NEXT_PUBLIC_SANITY_PROJECT_ID=cvubs1pr
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SANITY_API_READ_TOKEN=...          # Viewer — drafts/preview (server-only)
+SANITY_API_WRITE_TOKEN=...         # Editor — only for seed/scripts (server-only)
+SANITY_REVALIDATE_SECRET=...       # Webhook + manual revalidate secret
+```
+
+Rules:
+
+- Never use `NEXT_PUBLIC_` for tokens.
+- Never commit `.env.local`.
+- Run `pnpm sanity:ensure-env` to append missing non-secret defaults / generate a local revalidate secret without overwriting existing values.
+
+## Tokens
+
+In [Sanity Manage](https://www.sanity.io/manage/project/cvubs1pr) → API → Tokens:
 
 | Token | Access | Env var |
 | --- | --- | --- |
-| Viewer / Read | Read drafts for preview | `SANITY_API_READ_TOKEN` |
-| Editor / Write (optional) | Only if server-side writes are needed later | `SANITY_API_WRITE_TOKEN` |
+| Viewer | Read published + drafts | `SANITY_API_READ_TOKEN` |
+| Editor | Create/update documents (seed only) | `SANITY_API_WRITE_TOKEN` |
 
-Also choose a strong random string for `SANITY_REVALIDATE_SECRET` (webhook + draft-mode).
+## CORS / Studio hosts (required before Studio login works)
 
-## 3. Configure environment
+Until localhost is allow-listed, `/studio` shows **Connect this Studio to your project** / **Add CORS origin**.
 
-Copy `.env.example` → `.env.local` and set:
+In [Sanity Manage → cvubs1pr → API → CORS origins](https://www.sanity.io/manage/project/cvubs1pr/api#cors):
+
+1. Add `http://localhost:3000` (allow credentials)
+2. Add your Vercel preview URL and production domain when deploying
+3. Reload `/studio` and sign in (Google / GitHub / email)
+
+## Seed / migrate content (idempotent)
+
+With an Editor write token in `.env.local`:
 
 ```bash
-NEXT_PUBLIC_SANITY_PROJECT_ID=yourProjectId
-NEXT_PUBLIC_SANITY_DATASET=production
-NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
-SANITY_API_READ_TOKEN=...
-SANITY_REVALIDATE_SECRET=...
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+pnpm sanity:seed -- --dry-run
+pnpm sanity:seed
+node scripts/verify-sanity-content.mjs
 ```
 
-Add the same values to Vercel (Preview + Production) when deploying a non-production environment. Do **not** put tokens in `NEXT_PUBLIC_*`.
+Uploads fixture images to Sanity assets, creates missing singletons (including a fully populated **Mirori Homepage** with sections), services, gallery, equipment, FAQs, locations, and draft legal shells. Never overwrites non-empty existing documents. Demo testimonials stay as drafts / pending. Demo blog posts stay unpublished.
 
-## 4. CORS / Studio host
+Client editing walkthrough: [client-editing-guide.md](./client-editing-guide.md).
 
-In Sanity project settings, add local origin `http://localhost:3000` (and the Vercel preview URL when ready).
-
-## 5. Verify Studio
+## Verify Studio
 
 ```bash
 pnpm dev
 ```
 
-Open `http://localhost:3000/studio` — you should land in the Mirori desk (not the setup placeholder).
+Open `http://localhost:3000/studio`, sign in with a Sanity account that has project access, then:
 
-## 6. Create singleton documents
+1. Open **Homepage** → change a section heading → Publish
+2. Open the public site `/` and confirm the new heading
+3. Edit a **Service** short description → Publish → check `/experiences/...`
+4. Add a **Gallery item** with approval **Approved** → check `/gallery/`
+5. Add a **Testimonial** with approval **Approved** → check homepage / `/reviews/`
+6. Edit **Navigation** or **Footer** → confirm chrome updates
 
-Open each desk singleton once and publish empty/minimal shells:
+## Draft preview
 
-- Website Settings
-- Navigation
-- Footer
-- Homepage
-- About
-- Contact
+1. In Studio, use **Presentation** (or leave a document unpublished)
+2. Draft enable route: `/api/draft-mode/enable` (Presentation supplies the Sanity preview secret)
+3. Disable: `/api/draft-mode/disable`
+4. Public visitors must never see draft documents
 
-Then create the four services, three locations, and legal pages (privacy + cookies) as needed. Leave prices empty until approved.
+## Cache revalidation
 
-## 7. Optional: draft preview smoke test
+**Local development:** published Sanity reads skip the Next.js Data Cache (`cache: "no-store"`). Studio also notifies `/api/studio/revalidate` after mutations, so Publish → refresh should show new copy without restarting `next dev`.
 
-1. Create a draft change in Homepage
-2. Use Presentation or hit `/api/draft-mode/enable?secret=YOUR_SECRET&redirect=/`
-3. Confirm draft content appears
-4. Disable via `/api/draft-mode/disable`
+**Production (Vercel):** configure a Sanity webhook so publishes invalidate tagged caches:
 
-## 8. What should not need code changes
+- URL: `https://YOUR_DOMAIN/api/webhooks/sanity`
+- Secret header: `x-sanity-webhook-secret: <SANITY_REVALIDATE_SECRET>` (or `?secret=` / Bearer)
+- Trigger: create / update / delete for content types you edit
+- Filter (recommended): include `_type` in the webhook projection
 
-- Schema names and singleton IDs
-- Query registry and content contracts
-- Desk structure
-- `mediaRef` / `r2Media` field shapes
+Manual revalidate: `POST /api/revalidate` or `pnpm sanity:revalidate-home` with the same secret.
 
-## Still pending after connect
+If Studio shows a published heading but localhost still shows an older value, run `pnpm sanity:revalidate-home` once, then hard-refresh. Do not leave `MIRORI_USE_DEV_FIXTURES=true` when testing live CMS content.
 
-- Seed real Mirori-approved copy
-- R2 uploader Studio plugin
-- Content API route implementations (currently `501`)
-- Webhook signature verification + tag revalidation
-- `defineLive` + Visual Editing verification
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Studio shows “not connected” | `NEXT_PUBLIC_SANITY_PROJECT_ID` |
+| Pages empty in production | Publish documents; confirm fixtures flags are off |
+| Drafts visible publicly | Must not set draft mode for anonymous users; check CDN perspective |
+| Images broken | Prefer Sanity upload in `mediaRef`; `cdn.sanity.io` is allow-listed |
+| Webhook 401/503 | `SANITY_REVALIDATE_SECRET` set in Vercel + Sanity webhook |
+
+## Still client-owned after seed
+
+- Hero / gallery / portrait images
+- Approved real testimonials only
+- Equipment catalogue items
+- Blog posts
+- Counsel-approved legal copy
+- Final pricing labels (leave POA until approved)

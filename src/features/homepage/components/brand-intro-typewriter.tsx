@@ -14,7 +14,7 @@ type Phase = "line1" | "line2" | "hold";
 const CHAR_MS_LINE1 = 42;
 const CHAR_MS_LINE2 = 46;
 const LINE_PAUSE_MS = 240;
-const UNDERLINE_PAUSE_MS = 200;
+const UNDERLINE_PAUSE_MS = 220;
 const HOLD_MS = 3600;
 
 /**
@@ -41,6 +41,8 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
         setChars2(lineTwo.length);
         setPhase("hold");
         setUnderline(true);
+      } else {
+        setReduced(false);
       }
       setReady(true);
     };
@@ -50,7 +52,7 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
       window.cancelAnimationFrame(frame);
       mq.removeEventListener("change", apply);
     };
-  }, [lineOne.length, lineTwo.length]);
+  }, [lineOne, lineTwo]);
 
   useEffect(() => {
     if (!ready || reduced) return;
@@ -102,7 +104,7 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
   return (
     <div
       aria-hidden
-      className="relative font-serif text-4xl leading-[1.15] font-medium text-navy-text sm:text-5xl lg:text-[3.15rem]"
+      className="relative font-serif text-4xl leading-[1.15] font-medium text-navy-900 sm:text-5xl lg:text-[3.25rem]"
     >
       {/* Invisible full text reserves layout space — prevents CLS while typing */}
       <span className="invisible block" aria-hidden>
@@ -110,47 +112,51 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
         <span className="mt-1 block font-serif font-medium italic">{lineTwo}</span>
       </span>
 
-      <div className="absolute inset-x-0 top-0">
-        <span>
+      <div className="absolute inset-x-0 top-0 text-center">
+        <span className="block">
           {lineOne.slice(0, chars1)}
           {showCaret && caretOnLine1 ? <span className="mirori-type-caret" /> : null}
         </span>
-        <span className="relative mt-1 block font-serif font-medium text-brand-gradient italic">
+        <span className="relative mt-1 inline-block font-serif font-medium text-brand-gradient italic">
           {lineTwo.slice(0, chars2)}
           {showCaret && caretOnLine2 ? <span className="mirori-type-caret" /> : null}
-          <HandDrawnUnderline key={underlineKey} active={underline} />
+          <ScratchUnderline key={underlineKey} active={underline} label={lineTwo} />
         </span>
       </div>
     </div>
   );
 }
 
-function HandDrawnUnderline({ active }: { active: boolean }) {
+/**
+ * Realistic dry-brush / colour-scratch underline.
+ * Uses the client brush PNG (recoloured via CSS filter) plus a soft pigment trail.
+ */
+function ScratchUnderline({
+  active,
+  label,
+}: {
+  active: boolean;
+  label: string;
+}) {
+  const width = Math.min(260, Math.max(120, label.length * 13));
+
   return (
-    <svg
+    <span
       className={cn(
-        "mirori-hand-underline pointer-events-none absolute top-[0.92em] left-1/2 h-[0.55em] w-[105%] max-w-[11rem] -translate-x-1/2 overflow-visible sm:max-w-[13rem]",
+        "mirori-scratch-underline pointer-events-none absolute top-[0.95em] left-1/2 block h-[0.38em] -translate-x-1/2",
         active && "is-drawn",
       )}
-      viewBox="0 0 140 18"
-      fill="none"
+      style={{ width: `${width}px` }}
       aria-hidden
     >
-      <defs>
-        <linearGradient id="mirori-underline-grad" x1="0" y1="0" x2="140" y2="0">
-          <stop offset="0%" stopColor="#40E0D0" />
-          <stop offset="50%" stopColor="#59D2FE" />
-          <stop offset="100%" stopColor="#4665F0" />
-        </linearGradient>
-      </defs>
-      <path
-        pathLength="1"
-        d="M3 11.5 C 18 4.2, 36 15.8, 55 8.6 C 74 1.8, 92 14.2, 112 7.4 C 122 4.2, 130 9.8, 137 6.5"
-        stroke="url(#mirori-underline-grad)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative mask asset; next/image unnecessary */}
+      <img
+        src="/images/brand/mirori-underline-scratch.png"
+        alt=""
+        className="mirori-scratch-underline__stroke"
+        draggable={false}
       />
-    </svg>
+      <span className="mirori-scratch-underline__wave" />
+    </span>
   );
 }

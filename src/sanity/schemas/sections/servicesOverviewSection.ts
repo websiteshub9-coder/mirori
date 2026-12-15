@@ -4,25 +4,29 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const servicesOverviewSection = defineType({
   name: "servicesOverviewSection",
-  title: "Services overview",
+  title: "Primary service panels",
   type: "object",
   fields: [
     ...sectionBaseFields,
     defineField({
       name: "services",
-      title: "Services",
+      title: "Four primary services",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "service" }] })],
-      description: "Select up to four core services. Order here controls display order.",
-      validation: (rule) => rule.max(8),
+      description:
+        "These panels always appear first on the homepage (directly under the navbar). Order here controls left-to-right panel order. Prefer keeping exactly four services.",
+      validation: (rule) => rule.min(1).max(8),
     }),
   ],
   preview: {
     select: { title: "heading", visible: "visible" },
     prepare({ title, visible }) {
       return {
-        title: title || "Services overview",
-        subtitle: visible === false ? "Services · Hidden" : "Services overview",
+        title: title || "Primary service panels",
+        subtitle:
+          visible === false
+            ? "Service panels · Hidden"
+            : "Service panels · Always first on homepage",
       };
     },
   },

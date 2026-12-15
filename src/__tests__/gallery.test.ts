@@ -5,8 +5,10 @@ import {
   filterGalleryItems,
   galleryAltText,
   galleryDisplayMedia,
+  hasUsableGalleryImage,
   isGalleryVideo,
   matchesGallerySearch,
+  selectHomepageGalleryPool,
 } from "@/features/gallery/lib/gallery-filters";
 import {
   buildGalleryBreadcrumbJsonLd,
@@ -114,6 +116,25 @@ describe("gallery filtering and search", () => {
   });
 });
 
+describe("homepage gallery pool selection", () => {
+  it("excludes items without usable media and prefers featured", () => {
+    expect(hasUsableGalleryImage(sampleItems[0]!)).toBe(true);
+    expect(hasUsableGalleryImage(sampleItems[2]!)).toBe(false);
+
+    const pool = selectHomepageGalleryPool(
+      [
+        { ...sampleItems[1]!, featured: false },
+        { ...sampleItems[0]!, featured: true },
+        sampleItems[2]!,
+      ],
+      4,
+    );
+
+    expect(pool.map((item) => item._id)).toEqual(["1", "2"]);
+    expect(pool[0]?._id).toBe("1");
+  });
+});
+
 describe("gallery media helpers", () => {
   it("prefers poster for video items", () => {
     const videoItem: GalleryItemContent = {
@@ -182,10 +203,10 @@ describe("shared gallery fixtures", () => {
     const homepageSection = fixtures.devHomepageFixture.sections?.find(
       (section) => section._type === "featuredGallerySection",
     );
-    const homepageFirst = homepageSection?.items?.[0];
-    expect(homepageFirst && "_id" in homepageFirst ? homepageFirst._id : null).toBe(
-      fixtures.devGalleryFixture[0]?._id,
-    );
+    // Empty manual selection → homepage auto-pulls from the shared approved gallery pool
+    expect(homepageSection?.items ?? []).toEqual([]);
+    expect(homepageSection?.enableAutoRotation).toBe(true);
+    expect(fixtures.devGalleryFixture[0]?._id).toBeTruthy();
 
     const service = fixtures.getDevServiceBySlug("360-photo-booth-hire");
     expect(service?.gallery?.length).toBeGreaterThan(0);

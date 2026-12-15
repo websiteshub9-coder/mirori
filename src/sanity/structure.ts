@@ -11,29 +11,23 @@ export const structure: StructureResolver = (S) =>
     .title("Mirori Content")
     .items([
       S.listItem()
-        .title("Start here")
-        .id("start-here")
+        .title("Website settings")
+        .id("website-settings")
         .child(
           S.list()
-            .title("Start here")
+            .title("Website settings")
             .items([
               S.listItem()
-                .title("Website Settings")
-                .id("start-siteSettings")
+                .title("Site settings")
+                .id("siteSettings")
                 .child(
                   S.document()
                     .schemaType("siteSettings")
                     .documentId(SINGLETON_IDS.siteSettings),
                 ),
               S.listItem()
-                .title("Homepage")
-                .id("start-homepage")
-                .child(
-                  S.document().schemaType("homepage").documentId(SINGLETON_IDS.homepage),
-                ),
-              S.listItem()
                 .title("Navigation")
-                .id("start-navigation")
+                .id("navigation")
                 .child(
                   S.document()
                     .schemaType("navigation")
@@ -41,18 +35,11 @@ export const structure: StructureResolver = (S) =>
                 ),
               S.listItem()
                 .title("Footer")
-                .id("start-footer")
-                .child(S.document().schemaType("footer").documentId(SINGLETON_IDS.footer)),
+                .id("footer")
+                .child(
+                  S.document().schemaType("footer").documentId(SINGLETON_IDS.footer),
+                ),
             ]),
-        ),
-
-      S.divider(),
-
-      S.listItem()
-        .title("Website Settings")
-        .id("siteSettings")
-        .child(
-          S.document().schemaType("siteSettings").documentId(SINGLETON_IDS.siteSettings),
         ),
 
       S.listItem()
@@ -60,67 +47,26 @@ export const structure: StructureResolver = (S) =>
         .id("homepage")
         .child(S.document().schemaType("homepage").documentId(SINGLETON_IDS.homepage)),
 
-      S.listItem()
-        .title("Website Pages")
-        .id("website-pages")
-        .child(
-          S.list()
-            .title("Website Pages")
-            .items([
-              S.listItem()
-                .title("About")
-                .id("aboutPage")
-                .child(
-                  S.document().schemaType("aboutPage").documentId(SINGLETON_IDS.aboutPage),
-                ),
-              S.listItem()
-                .title("Contact")
-                .id("contactPage")
-                .child(
-                  S.document()
-                    .schemaType("contactPage")
-                    .documentId(SINGLETON_IDS.contactPage),
-                ),
-              S.listItem()
-                .title("Reviews")
-                .id("reviewsPage")
-                .child(
-                  S.document()
-                    .schemaType("reviewsPage")
-                    .documentId(SINGLETON_IDS.reviewsPage),
-                ),
-              S.listItem()
-                .title("FAQ")
-                .id("faqPage")
-                .child(
-                  S.document().schemaType("faqPage").documentId(SINGLETON_IDS.faqPage),
-                ),
-              S.documentTypeListItem("legalPage")
-                .title("Privacy & Cookie Policies")
-                .id("legal-pages"),
-            ]),
-        ),
-
       S.divider(),
 
       S.documentTypeListItem("service").title("Services"),
 
       S.listItem()
-        .title("Equipment & Supplies")
+        .title("Equipment")
         .id("equipment")
         .child(
           S.list()
-            .title("Equipment & Supplies")
+            .title("Equipment")
             .items([
               S.listItem()
-                .title("Catalogue page")
+                .title("Equipment catalogue page")
                 .id("equipmentCataloguePage")
                 .child(
                   S.document()
                     .schemaType("equipmentCataloguePage")
                     .documentId(SINGLETON_IDS.equipmentCataloguePage),
                 ),
-              S.documentTypeListItem("equipmentCategory").title("Categories"),
+              S.documentTypeListItem("equipmentCategory").title("Equipment categories"),
               S.documentTypeListItem("equipmentItem").title("Equipment items"),
             ]),
         ),
@@ -140,66 +86,82 @@ export const structure: StructureResolver = (S) =>
                     .schemaType("galleryPage")
                     .documentId(SINGLETON_IDS.galleryPage),
                 ),
-              S.documentTypeListItem("galleryCategory").title("Categories"),
+              S.documentTypeListItem("galleryCategory").title("Gallery categories"),
               S.documentTypeListItem("galleryItem").title("Gallery items"),
             ]),
         ),
 
       S.listItem()
-        .title("Website Content")
-        .id("website-content")
+        .title("Company")
+        .id("company")
         .child(
           S.list()
-            .title("Website Content")
+            .title("Company")
             .items([
+              S.listItem()
+                .title("About page")
+                .id("aboutPage")
+                .child(
+                  S.document().schemaType("aboutPage").documentId(SINGLETON_IDS.aboutPage),
+                ),
+              S.listItem()
+                .title("Reviews page")
+                .id("reviewsPage")
+                .child(
+                  S.document()
+                    .schemaType("reviewsPage")
+                    .documentId(SINGLETON_IDS.reviewsPage),
+                ),
               S.documentTypeListItem("testimonial").title("Testimonials"),
-              S.documentTypeListItem("faq").title("FAQ entries"),
+              S.listItem()
+                .title("FAQ page")
+                .id("faqPage")
+                .child(
+                  S.document().schemaType("faqPage").documentId(SINGLETON_IDS.faqPage),
+                ),
+              S.documentTypeListItem("faq").title("FAQs"),
+              S.documentTypeListItem("locationPage").title("Locations"),
             ]),
         ),
 
       S.listItem()
-        .title("Blog & News")
+        .title("Blog")
         .id("blog")
         .child(
           S.list()
-            .title("Blog & News")
+            .title("Blog")
             .items([
               S.listItem()
-                .title("Blog index page")
+                .title("Blog index")
                 .id("blogIndexPage")
                 .child(
                   S.document()
                     .schemaType("blogIndexPage")
                     .documentId(SINGLETON_IDS.blogIndexPage),
                 ),
-              S.documentTypeListItem("blogPost").title("Articles"),
-              S.documentTypeListItem("blogCategory").title("Categories"),
+              S.documentTypeListItem("blogCategory").title("Blog categories"),
+              S.documentTypeListItem("blogPost").title("Blog posts"),
             ]),
         ),
 
-      S.documentTypeListItem("locationPage").title("Locations"),
-
-      S.divider(),
-
       S.listItem()
-        .title("Navigation & Footer")
-        .id("nav-footer")
+        .title("Contact and legal")
+        .id("contact-legal")
         .child(
           S.list()
-            .title("Navigation & Footer")
+            .title("Contact and legal")
             .items([
               S.listItem()
-                .title("Navigation")
-                .id("navigation")
+                .title("Contact page")
+                .id("contactPage")
                 .child(
                   S.document()
-                    .schemaType("navigation")
-                    .documentId(SINGLETON_IDS.navigation),
+                    .schemaType("contactPage")
+                    .documentId(SINGLETON_IDS.contactPage),
                 ),
-              S.listItem()
-                .title("Footer")
-                .id("footer")
-                .child(S.document().schemaType("footer").documentId(SINGLETON_IDS.footer)),
+              S.documentTypeListItem("legalPage")
+                .title("Privacy & Cookie Policies")
+                .id("legal-pages"),
             ]),
         ),
     ]);

@@ -116,5 +116,6 @@ export async function listEquipmentSlugsForStaticParams(): Promise<string[]> {
   });
 
   const slugs = (rows ?? []).map((row) => row.slug).filter(Boolean);
-  return slugs.length > 0 ? slugs : [];
+  // Cache Components require at least one static param at build time.
+  return slugs.length > 0 ? slugs : ["__pending__"];
 }

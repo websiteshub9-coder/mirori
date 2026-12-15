@@ -19,7 +19,7 @@ describe("homepage redesign", () => {
     expect(sectionRegistry.enquirySection.type).toBe("enquirySection");
   });
 
-  it("orders fixture homepage around panels, intro, orbit, gallery, benefits, testimonials and enquiry", () => {
+  it("orders fixture homepage to match live Mirori layout", () => {
     const types = (devHomepageFixture.sections ?? []).map((section) => section._type);
     expect(types[0]).toBe("servicesOverviewSection");
     expect(types).toEqual([

@@ -62,6 +62,44 @@ export function galleryDisplayMedia(item: GalleryItemContent) {
   return item.media ?? null;
 }
 
+/** True when an item has a resolvable image (or video poster) suitable for homepage Polaroids. */
+export function hasUsableGalleryImage(item: GalleryItemContent): boolean {
+  const media = galleryDisplayMedia(item);
+  if (!media) return false;
+  if (media.source === "r2") {
+    return Boolean(media.r2?.publicUrl?.trim());
+  }
+  if (media.source === "sanity") {
+    return Boolean(media.sanityImage?.asset?.url);
+  }
+  return false;
+}
+
+/**
+ * Approved items with usable media, preferring featured first then filling from the rest.
+ * Deduplicates by `_id` and preserves relative order within each group.
+ */
+export function selectHomepageGalleryPool(
+  items: GalleryItemContent[],
+  limit: number,
+): GalleryItemContent[] {
+  const usable = items.filter(
+    (item) => item.approvalStatus !== "rejected" && hasUsableGalleryImage(item),
+  );
+  const approved = usable.filter((item) => item.approvalStatus === "approved" || !item.approvalStatus);
+  const featured = approved.filter((item) => item.featured === true);
+  const rest = approved.filter((item) => item.featured !== true);
+  const merged: GalleryItemContent[] = [];
+  const seen = new Set<string>();
+  for (const item of [...featured, ...rest]) {
+    if (seen.has(item._id)) continue;
+    seen.add(item._id);
+    merged.push(item);
+    if (merged.length >= limit) break;
+  }
+  return merged;
+}
+
 export function isGalleryVideo(item: GalleryItemContent): boolean {
   return item.media?.r2?.mediaType === "video";
 }

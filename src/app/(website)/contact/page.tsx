@@ -15,6 +15,8 @@ type PageProps = {
   searchParams: Promise<{ service?: string; item?: string }>;
 };
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadContactPageData();
   const page = data.page;

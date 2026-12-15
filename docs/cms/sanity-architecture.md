@@ -2,14 +2,14 @@
 
 ## Status
 
-**Phase 2A complete (schemas, queries, Studio, draft routes).** No real Sanity project ID or tokens are committed. Studio route exists at `/studio` and shows setup guidance until credentials are provided. Live Presentation / Visual Editing is prepared but **not verified**.
+**Connected to project `cvubs1pr` / dataset `production`.** Schemas, queries, Studio (`/studio`), draft-mode routes, and webhook revalidation are implemented. Seed missing shells with `pnpm sanity:seed` (requires Editor write token). Live `defineLive` migration is deferred; publish updates use cache tags + `/api/webhooks/sanity`.
 
 ## Goals
 
 - Client manages business content without code edits
 - Draft → review → publish workflows
-- Visual Editing / Presentation ready for enablement
-- Media binaries in R2; Sanity stores metadata references (`r2Media` / `mediaRef`)
+- Presentation / draft preview via secure enable route
+- Media: Sanity Studio uploads now; Cloudflare R2 remains the long-term binary pipeline (`r2Media` / `mediaRef`)
 
 ## Configuration files
 
@@ -23,13 +23,14 @@
 | `src/sanity/lib/validation.ts` | Shared validation helpers |
 | `src/sanity/lib/media.ts` | mediaRef / price resolvers |
 | `src/sanity/lib/singletons.ts` | Singleton IDs |
-| `src/sanity/image.ts` | Sanity image URL builder (non-primary media) |
+| `src/sanity/image.ts` | Sanity image URL builder |
 | `src/sanity/structure.ts` | Desk structure |
 | `src/sanity/schemas/` | Document + object + section schemas |
 | `src/sanity/queries/` | GROQ registry + fragments |
 | `src/sanity/sections/registry.ts` | Frontend section allow-list |
-| `src/sanity/fixtures/` | Explicit local-only fixtures |
+| `src/sanity/fixtures/` | Explicit local/preview fixtures |
 | `src/types/content.ts` | Typed content contracts |
+| `scripts/seed-sanity.mjs` | Idempotent initial content seed |
 
 ## How the frontend consumes content
 
@@ -37,7 +38,7 @@
 2. Helpers use `sanityFetch` + queries from `src/sanity/queries`.
 3. Results follow contracts in `src/types/content.ts`.
 4. If Sanity is unconfigured, helpers return `null` — **no fake production fallback**.
-5. Optional local fixtures require `MIRORI_USE_DEV_FIXTURES=true` in development only.
+5. Optional fixtures require `MIRORI_USE_DEV_FIXTURES=true` in development, or explicit `MIRORI_PREVIEW_MODE=true` on Vercel. Fixtures never override real Sanity documents when present.
 
 Do not put GROQ inside presentation components.
 
@@ -52,8 +53,8 @@ Public (browser-safe):
 Server-only:
 
 - `SANITY_API_READ_TOKEN` — drafts / presentation
-- `SANITY_API_WRITE_TOKEN` — only if server writes are required
-- `SANITY_REVALIDATE_SECRET` — webhook/revalidate + draft-mode auth
+- `SANITY_API_WRITE_TOKEN` — seed/scripts only
+- `SANITY_REVALIDATE_SECRET` — webhook/revalidate (+ not used by Presentation enable; that uses Sanity’s preview secret)
 
 Never put tokens in `NEXT_PUBLIC_*`.
 
@@ -61,29 +62,21 @@ Never put tokens in `NEXT_PUBLIC_*`.
 
 - Published fetches use `next.revalidate` (default 60s) + cache tags (`contentTags`)
 - Preview fetches use `cache: "no-store"`
-- Webhook → `POST /api/webhooks/sanity` → `POST /api/revalidate` (still `501` until credentials)
-
-## Manual setup required
-
-See [connect-sanity.md](./connect-sanity.md).
+- Webhook → `POST /api/webhooks/sanity` → tag/path plan from `src/lib/sanity/revalidate-map.ts`
+- Manual → `POST /api/revalidate`
 
 ## Visual Editing / Presentation
 
 - Presentation tool registered
-- Draft-mode enable/disable routes implemented
-- `defineLive` **not** wired (`src/sanity/live.ts`)
-
-Wire and verify only after tokens exist.
-
-## AI-assisted CMS content (future)
-
-Drafts may be AI-generated for blogs, FAQs, SEO fields, and alt text. All AI drafts remain unpublished until an authorized Mirori user approves them (`aiGeneratedDraft` on blog posts).
+- Draft-mode enable uses `defineEnableDraftMode` from `next-sanity/draft-mode`
+- Draft-mode disable route implemented
+- Full `defineLive` wiring deferred (`src/sanity/live.ts` reports `enabled: false`)
 
 ## Architectural decisions
 
 1. **Singletons over duplicate globals** — business info lives in `siteSettings`.
 2. **Discriminated sections** — typed objects, not free-form keys.
-3. **`mediaRef` wraps `r2Media`** — one frontend contract; Sanity assets for dev only.
+3. **`mediaRef` wraps Sanity upload + R2** — one frontend contract; R2 uploader comes later.
 4. **Weak references** for optional relations so deletes do not hard-break parents.
-5. **No production fixture fallbacks** — unconfigured Sanity returns `null`.
-6. **locationPage = service areas** — one document type for `/api/content/service-areas`.
+5. **No production fixture fallbacks** — unconfigured/empty Sanity returns controlled empty UI.
+6. **locationPage = service areas** — not invented office addresses.

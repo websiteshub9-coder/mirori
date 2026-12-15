@@ -1,33 +1,29 @@
 /**
  * Live Content / Visual Editing boundary.
  *
- * Status: prepared, not live-verified.
- * Wire `defineLive` from next-sanity after:
- * - NEXT_PUBLIC_SANITY_PROJECT_ID
- * - SANITY_API_READ_TOKEN
- * - draft-mode enable/disable routes (implemented)
- * - Presentation tool session verified in Studio
+ * Published pages continue to use `sanityFetch` + cache tags + webhook revalidation.
+ * Presentation draft mode uses `/api/draft-mode/enable` (`defineEnableDraftMode`).
+ *
+ * Full `defineLive` cache-component migration is deferred so we do not rewrite every
+ * content loader mid-integration. Status reflects what is verified today.
  */
 
-import { isSanityConfigured, getSanityReadToken } from "./env";
+import { getSanityReadToken, isSanityConfigured } from "./env";
 
 export const sanityLiveStatus = {
   enabled: false,
   reason:
-    "Enable next-sanity defineLive + verified Presentation after SANITY_API_READ_TOKEN is provisioned and tested.",
+    "Webhook tag revalidation + draft-mode enable are the active publish/preview paths. defineLive can be migrated later without changing schemas.",
   prerequisites: {
     projectConfigured: isSanityConfigured(),
     readTokenPresent: Boolean(getSanityReadToken()),
     draftModeRoutes: true,
     presentationToolRegistered: true,
     defineLiveWired: false,
+    webhookRevalidation: true,
   },
 } as const;
 
-/**
- * Placeholder export so feature modules can gate live behaviour.
- * Do not claim Visual Editing works until defineLive is wired and tested.
- */
 export function isSanityLiveEnabled(): boolean {
   return sanityLiveStatus.enabled;
 }

@@ -438,9 +438,9 @@ export const devTestimonialsFixture: TestimonialContent[] = [
     externalUrl: null,
     ctaLabel: null,
     customerImage: localFixtureMedia(
-      "/images/fixtures/gallery/gold-dress.jpg",
-      "Development placeholder portrait — not a real Mirori client",
-      { width: 900, height: 1200 },
+      "/images/fixtures/testimonials/sophie.jpg",
+      "Demo portrait — Sophie Williams (not a real Mirori client)",
+      { width: 768, height: 1024 },
     ),
   },
   {
@@ -458,9 +458,9 @@ export const devTestimonialsFixture: TestimonialContent[] = [
     externalUrl: "https://example.com/demo-case-study",
     ctaLabel: "Read Case Study",
     customerImage: localFixtureMedia(
-      "/images/fixtures/hero/main.jpg",
-      "Development placeholder portrait — not a real Mirori client",
-      { width: 900, height: 1200 },
+      "/images/fixtures/testimonials/daniel.jpg",
+      "Demo portrait — Daniel Carter (not a real Mirori client)",
+      { width: 768, height: 1024 },
     ),
   },
   {
@@ -478,9 +478,9 @@ export const devTestimonialsFixture: TestimonialContent[] = [
     externalUrl: null,
     ctaLabel: null,
     customerImage: localFixtureMedia(
-      "/images/fixtures/gallery/friends.jpg",
-      "Development placeholder portrait — not a real Mirori client",
-      { width: 900, height: 1200 },
+      "/images/fixtures/testimonials/olivia.jpg",
+      "Demo portrait — Olivia Bennett (not a real Mirori client)",
+      { width: 768, height: 1024 },
     ),
   },
   {
@@ -498,9 +498,9 @@ export const devTestimonialsFixture: TestimonialContent[] = [
     externalUrl: "https://example.com/demo-review",
     ctaLabel: "View Testimonial",
     customerImage: localFixtureMedia(
-      "/images/fixtures/hero/upper-left.jpg",
-      "Development placeholder portrait — not a real Mirori client",
-      { width: 900, height: 1200 },
+      "/images/fixtures/testimonials/james.jpg",
+      "Demo portrait — James Morgan (not a real Mirori client)",
+      { width: 768, height: 1024 },
     ),
   },
   {
@@ -518,9 +518,9 @@ export const devTestimonialsFixture: TestimonialContent[] = [
     externalUrl: null,
     ctaLabel: null,
     customerImage: localFixtureMedia(
-      "/images/fixtures/gallery/crowd.jpg",
-      "Development placeholder portrait — not a real Mirori client",
-      { width: 900, height: 1200 },
+      "/images/fixtures/testimonials/amelia.jpg",
+      "Demo portrait — Amelia Hughes (not a real Mirori client)",
+      { width: 768, height: 1024 },
     ),
   },
 ];
@@ -1290,7 +1290,7 @@ export const devHomepageFixture: HomepageContent = {
       cta: {
         label: "Explore our experiences",
         href: proposedRoutes.experiences.photoBooth360,
-        style: "text",
+        style: "primary",
       },
       nodes: [
         {
@@ -1379,8 +1379,9 @@ export const devHomepageFixture: HomepageContent = {
         href: proposedRoutes.gallery,
         style: "primary",
       },
-      items: devGalleryFixture,
-      maxItems: 4,
+      items: [],
+      enableAutoRotation: true,
+      maxItems: 12,
     },
     {
       _type: "whyChooseSection",
@@ -1417,7 +1418,7 @@ export const devHomepageFixture: HomepageContent = {
       heading: "Kind Words, Lasting Impressions.",
       description:
         "Real experiences from the people who make every Mirori moment special.",
-      testimonials: [],
+      testimonials: devTestimonialsFixture,
       maxItems: 6,
     },
     {

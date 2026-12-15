@@ -18,13 +18,14 @@ export type SectionRegistryEntry = {
 export const sectionRegistry: Record<HomepageSectionType, SectionRegistryEntry> = {
   servicesOverviewSection: {
     type: "servicesOverviewSection",
-    title: "Service panels",
-    description: "Four full-bleed photographic service panels.",
+    title: "Primary service panels",
+    description:
+      "Four full-bleed photographic service panels plus the services marquee. Always first under the navbar.",
   },
   brandIntroSection: {
     type: "brandIntroSection",
     title: "Brand introduction",
-    description: "Editorial brand statement below the service panels.",
+    description: "Premium typewriter section with wave graphics — directly after the marquee.",
   },
   experienceOrbitSection: {
     type: "experienceOrbitSection",
@@ -34,12 +35,12 @@ export const sectionRegistry: Record<HomepageSectionType, SectionRegistryEntry> 
   featuredGallerySection: {
     type: "featuredGallerySection",
     title: "Featured gallery",
-    description: "Featured or selected gallery items.",
+    description: "Real Events. Real Moments. gallery highlights.",
   },
   whyChooseSection: {
     type: "whyChooseSection",
-    title: "Benefits",
-    description: "Business benefits strip with icons.",
+    title: "Why Mirori",
+    description: "Benefits strip with icons (supporting media optional).",
   },
   enquirySection: {
     type: "enquirySection",
@@ -48,8 +49,9 @@ export const sectionRegistry: Record<HomepageSectionType, SectionRegistryEntry> 
   },
   heroSection: {
     type: "heroSection",
-    title: "Hero",
-    description: "Legacy polaroid hero (optional).",
+    title: "Hero collage",
+    description:
+      "Optional polaroid collage. Keep Show on website off to match the live Mirori homepage layout.",
   },
   testimonialsSection: {
     type: "testimonialsSection",
@@ -107,4 +109,41 @@ export function selectRenderableSections(
     if (section.visible === false) return false;
     return true;
   });
+}
+
+/**
+ * Live Mirori homepage order (source of truth):
+ * panels (+ marquee) → brand intro → orbit → gallery → why → testimonials → enquiry
+ *
+ * Optional sections (hero collage, etc.) keep relative Studio order after the
+ * canonical blocks so they cannot displace the primary layout.
+ */
+export const CANONICAL_HOMEPAGE_SECTION_ORDER = [
+  "servicesOverviewSection",
+  "brandIntroSection",
+  "experienceOrbitSection",
+  "featuredGallerySection",
+  "whyChooseSection",
+  "testimonialsSection",
+  "enquirySection",
+] as const;
+
+export function canonicalizeHomepageSectionOrder(
+  sections: HomepageSectionContent[],
+): HomepageSectionContent[] {
+  if (sections.length <= 1) return sections;
+
+  const pinned: HomepageSectionContent[] = [];
+  const used = new Set<string>();
+
+  for (const type of CANONICAL_HOMEPAGE_SECTION_ORDER) {
+    const match = sections.find((section) => section._type === type);
+    if (match) {
+      pinned.push(match);
+      used.add(match._key);
+    }
+  }
+
+  const remainder = sections.filter((section) => !used.has(section._key));
+  return [...pinned, ...remainder];
 }

@@ -5,6 +5,8 @@ import { loadFaqPageData } from "@/features/faq/load-faq";
 import { proposedRoutes } from "@/config/routes";
 import { buildMetadataFromSeo } from "@/lib/seo/metadata";
 
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadFaqPageData();
   const page = data.page;

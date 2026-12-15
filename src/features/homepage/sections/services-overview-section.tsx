@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CmsImage } from "@/components/media/cms-image";
+import { ServicePanelMedia } from "@/features/homepage/components/service-panel-media";
 import { ServicesMarquee } from "@/features/homepage/components/services-marquee";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import {
@@ -22,6 +22,10 @@ const PANEL_ACCENTS = [
   "from-[#4665F0]/70 via-[#4665F0]/15 to-transparent",
 ] as const;
 
+/**
+ * Four primary service panels with the services marquee immediately beneath.
+ * Matches the live Mirori homepage: panels → marquee → typewriter brand intro.
+ */
 export function ServicesOverviewSectionView({ section, services }: Props) {
   if (services.length === 0) return null;
 
@@ -44,18 +48,13 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                 href={href}
                 className="group relative block min-h-[20rem] overflow-hidden bg-navy-900 sm:min-h-[22rem] lg:h-[clamp(30rem,56dvh,33.75rem)] lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
               >
-                {service.heroMedia ? (
-                  <CmsImage
-                    media={service.heroMedia}
-                    fill
-                    priority={index < 2}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="absolute inset-0 z-0 h-full w-full"
-                    imageClassName="object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                ) : (
-                  <div className="absolute inset-0 z-0 bg-navy-800" />
-                )}
+                <ServicePanelMedia
+                  heroMedia={service.heroMedia}
+                  panelVideo={service.panelVideo}
+                  priority={index < 2}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  imageClassName="transition duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
 
                 {/* Readability scrim — restrained so photography remains dominant */}
                 <div
@@ -76,8 +75,13 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                       {description}
                     </p>
                   ) : null}
-                  <span className="mt-0.5 inline-flex w-fit items-center gap-2 rounded-full border border-white/80 px-3.5 py-1.5 font-sans text-[0.7rem] font-semibold tracking-[0.14em] text-white uppercase transition group-hover:translate-x-1 group-hover:bg-white/15 motion-reduce:group-hover:translate-x-0">
-                    {ctaLabel.includes("→") ? ctaLabel : `${ctaLabel} →`}
+                  <span className="mirori-velvet-explore mt-0.5">
+                    <span className="mirori-velvet-explore__label">
+                      {ctaLabel.includes("→") ? ctaLabel.replace(/\s*→\s*$/, "") : ctaLabel}
+                    </span>
+                    <span aria-hidden className="mirori-velvet-explore__arrow">
+                      →
+                    </span>
                   </span>
                 </div>
               </Link>
@@ -86,7 +90,6 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
         </div>
       </section>
 
-      {/* Visual bridge between service panels and brand introduction */}
       <ServicesMarquee services={services} eyebrow="OUR SERVICES" />
     </>
   );

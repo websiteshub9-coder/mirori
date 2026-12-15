@@ -93,6 +93,39 @@ export const service = defineType({
       group: "media",
     }),
     defineField({
+      name: "panelVideo",
+      title: "Homepage panel video",
+      type: "object",
+      group: "media",
+      description:
+        "Optional muted homepage panel loop. Stored as a Sanity file asset for now (5–10s, compressed MP4/WebM). Leave empty to keep the hero image. Cloudflare R2 delivery can be wired later without changing this content model.",
+      fields: [
+        defineField({
+          name: "file",
+          title: "Video file",
+          type: "file",
+          options: { accept: "video/mp4,video/webm" },
+          description:
+            "Sanity-native upload. Prefer MP4 or WebM, 5–10 seconds, under ~8MB, no audio needed — the site always plays muted.",
+        }),
+        defineField({
+          name: "r2",
+          title: "R2 video (future)",
+          type: "r2Media",
+          hidden: true,
+          description:
+            "Reserved for a future Cloudflare R2 media pipeline. Not used in the current Sanity-file workflow.",
+        }),
+        defineField({
+          name: "poster",
+          title: "Poster image (optional)",
+          type: "mediaRef",
+          description:
+            "Shown while the video loads and when visitors prefer reduced motion. Defaults to hero media when empty.",
+        }),
+      ],
+    }),
+    defineField({
       name: "gallery",
       title: "Gallery media",
       type: "array",

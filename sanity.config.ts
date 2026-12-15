@@ -5,6 +5,7 @@ import { structureTool } from "sanity/structure";
 
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { isSingletonType } from "./src/sanity/lib/singletons";
+import { publishRevalidatePlugin } from "./src/sanity/plugins/publish-revalidate";
 import { presentationConfig } from "./src/sanity/presentation";
 import { schemaTypes } from "./src/sanity/schemas";
 import { structure } from "./src/sanity/structure";
@@ -53,5 +54,6 @@ export default defineConfig({
     structureTool({ structure }),
     presentationTool(presentationConfig),
     visionTool({ defaultApiVersion: apiVersion }),
+    publishRevalidatePlugin(),
   ],
 });
