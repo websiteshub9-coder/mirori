@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { cleanup, render } from "@testing-library/react";
@@ -28,6 +28,22 @@ import type {
 } from "@/types/content";
 
 afterEach(cleanup);
+
+/** Read pixel dimensions from a JPEG's SOF marker (no image dependency needed). */
+function jpegSize(path: string): { width: number; height: number } {
+  const buf = readFileSync(path);
+  let offset = 2;
+  while (offset < buf.length) {
+    if (buf[offset] !== 0xff) throw new Error("Invalid JPEG");
+    const marker = buf[offset + 1]!;
+    const length = buf.readUInt16BE(offset + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: buf.readUInt16BE(offset + 5), width: buf.readUInt16BE(offset + 7) };
+    }
+    offset += 2 + length;
+  }
+  throw new Error("No SOF marker");
+}
 
 function sanityMedia(
   id: string,
@@ -104,11 +120,15 @@ describe("service photography manifest", () => {
     }
   });
 
-  it("ships original source files, none of which is wider than a sensible original", () => {
+  it("ships 1536×2048 HD masters and keeps the supplied originals untouched", () => {
     for (const entry of servicePhotography) {
-      const file = resolve(process.cwd(), PHOTOGRAPHY_DIR, entry.file);
-      expect(existsSync(file)).toBe(true);
-      expect(statSync(file).size).toBeLessThan(1_000_000);
+      const hd = resolve(process.cwd(), PHOTOGRAPHY_DIR, entry.file);
+      expect(existsSync(hd)).toBe(true);
+      expect(statSync(hd).size).toBeLessThan(2_000_000);
+      expect(jpegSize(hd)).toEqual({ width: 1536, height: 2048 });
+
+      const original = resolve(process.cwd(), PHOTOGRAPHY_DIR, "original", entry.legacyFile);
+      expect(jpegSize(original)).toEqual({ width: 768, height: 1024 });
     }
   });
 
@@ -179,6 +199,13 @@ describe("homepage service panel image resolution", () => {
     expect(img?.style.objectPosition).toBe("50% 30%");
     // fill layout inside an absolutely positioned box → no CLS
     expect(img?.getAttribute("class")).toContain("object-cover");
+  });
+
+  it("allows q=90 and modern formats in the image pipeline config", async () => {
+    const { default: nextConfig } = await import("../../next.config");
+    expect(nextConfig.images?.qualities).toContain(90);
+    expect(nextConfig.images?.formats).toEqual(["image/avif", "image/webp"]);
+    expect(nextConfig.images?.deviceSizes).not.toContain(3840);
   });
 
   it("marks only priority panels as eager", () => {

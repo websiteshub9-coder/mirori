@@ -85,6 +85,7 @@ export function ServicePanelMedia({
           fill
           priority={priority}
           sizes={sizes}
+          quality={90}
           imageStyle={mediaStyle}
           className="absolute inset-0 h-full w-full"
           imageClassName={cn(

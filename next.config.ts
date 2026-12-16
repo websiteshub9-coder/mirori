@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     // responsive breakpoints in use; 2048/3840 are dropped — sources are never that wide.
     formats: ["image/avif", "image/webp"],
     deviceSizes: [480, 640, 768, 1024, 1280, 1440, 1920],
+    // 75 is the default; 90 is used for hero-style photography where softness is visible.
+    qualities: [75, 90],
     // Prefer Cloudflare image transforms / original R2 URLs over Vercel Image Optimization
     // for R2-hosted media to avoid double optimization. Local/static assets still use next/image.
     remotePatterns: [

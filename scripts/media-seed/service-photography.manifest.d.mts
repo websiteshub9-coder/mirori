@@ -1,6 +1,9 @@
 export type ServicePhotographyEntry = {
   key: string;
+  /** 1536×2048 master uploaded to Sanity. */
   file: string;
+  /** Filename of the earlier 768×1024 upload (original), kept for migration. */
+  legacyFile: string;
   serviceId: string;
   serviceSlug: string;
   galleryId: string;
@@ -16,6 +19,7 @@ export type ServicePhotographyEntry = {
 };
 
 export const PHOTOGRAPHY_DIR: string;
+export const ORIGINALS_DIR: string;
 export const CATEGORY_IDS: { photoBooths: string; weddings: string };
 export const LICENCE_NOTE: string;
 export const servicePhotography: ServicePhotographyEntry[];

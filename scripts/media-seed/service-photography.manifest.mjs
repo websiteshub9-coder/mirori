@@ -18,6 +18,8 @@
  */
 
 export const PHOTOGRAPHY_DIR = "scripts/media-seed/photography";
+/** Untouched 768×1024 files exactly as supplied. */
+export const ORIGINALS_DIR = "scripts/media-seed/photography/original";
 
 /** Reuse existing published category docs (not the stray `drafts.` copy). */
 export const CATEGORY_IDS = {
@@ -31,7 +33,8 @@ export const LICENCE_NOTE =
 export const servicePhotography = [
   {
     key: "360-photo-booth",
-    file: "mirori-360-photo-booth.jpg",
+    file: "mirori-360-photo-booth-hd.jpg",
+    legacyFile: "mirori-360-photo-booth.jpg",
     serviceId: "service-360-photo-booth-hire",
     serviceSlug: "360-photo-booth-hire",
     galleryId: "gallery-item-360-photo-booth-experience",
@@ -48,7 +51,8 @@ export const servicePhotography = [
   },
   {
     key: "ai-photo-booth",
-    file: "mirori-ai-photo-booth.jpg",
+    file: "mirori-ai-photo-booth-hd.jpg",
+    legacyFile: "mirori-ai-photo-booth.jpg",
     serviceId: "service-ai-photo-booth-hire",
     serviceSlug: "ai-photo-booth-hire",
     galleryId: "gallery-item-interactive-photo-booth-experience",
@@ -65,7 +69,8 @@ export const servicePhotography = [
   },
   {
     key: "wedding-photography",
-    file: "mirori-wedding-photography.jpg",
+    file: "mirori-wedding-photography-hd.jpg",
+    legacyFile: "mirori-wedding-photography.jpg",
     serviceId: "service-wedding-event-photography",
     serviceSlug: "wedding-event-photography",
     galleryId: "gallery-item-wedding-couple-in-the-garden",
@@ -81,7 +86,8 @@ export const servicePhotography = [
   },
   {
     key: "event-backdrop-equipment",
-    file: "mirori-event-backdrop-equipment.jpg",
+    file: "mirori-event-backdrop-equipment-hd.jpg",
+    legacyFile: "mirori-event-backdrop-equipment.jpg",
     serviceId: "service-event-equipment-supplies",
     serviceSlug: "event-equipment-supplies",
     galleryId: "gallery-item-floral-event-backdrop-setup",

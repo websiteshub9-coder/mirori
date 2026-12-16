@@ -13,6 +13,8 @@ type CmsImageProps = {
   /** Inline style for the <img> (e.g. object-position from a Studio hotspot). */
   imageStyle?: CSSProperties;
   sizes?: string;
+  /** Encoder quality (75 default, 90 for hero-style photography). */
+  quality?: 75 | 90;
   priority?: boolean;
   fill?: boolean;
   width?: number;
@@ -26,6 +28,7 @@ export function CmsImage({
   imageClassName,
   imageStyle,
   sizes = "(max-width: 768px) 100vw, 50vw",
+  quality,
   priority = false,
   fill = false,
   width,
@@ -45,6 +48,7 @@ export function CmsImage({
           alt={finalAlt}
           fill
           sizes={sizes}
+          quality={quality}
           priority={priority}
           unoptimized={unoptimized}
           className={cn("h-full w-full object-cover", imageClassName)}
@@ -61,6 +65,7 @@ export function CmsImage({
       width={width ?? resolved.width ?? 1200}
       height={height ?? resolved.height ?? 900}
       sizes={sizes}
+      quality={quality}
       priority={priority}
       unoptimized={unoptimized}
       className={cn(imageClassName, className)}

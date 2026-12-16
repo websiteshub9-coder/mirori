@@ -5,7 +5,7 @@
  *   node scripts/seed-service-photography.mjs             # apply
  *
  * What it does
- *  1. Uploads each original JPEG ONCE as a genuine Sanity image asset. Sanity
+ *  1. Uploads each 1536×2048 master (see media-seed/make-hd.mjs) ONCE as a genuine Sanity image asset. Sanity
  *     de-duplicates by content hash, and we also look up by filename first, so
  *     re-running never creates duplicate binaries.
  *  2. Creates one `galleryItem` per image with `createIfNotExists` (stable IDs,
@@ -72,6 +72,8 @@ const report = {
   assetsReused: [],
   galleryCreated: [],
   galleryExisting: [],
+  galleryUpgraded: [],
+  servicesUpgraded: [],
   servicesUpdated: [],
   servicesAlreadySet: [],
   warnings: [],
@@ -119,10 +121,34 @@ async function ensureAsset(entry) {
   return uploaded._id;
 }
 
+/** True when `assetRef` is the earlier 768×1024 upload this script created. */
+async function isLegacyAsset(assetRef, entry) {
+  if (!assetRef) return false;
+  const legacy = await client.fetch(
+    `*[_id == $id && originalFilename == $filename][0]{_id}`,
+    { id: assetRef, filename: entry.legacyFile },
+  );
+  return Boolean(legacy?._id);
+}
+
 async function ensureGalleryItem(entry, assetId) {
-  const found = await client.fetch(`*[_id == $id][0]{_id}`, { id: entry.galleryId });
+  const found = await client.fetch(
+    `*[_id == $id][0]{_id, "asset": media.sanityImage.asset._ref}`,
+    { id: entry.galleryId },
+  );
   if (found?._id) {
-    report.galleryExisting.push(entry.galleryId);
+    if (found.asset !== assetId && (await isLegacyAsset(found.asset, entry))) {
+      // Upgrade the untouched 768px upload to the HD master; Studio edits are left alone.
+      if (!DRY_RUN) {
+        await client
+          .patch(entry.galleryId)
+          .set({ media: mediaRef(assetId, entry) })
+          .commit();
+      }
+      report.galleryUpgraded.push(entry.galleryId);
+    } else {
+      report.galleryExisting.push(entry.galleryId);
+    }
     return;
   }
   const doc = {
@@ -149,15 +175,25 @@ async function ensureGalleryItem(entry, assetId) {
 
 async function ensureServicePanelImage(entry, assetId) {
   const service = await client.fetch(
-    `*[_id == $id][0]{_id, "has": defined(homepagePanelImage.sanityImage.asset)}`,
+    `*[_id == $id][0]{_id, "asset": homepagePanelImage.sanityImage.asset._ref}`,
     { id: entry.serviceId },
   );
   if (!service?._id) {
     report.warnings.push(`Service ${entry.serviceId} not found — panel image not set.`);
     return;
   }
-  if (service.has) {
-    report.servicesAlreadySet.push(entry.serviceId);
+  if (service.asset) {
+    if (service.asset !== assetId && (await isLegacyAsset(service.asset, entry))) {
+      if (!DRY_RUN) {
+        await client
+          .patch(entry.serviceId)
+          .set({ homepagePanelImage: mediaRef(assetId, entry) })
+          .commit();
+      }
+      report.servicesUpgraded.push(entry.serviceId);
+    } else {
+      report.servicesAlreadySet.push(entry.serviceId);
+    }
     return;
   }
   if (!DRY_RUN) {
