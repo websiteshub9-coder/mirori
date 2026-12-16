@@ -5,6 +5,7 @@ import { ServicesMarquee } from "@/features/homepage/components/services-marquee
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import {
   getServicePanelDescription,
+  getServicePanelImage,
   getServicePanelTitle,
 } from "@/lib/content/service-panel";
 import type { HomepageSectionContent, ServiceCardContent } from "@/types/content";
@@ -49,7 +50,7 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                 className="group relative block min-h-[20rem] overflow-hidden bg-navy-900 sm:min-h-[22rem] lg:h-[clamp(30rem,56dvh,33.75rem)] lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
               >
                 <ServicePanelMedia
-                  heroMedia={service.heroMedia}
+                  heroMedia={getServicePanelImage(service)}
                   panelVideo={service.panelVideo}
                   priority={index < 2}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

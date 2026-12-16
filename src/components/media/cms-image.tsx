@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 
 import { resolveMediaRef } from "@/sanity/lib/media";
@@ -9,6 +10,8 @@ type CmsImageProps = {
   alt?: string;
   className?: string;
   imageClassName?: string;
+  /** Inline style for the <img> (e.g. object-position from a Studio hotspot). */
+  imageStyle?: CSSProperties;
   sizes?: string;
   priority?: boolean;
   fill?: boolean;
@@ -21,6 +24,7 @@ export function CmsImage({
   alt,
   className,
   imageClassName,
+  imageStyle,
   sizes = "(max-width: 768px) 100vw, 50vw",
   priority = false,
   fill = false,
@@ -44,6 +48,7 @@ export function CmsImage({
           priority={priority}
           unoptimized={unoptimized}
           className={cn("h-full w-full object-cover", imageClassName)}
+          style={imageStyle}
         />
       </div>
     );
@@ -59,6 +64,7 @@ export function CmsImage({
       priority={priority}
       unoptimized={unoptimized}
       className={cn(imageClassName, className)}
+      style={imageStyle}
     />
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CmsImage } from "@/components/media/cms-image";
+import { hotspotObjectPosition } from "@/lib/content/service-panel";
 import { resolveMediaRef } from "@/sanity/lib/media";
 import { cn } from "@/lib/utils/cn";
 import type { MediaRefContent, ServicePanelVideoContent } from "@/types/content";
@@ -30,6 +31,8 @@ export function ServicePanelMedia({
 }: Props) {
   const videoUrl = resolvePanelVideoUrl(panelVideo);
   const posterMedia = panelVideo?.poster ?? heroMedia;
+  const objectPosition = hotspotObjectPosition(posterMedia);
+  const mediaStyle = objectPosition ? { objectPosition } : undefined;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -82,6 +85,7 @@ export function ServicePanelMedia({
           fill
           priority={priority}
           sizes={sizes}
+          imageStyle={mediaStyle}
           className="absolute inset-0 h-full w-full"
           imageClassName={cn(
             "object-cover object-center",
@@ -101,6 +105,7 @@ export function ServicePanelMedia({
             videoReady ? "opacity-100" : "opacity-0",
             imageClassName,
           )}
+          style={mediaStyle}
           src={inView || priority ? videoUrl : undefined}
           poster={undefined}
           muted

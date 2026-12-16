@@ -113,6 +113,7 @@ export const serviceCardFields = /* groq */ `
   pricing{${pricingFields}},
   startingPriceLabel,
   heroMedia{${mediaRefFields}},
+  homepagePanelImage{${mediaRefFields}},
   panelVideo{${servicePanelVideoFields}},
   featured,
   sortOrder,

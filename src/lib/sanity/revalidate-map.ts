@@ -13,7 +13,8 @@ const TYPE_TAG_MAP: Record<string, string[]> = {
   navigation: [contentTags.navigation],
   footer: [contentTags.footer],
   homepage: [contentTags.homepage],
-  service: [contentTags.services],
+  // Homepage panels, orbit nodes and gallery cards embed service data.
+  service: [contentTags.services, contentTags.homepage, contentTags.gallery],
   equipmentItem: [contentTags.equipment],
   equipmentCategory: [contentTags.equipmentCategories, contentTags.equipment],
   equipmentCataloguePage: [contentTags.equipmentCataloguePage, contentTags.equipment],
@@ -40,6 +41,7 @@ const TYPE_PATH_MAP: Record<string, string[]> = {
   reviewsPage: [proposedRoutes.reviews],
   faqPage: [proposedRoutes.faq],
   galleryPage: [proposedRoutes.gallery],
+  service: [proposedRoutes.home, proposedRoutes.gallery],
   galleryItem: [proposedRoutes.gallery, proposedRoutes.home],
   galleryCategory: [proposedRoutes.gallery, proposedRoutes.home],
   equipmentCataloguePage: [proposedRoutes.equipment],

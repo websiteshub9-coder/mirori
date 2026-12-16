@@ -96,7 +96,17 @@ export const service = defineType({
       title: "Hero media",
       type: "mediaRef",
       group: "media",
-      description: "Primary service image. Add descriptive alt text when an image is uploaded.",
+      description:
+        "Primary service image used on the service page and cards. Add descriptive alt text when an image is uploaded.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+    }),
+    defineField({
+      name: "homepagePanelImage",
+      title: "Homepage service panel image",
+      type: "mediaRef",
+      group: "media",
+      description:
+        "Image shown behind this service's panel on the homepage. Falls back to Hero media when empty. A portrait or square photo (at least 1200px wide) works best. Use the image hotspot to keep faces visible when the panel crops on phones. Add descriptive alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({

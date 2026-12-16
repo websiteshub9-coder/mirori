@@ -46,7 +46,7 @@ export type SanityImageContent = {
       lqip?: string | null;
     } | null;
   } | null;
-  hotspot?: unknown;
+  hotspot?: { x?: number | null; y?: number | null; width?: number | null; height?: number | null } | null;
   crop?: unknown;
   alt?: string | null;
 };
@@ -144,7 +144,9 @@ export type ServiceCardContent = {
   pricing?: PricingContent | null;
   startingPriceLabel?: string | null;
   heroMedia?: MediaRefContent | null;
-  /** Optional muted homepage panel video (5–10s). Falls back to heroMedia. */
+  /** Homepage service panel image. Falls back to heroMedia when empty. */
+  homepagePanelImage?: MediaRefContent | null;
+  /** Optional muted homepage panel video (5–10s). Falls back to the panel image. */
   panelVideo?: ServicePanelVideoContent | null;
   featured?: boolean | null;
   sortOrder?: number | null;

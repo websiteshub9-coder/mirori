@@ -1,4 +1,35 @@
-import type { ServiceCardContent } from "@/types/content";
+import { resolveMediaRef } from "@/sanity/lib/media";
+import type { MediaRefContent, ServiceCardContent } from "@/types/content";
+
+/**
+ * Image for a homepage service panel: the dedicated panel image when it
+ * resolves to a real image, otherwise the service hero media.
+ */
+export function getServicePanelImage(
+  service: Pick<ServiceCardContent, "homepagePanelImage" | "heroMedia">,
+): MediaRefContent | null {
+  const panel = service.homepagePanelImage;
+  if (panel && resolveMediaRef(panel)) return panel;
+  return service.heroMedia ?? null;
+}
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * CSS object-position derived from the Studio image hotspot so the focal
+ * point (faces) stays visible when the panel crops. Returns undefined when
+ * no hotspot is set (browser default: centred).
+ */
+export function hotspotObjectPosition(
+  media: MediaRefContent | null | undefined,
+): string | undefined {
+  const hotspot = media?.sanityImage?.hotspot;
+  if (!hotspot) return undefined;
+  const { x, y } = hotspot;
+  if (typeof x !== "number" || typeof y !== "number") return undefined;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  return `${(clamp01(x) * 100).toFixed(1)}% ${(clamp01(y) * 100).toFixed(1)}%`;
+}
 
 /** Fallback panel titles when CMS homepageTitle is empty. */
 const PANEL_TITLE_FALLBACKS: Record<string, string> = {
