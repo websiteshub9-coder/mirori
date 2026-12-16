@@ -120,12 +120,13 @@ describe("service photography manifest", () => {
     }
   });
 
-  it("ships 1536×2048 HD masters and keeps the supplied originals untouched", () => {
+  it("ships true 1728×2304 masters and keeps the 768px copies untouched", () => {
     for (const entry of servicePhotography) {
       const hd = resolve(process.cwd(), PHOTOGRAPHY_DIR, entry.file);
       expect(existsSync(hd)).toBe(true);
-      expect(statSync(hd).size).toBeLessThan(2_000_000);
-      expect(jpegSize(hd)).toEqual({ width: 1536, height: 2048 });
+      expect(statSync(hd).size).toBeLessThan(2_500_000);
+      expect(jpegSize(hd)).toEqual({ width: 1728, height: 2304 });
+      expect(entry.supersededFiles.length).toBeGreaterThan(0);
 
       const original = resolve(process.cwd(), PHOTOGRAPHY_DIR, "original", entry.legacyFile);
       expect(jpegSize(original)).toEqual({ width: 768, height: 1024 });

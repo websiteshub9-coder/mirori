@@ -1,9 +1,11 @@
 export type ServicePhotographyEntry = {
   key: string;
-  /** 1536×2048 master uploaded to Sanity. */
+  /** 1728×2304 master uploaded to Sanity. */
   file: string;
   /** Filename of the earlier 768×1024 upload (original), kept for migration. */
   legacyFile: string;
+  /** Earlier uploads replaced by `file` (e.g. the upscaled 1536×2048 version). */
+  supersededFiles: string[];
   serviceId: string;
   serviceSlug: string;
   galleryId: string;

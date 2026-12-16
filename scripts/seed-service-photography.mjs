@@ -5,7 +5,7 @@
  *   node scripts/seed-service-photography.mjs             # apply
  *
  * What it does
- *  1. Uploads each 1536×2048 master (see media-seed/make-hd.mjs) ONCE as a genuine Sanity image asset. Sanity
+ *  1. Uploads each 1728×2304 master (see media-seed/make-hq.mjs) ONCE as a genuine Sanity image asset. Sanity
  *     de-duplicates by content hash, and we also look up by filename first, so
  *     re-running never creates duplicate binaries.
  *  2. Creates one `galleryItem` per image with `createIfNotExists` (stable IDs,
@@ -121,12 +121,12 @@ async function ensureAsset(entry) {
   return uploaded._id;
 }
 
-/** True when `assetRef` is the earlier 768×1024 upload this script created. */
+/** True when `assetRef` is an earlier upload of this photo made by this script. */
 async function isLegacyAsset(assetRef, entry) {
   if (!assetRef) return false;
   const legacy = await client.fetch(
-    `*[_id == $id && originalFilename == $filename][0]{_id}`,
-    { id: assetRef, filename: entry.legacyFile },
+    `*[_id == $id && originalFilename in $filenames][0]{_id}`,
+    { id: assetRef, filenames: [entry.legacyFile, ...entry.supersededFiles] },
   );
   return Boolean(legacy?._id);
 }

@@ -53,7 +53,9 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                   heroMedia={getServicePanelImage(service)}
                   panelVideo={service.panelVideo}
                   priority={index < 2}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  // Desktop panels are tall, so `object-cover` scales the 3:4 photo by height:
+                  // the rendered image is ≥ 0.75 × panel height (max 540px → 405px) wide.
+                  sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, max(25vw, 405px)"
                   imageClassName="transition duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
 
