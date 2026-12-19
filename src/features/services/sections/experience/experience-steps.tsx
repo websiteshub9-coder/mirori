@@ -37,12 +37,19 @@ export function ExperienceSteps({ heading, steps }: Props) {
         <ol
           className={cn(
             "mt-10 grid gap-5 sm:mt-12 md:gap-6",
-            items.length >= 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : "mx-auto max-w-md",
+            items.length === 4
+              ? "md:grid-cols-2 lg:grid-cols-4"
+              : items.length >= 3
+                ? "md:grid-cols-3"
+                : items.length === 2
+                  ? "md:grid-cols-2"
+                  : "mx-auto max-w-md",
           )}
         >
           {items.map((step, index) => {
             const number = step.stepNumber ?? index + 1;
             const isLast = index === items.length - 1;
+            const stacked = items.length === 4;
             return (
               <Reveal
                 key={`${step.title}-${index}`}
@@ -50,7 +57,12 @@ export function ExperienceSteps({ heading, steps }: Props) {
                 delayMs={index * 110}
                 className="relative h-full"
               >
-                <article className="flex h-full items-start gap-4 rounded-[1.25rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_30px_rgba(16,38,75,0.06)] backdrop-blur-sm sm:p-6">
+                <article
+                  className={cn(
+                    "flex h-full items-start gap-4 rounded-[1.25rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_30px_rgba(16,38,75,0.06)] backdrop-blur-sm sm:p-6",
+                    stacked && "lg:flex-col lg:gap-5",
+                  )}
+                >
                   <span className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cta-gradient font-sans text-base font-semibold text-white shadow-[0_8px_18px_rgba(70,101,240,0.25)]">
                     <span aria-hidden>{number}</span>
                     {step.iconKey ? (

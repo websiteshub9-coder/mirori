@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { EXPERIENCE_ICON_OPTIONS } from "./experienceIconOptions";
+
 export const stepItem = defineType({
   name: "stepItem",
   title: "Step",
@@ -30,15 +32,7 @@ export const stepItem = defineType({
       title: "Icon",
       type: "string",
       description: "Optional icon shown with the step on experience-style pages.",
-      options: {
-        list: [
-          { title: "Platform / step on", value: "platform" },
-          { title: "Spin / motion", value: "spin" },
-          { title: "Camera", value: "camera" },
-          { title: "Share", value: "share" },
-          { title: "Sparkle", value: "sparkle" },
-        ],
-      },
+      options: { list: [...EXPERIENCE_ICON_OPTIONS] },
     }),
   ],
   preview: {

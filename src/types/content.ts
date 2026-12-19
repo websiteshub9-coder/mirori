@@ -197,9 +197,17 @@ export type ServiceDetailContent = ServiceCardContent & {
   introSubheading?: string | null;
   introMedia?: MediaRefContent | null;
   howItWorksHeading?: string | null;
+  breadcrumbLabel?: string | null;
+  heroHeadingAccent?: string | null;
   galleryHeading?: string | null;
+  galleryDescription?: string | null;
   galleryCta?: CtaContent | null;
   enquiryCta?: CtaContent | null;
+  equipmentHeading?: string | null;
+  equipmentDescription?: string | null;
+  equipmentCta?: CtaContent | null;
+  relatedHeading?: string | null;
+  relatedServices?: ServiceCardContent[] | null;
   /** Approved gallery items whose related service is this service (auto top-up). */
   relatedGallery?: GalleryItemContent[] | null;
 };

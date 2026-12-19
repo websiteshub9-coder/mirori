@@ -5,6 +5,18 @@ import {
   validateOptionalDecorativeMediaRef,
 } from "../../lib/media-field-validation";
 
+/** Accent phrases must be copied exactly from the heading they highlight. */
+function accentWithin(headingField: "heroHeading" | "introHeading", label: string) {
+  return (value: string | undefined, context: { document?: unknown }) => {
+    if (!value) return true;
+    const heading = (context.document as Record<string, string | undefined> | undefined)?.[headingField];
+    if (!heading || !heading.includes(value)) {
+      return `The accent must be copied exactly from the ${label}.`;
+    }
+    return true;
+  };
+}
+
 /**
  * Service catalogue document.
  * Starting prices are CMS-editable — never invent or hardcode prices in the frontend.
@@ -14,31 +26,17 @@ export const service = defineType({
   title: "Service",
   type: "document",
   groups: [
-    { name: "content", title: "Content", default: true },
+    { name: "content", title: "Overview", default: true },
+    { name: "hero", title: "Hero" },
+    { name: "intro", title: "Introduction" },
+    { name: "details", title: "Benefits & steps" },
+    { name: "equipment", title: "Equipment showcase" },
+    { name: "media", title: "Gallery" },
+    { name: "closing", title: "Closing banner" },
+    { name: "homepage", title: "Homepage panel" },
     { name: "pricing", title: "Pricing" },
-    { name: "media", title: "Media" },
-    { name: "details", title: "Details" },
     { name: "relations", title: "Related" },
     { name: "seo", title: "SEO" },
-  ],
-  fieldsets: [
-    {
-      name: "hero",
-      title: "Hero",
-      description: "Top of the service page: eyebrow, heading, description and buttons.",
-      options: { collapsible: true, collapsed: false },
-    },
-    {
-      name: "intro",
-      title: "Introduction",
-      description: "The two-column section after the benefits strip.",
-      options: { collapsible: true, collapsed: true },
-    },
-    {
-      name: "closing",
-      title: "Closing enquiry banner",
-      options: { collapsible: true, collapsed: true },
-    },
   ],
   fields: [
     defineField({
@@ -70,43 +68,15 @@ export const service = defineType({
         ],
       },
       description:
-        "Experience pages use the hero, introduction, benefits, steps, gallery and closing banner fields below. Empty means Standard.",
+        "Experience pages use the Hero, Introduction, Benefits & steps, Gallery, Equipment showcase and Closing banner tabs. Empty means Standard.",
     }),
     defineField({
-      name: "eyebrow",
-      title: "Hero eyebrow",
+      name: "breadcrumbLabel",
+      title: "Short page name",
       type: "string",
       group: "content",
-      fieldset: "hero",
-      description: "Small label above the heading, e.g. THE MIRORI EXPERIENCE.",
-      validation: (rule) => rule.max(80),
-    }),
-    defineField({
-      name: "heroHeading",
-      title: "Hero heading",
-      type: "string",
-      group: "content",
-      fieldset: "hero",
-      description: "Main page heading (H1). Falls back to the service name when empty.",
-      validation: (rule) => rule.max(90),
-    }),
-    defineField({
-      name: "heroDescription",
-      title: "Hero description",
-      type: "text",
-      rows: 3,
-      group: "content",
-      fieldset: "hero",
       description:
-        "One or two sentences under the heading. Falls back to the short description, which stays reserved for cards and homepage panels.",
-      validation: (rule) => rule.max(280),
-    }),
-    defineField({
-      name: "homepageTitle",
-      title: "Homepage panel title",
-      type: "string",
-      group: "content",
-      description: "Optional short title for homepage service panels (e.g. 360° Photo Booth).",
+        "Shown as the last breadcrumb and used in search-result breadcrumbs, e.g. AI Photo Booth Hire. Falls back to the hero heading, then the service name.",
       validation: (rule) => rule.max(60),
     }),
     defineField({
@@ -115,7 +85,7 @@ export const service = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      description: "Used on cards and homepage panels. Keep it simple and customer-friendly.",
+      description: "Used on cards, homepage panels and search structured data. Keep it simple and customer-friendly.",
       validation: (rule) => rule.max(240),
     }),
     defineField({
@@ -128,104 +98,288 @@ export const service = defineType({
       description: "Kept for Phase 1 field compatibility. Prefer shortDescription.",
     }),
     defineField({
-      name: "introHeading",
-      title: "Introduction heading",
+      name: "eyebrow",
+      title: "Eyebrow",
       type: "string",
-      group: "content",
-      fieldset: "intro",
-      description: "e.g. Make every moment unforgettable.",
+      group: "hero",
+      description: "Small capitalised label above the heading, e.g. THE MIRORI EXPERIENCE.",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "heroHeading",
+      title: "Heading",
+      type: "string",
+      group: "hero",
+      description: "Main page heading (the page’s only H1). Falls back to the service name when empty.",
       validation: (rule) => rule.max(90),
     }),
     defineField({
-      name: "introHeadingAccent",
-      title: "Introduction heading accent",
+      name: "heroHeadingAccent",
+      title: "Heading accent",
       type: "string",
-      group: "content",
-      fieldset: "intro",
+      group: "hero",
       description:
-        "Optional words from the heading to show in the brand gradient italic (e.g. unforgettable). Must appear in the heading.",
-      validation: (rule) =>
-        rule.max(40).custom((value, context) => {
-          if (!value) return true;
-          const heading = (context.document as { introHeading?: string } | undefined)?.introHeading;
-          if (!heading || !heading.includes(value)) {
-            return "The accent must be copied exactly from the introduction heading.";
-          }
-          return true;
-        }),
+        "Optional words from the heading to show in the brand gradient italic (e.g. Magic). Must appear exactly in the heading.",
+      validation: (rule) => rule.max(40).custom(accentWithin("heroHeading", "hero heading")),
     }),
     defineField({
-      name: "introSubheading",
-      title: "Introduction subheading",
-      type: "string",
-      group: "content",
-      fieldset: "intro",
-      validation: (rule) => rule.max(120),
+      name: "heroDescription",
+      title: "Description",
+      type: "text",
+      rows: 3,
+      group: "hero",
+      description:
+        "One or two sentences under the heading. Falls back to the short description, which stays reserved for cards and homepage panels.",
+      validation: (rule) => rule.max(280),
     }),
     defineField({
-      name: "description",
-      title: "Full description",
-      type: "richText",
-      group: "content",
-      fieldset: "intro",
-      description: "Introduction body copy. Highlights come from Features & inclusions (Details tab).",
+      name: "cta",
+      title: "Primary button",
+      type: "cta",
+      group: "hero",
+      description:
+        "Link to /contact/?service=<slug> to preselect this service on the enquiry form. Defaults to “Enquire Now” with this service preselected.",
     }),
     defineField({
-      name: "pricing",
-      title: "Starting price",
-      type: "pricingInfo",
-      group: "pricing",
-      description: "Leave empty until Mirori approves pricing. Do not invent prices.",
-    }),
-    defineField({
-      name: "startingPriceLabel",
-      title: "Starting price label (legacy)",
-      type: "string",
-      group: "pricing",
-      hidden: true,
-      description: "Prefer pricing.priceLabel. Kept for Phase 1 query compatibility.",
+      name: "secondaryCta",
+      title: "Secondary button",
+      type: "cta",
+      group: "hero",
+      description:
+        "Optional text link beside the primary button. Use #experience to scroll to the introduction, or a page link such as /equipment/.",
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero media",
+      title: "Hero image",
       type: "mediaRef",
-      group: "media",
+      group: "hero",
       description:
-        "Primary service image used on the service page and cards. Add descriptive alt text when an image is uploaded.",
+        "Large image beside the heading; also used on cards and as the social sharing fallback. A portrait or square photo at least 1600px wide works best. Set the hotspot to keep faces in frame. Add descriptive alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "heroMobileMedia",
-      title: "Hero image (mobile, optional)",
+      title: "Hero image (mobile crop, optional)",
       type: "mediaRef",
-      group: "media",
+      group: "hero",
       description:
-        "Optional alternative crop for phones on experience pages. Falls back to Hero media. Add descriptive alt text.",
+        "Optional alternative crop shown on phones (4:5 portrait). Falls back to the hero image. Add descriptive alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
+      name: "introHeading",
+      title: "Heading",
+      type: "string",
+      group: "intro",
+      description: "Centred heading above the introduction, e.g. Make every moment unforgettable.",
+      validation: (rule) => rule.max(90),
+    }),
+    defineField({
+      name: "introHeadingAccent",
+      title: "Heading accent",
+      type: "string",
+      group: "intro",
+      description:
+        "Optional words from the heading to show in the brand gradient italic (e.g. unforgettable). Must appear in the heading.",
+      validation: (rule) => rule.max(40).custom(accentWithin("introHeading", "introduction heading")),
+    }),
+    defineField({
+      name: "introSubheading",
+      title: "Subheading",
+      type: "string",
+      group: "intro",
+      description: "Short line above the body copy, beside the image.",
+      validation: (rule) => rule.max(120),
+    }),
+    defineField({
+      name: "description",
+      title: "Body",
+      type: "richText",
+      group: "intro",
+      description: "Introduction body copy. Each paragraph is shown separately.",
+    }),
+    defineField({
       name: "introMedia",
-      title: "Introduction image",
+      title: "Image",
       type: "mediaRef",
+      group: "intro",
+      description:
+        "Image beside the introduction (landscape 4:3 works best). Falls back to the homepage panel image, then the hero image. Add descriptive alt text.",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+    }),
+    defineField({
+      name: "features",
+      title: "Highlights",
+      type: "array",
+      group: "intro",
+      description:
+        "Listed under the introduction body (three works best). Also used as features on standard pages. Drag to reorder.",
+      of: [defineArrayMember({ type: "featureItem" })],
+      validation: (rule) => rule.max(6),
+    }),
+    defineField({
+      name: "benefitsHeading",
+      title: "Benefits heading (screen readers)",
+      type: "string",
+      group: "details",
+      description:
+        "Read aloud by screen readers for the benefits strip; not shown visually. Defaults to “Why guests love it”.",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "benefits",
+      title: "Benefits",
+      type: "array",
+      group: "details",
+      description:
+        "The strip under the hero (four works best). Each benefit has a short title, an optional one-line description and an icon. Drag to reorder.",
+      of: [defineArrayMember({ type: "featureItem" })],
+      validation: (rule) => rule.max(8),
+    }),
+    defineField({
+      name: "howItWorksHeading",
+      title: "Steps heading",
+      type: "string",
+      group: "details",
+      description: "Defaults to “How it works”.",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "howItWorks",
+      title: "Steps",
+      type: "array",
+      group: "details",
+      description: "Steps display in this order (three or four work best). Drag to reorder.",
+      of: [defineArrayMember({ type: "stepItem" })],
+      validation: (rule) => rule.max(6),
+    }),
+    defineField({
+      name: "eventTypes",
+      title: "Event types",
+      type: "array",
+      group: "details",
+      description: "Standard service pages only.",
+      of: [defineArrayMember({ type: "featureItem" })],
+    }),
+    defineField({
+      name: "equipmentHeading",
+      title: "Heading",
+      type: "string",
+      group: "equipment",
+      description:
+        "Experience pages show this section only when equipment items are selected below. Defaults to “Explore the equipment”.",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "equipmentDescription",
+      title: "Description",
+      type: "text",
+      rows: 2,
+      group: "equipment",
+      validation: (rule) => rule.max(240),
+    }),
+    defineField({
+      name: "relatedEquipment",
+      title: "Equipment items",
+      type: "array",
+      group: "equipment",
+      description:
+        "Pick items from the equipment catalogue (images, categories and descriptions come from each item). Drag to reorder. Unavailable items are hidden automatically.",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "equipmentItem" }] })],
+      validation: (rule) => rule.max(8),
+    }),
+    defineField({
+      name: "equipmentCta",
+      title: "Button",
+      type: "cta",
+      group: "equipment",
+      description: "Defaults to “Browse all equipment” linking to /equipment/.",
+    }),
+    defineField({
+      name: "galleryHeading",
+      title: "Gallery heading",
+      type: "string",
+      group: "media",
+      description: "Experience pages only. Defaults to “See it in motion”.",
+      validation: (rule) => rule.max(80),
+    }),
+    defineField({
+      name: "galleryDescription",
+      title: "Gallery description",
+      type: "text",
+      rows: 2,
+      group: "media",
+      description: "Optional line under the gallery heading.",
+      validation: (rule) => rule.max(200),
+    }),
+    defineField({
+      name: "gallery",
+      title: "Gallery media",
+      type: "array",
       group: "media",
       description:
-        "Image beside the introduction on experience pages (landscape works best). Falls back to the homepage panel image, then Hero media.",
-      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        "Drag to reorder. Prefer references to approved Gallery items — unapproved items are never shown. Experience pages show up to 6 and top up with approved gallery items whose related service is this one.",
+      of: [
+        defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] }),
+        defineArrayMember({
+          type: "mediaRef",
+          validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        }),
+      ],
+    }),
+    defineField({
+      name: "galleryCta",
+      title: "Gallery button",
+      type: "cta",
+      group: "media",
+      description: "Experience pages only. Defaults to “View Gallery” linking to /gallery/.",
+    }),
+    defineField({
+      name: "enquiryHeading",
+      title: "Heading",
+      type: "string",
+      group: "closing",
+      validation: (rule) => rule.max(120),
+      description: "Closing enquiry banner at the bottom of the page.",
+    }),
+    defineField({
+      name: "enquiryDescription",
+      title: "Description",
+      type: "text",
+      rows: 3,
+      group: "closing",
+      validation: (rule) => rule.max(300),
+    }),
+    defineField({
+      name: "enquiryCta",
+      title: "Button",
+      type: "cta",
+      group: "closing",
+      description:
+        "Defaults to “Get a quote” linking to the contact page with this service preselected.",
+    }),
+    defineField({
+      name: "homepageTitle",
+      title: "Homepage panel title",
+      type: "string",
+      group: "homepage",
+      description: "Optional short title for homepage service panels (e.g. 360° Photo Booth).",
+      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: "homepagePanelImage",
       title: "Homepage service panel image",
       type: "mediaRef",
-      group: "media",
+      group: "homepage",
       description:
-        "Image shown behind this service's panel on the homepage. Falls back to Hero media when empty. A portrait or square photo (at least 1200px wide) works best. Use the image hotspot to keep faces visible when the panel crops on phones. Add descriptive alt text.",
+        "Image shown behind this service's panel on the homepage. Falls back to the hero image when empty. A portrait or square photo (at least 1200px wide) works best. Use the image hotspot to keep faces visible when the panel crops on phones. Add descriptive alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "panelVideo",
       title: "Homepage panel video",
       type: "object",
-      group: "media",
+      group: "homepage",
       description:
         "Optional muted homepage panel loop. Stored as a Sanity file asset for now (5–10s, compressed MP4/WebM). Leave empty to keep the hero image. Cloudflare R2 delivery can be wired later without changing this content model.",
       fields: [
@@ -257,86 +411,67 @@ export const service = defineType({
       ],
     }),
     defineField({
-      name: "galleryHeading",
-      title: "Gallery preview heading",
+      name: "sortOrder",
+      title: "Sort order",
+      type: "number",
+      group: "homepage",
+      initialValue: 0,
+      description: "Lower numbers appear first in homepage panels and service lists.",
+      validation: (rule) => rule.integer(),
+    }),
+    defineField({
+      name: "featured",
+      title: "Featured",
+      type: "boolean",
+      group: "homepage",
+      initialValue: false,
+    }),
+    defineField({
+      name: "pricing",
+      title: "Starting price",
+      type: "pricingInfo",
+      group: "pricing",
+      description: "Leave empty until Mirori approves pricing. Do not invent prices.",
+    }),
+    defineField({
+      name: "startingPriceLabel",
+      title: "Starting price label (legacy)",
       type: "string",
-      group: "media",
-      description: "Experience pages only. Defaults to “See it in motion”.",
+      group: "pricing",
+      hidden: true,
+      description: "Prefer pricing.priceLabel. Kept for Phase 1 query compatibility.",
+    }),
+    defineField({
+      name: "relatedHeading",
+      title: "Related experiences heading",
+      type: "string",
+      group: "relations",
+      description: "Experience pages. Defaults to “Explore more experiences”.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
-      name: "galleryCta",
-      title: "Gallery button",
-      type: "cta",
-      group: "media",
-      description: "Experience pages only. Defaults to “View Gallery” linking to /gallery/.",
-    }),
-    defineField({
-      name: "gallery",
-      title: "Gallery media",
+      name: "relatedServices",
+      title: "Related experiences",
       type: "array",
-      group: "media",
+      group: "relations",
       description:
-        "Drag to reorder. Prefer references to approved Gallery items. Experience pages show up to 6 and top up with approved gallery items whose related service is this one.",
+        "Experience pages show these as linked cards above the closing banner; the section is hidden when empty. Drag to reorder.",
       of: [
         defineArrayMember({
-          type: "mediaRef",
-          validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+          type: "reference",
+          to: [{ type: "service" }],
+          options: {
+            filter: ({ document }) => ({
+              filter: "_id != $id && _id != $draftId",
+              params: {
+                id: document._id.replace(/^drafts\./, ""),
+                draftId: `drafts.${document._id.replace(/^drafts\./, "")}`,
+              },
+            }),
+          },
         }),
-        defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] }),
       ],
-    }),
-    defineField({
-      name: "features",
-      title: "Features & inclusions",
-      type: "array",
-      group: "details",
-      description:
-        "On experience pages these are the introduction highlights (three works best). Drag to reorder.",
-      of: [defineArrayMember({ type: "featureItem" })],
-    }),
-    defineField({
-      name: "benefitsHeading",
-      title: "Benefits heading",
-      type: "string",
-      group: "details",
-      description:
-        "Experience pages: read by screen readers for the benefits strip (not shown visually). Defaults to “Why guests love it”.",
-      validation: (rule) => rule.max(80),
-    }),
-    defineField({
-      name: "benefits",
-      title: "Benefits",
-      type: "array",
-      group: "details",
-      description:
-        "Experience pages show these as the strip under the hero (four works best). Icon keys: motion, share, team, location, camera, sparkle. Drag to reorder.",
-      of: [defineArrayMember({ type: "featureItem" })],
-      validation: (rule) => rule.max(8),
-    }),
-    defineField({
-      name: "howItWorksHeading",
-      title: "How it works heading",
-      type: "string",
-      group: "details",
-      description: "Defaults to “How it works”.",
-      validation: (rule) => rule.max(80),
-    }),
-    defineField({
-      name: "howItWorks",
-      title: "How it works",
-      type: "array",
-      group: "details",
-      description: "Steps display in this order. Drag to reorder.",
-      of: [defineArrayMember({ type: "stepItem" })],
-      validation: (rule) => rule.max(6),
-    }),
-    defineField({
-      name: "eventTypes",
-      title: "Event types",
-      type: "array",
-      group: "details",
-      of: [defineArrayMember({ type: "featureItem" })],
+      validation: (rule) => rule.unique().max(3),
     }),
     defineField({
       name: "faqs",
@@ -354,77 +489,12 @@ export const service = defineType({
       of: [defineArrayMember({ type: "reference", to: [{ type: "testimonial" }] })],
     }),
     defineField({
-      name: "relatedEquipment",
-      title: "Related equipment",
-      type: "array",
-      group: "relations",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "equipmentItem" }] })],
-    }),
-    defineField({
-      name: "cta",
-      title: "Primary CTA",
-      type: "cta",
-      group: "content",
-      fieldset: "hero",
-      description:
-        "Hero button. Link to /contact/?service=<slug> to preselect this service. Defaults to an enquiry link for this service.",
-    }),
-    defineField({
-      name: "secondaryCta",
-      title: "Secondary CTA",
-      type: "cta",
-      group: "content",
-      fieldset: "hero",
-      description:
-        "Optional second hero button. On experience pages use #experience to scroll to the introduction.",
-    }),
-    defineField({
-      name: "enquiryHeading",
-      title: "Final enquiry heading",
-      type: "string",
-      group: "content",
-      fieldset: "closing",
-      validation: (rule) => rule.max(120),
-      description: "Optional override for the closing enquiry banner.",
-    }),
-    defineField({
-      name: "enquiryDescription",
-      title: "Final enquiry description",
-      type: "text",
-      rows: 3,
-      group: "content",
-      fieldset: "closing",
-      validation: (rule) => rule.max(300),
-    }),
-    defineField({
-      name: "enquiryCta",
-      title: "Final enquiry button",
-      type: "cta",
-      group: "content",
-      fieldset: "closing",
-      description:
-        "Experience pages. Defaults to “Get a quote” linking to the contact page with this service preselected.",
-    }),
-    defineField({
-      name: "sortOrder",
-      title: "Sort order",
-      type: "number",
-      group: "content",
-      initialValue: 0,
-      validation: (rule) => rule.integer(),
-    }),
-    defineField({
-      name: "featured",
-      title: "Featured",
-      type: "boolean",
-      group: "content",
-      initialValue: false,
-    }),
-    defineField({
       name: "seo",
       title: "SEO",
       type: "seo",
       group: "seo",
+      description:
+        "Search title and description for this page. “| Mirori” is added to the title automatically. Social sharing falls back to the hero image.",
     }),
   ],
   orderings: [
@@ -443,11 +513,20 @@ export const service = defineType({
     },
   ],
   preview: {
-    select: { title: "title", subtitle: "shortDescription", price: "pricing.priceLabel" },
-    prepare({ title, subtitle, price }) {
+    select: {
+      title: "title",
+      subtitle: "shortDescription",
+      price: "pricing.priceLabel",
+      layout: "pageLayout",
+      media: "heroMedia.sanityImage",
+    },
+    prepare({ title, subtitle, price, layout, media }) {
       return {
         title: title || "Service",
-        subtitle: [price, subtitle].filter(Boolean).join(" · "),
+        subtitle: [layout === "experience" ? "Experience page" : null, price, subtitle]
+          .filter(Boolean)
+          .join(" · "),
+        media,
       };
     },
   },

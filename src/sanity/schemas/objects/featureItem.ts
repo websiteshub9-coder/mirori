@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { EXPERIENCE_ICON_OPTIONS } from "./experienceIconOptions";
+
 export const featureItem = defineType({
   name: "featureItem",
   title: "Feature",
@@ -20,10 +22,10 @@ export const featureItem = defineType({
     }),
     defineField({
       name: "iconKey",
-      title: "Icon key",
+      title: "Icon",
       type: "string",
-      description:
-        "Optional frontend icon identifier: motion, share, team, location, camera, sparkle, spin, platform. Unknown keys show a sparkle. Not free-form HTML.",
+      description: "Optional icon shown with this item on experience pages. Empty shows a sparkle.",
+      options: { list: [...EXPERIENCE_ICON_OPTIONS] },
       validation: (rule) => rule.max(40),
     }),
   ],

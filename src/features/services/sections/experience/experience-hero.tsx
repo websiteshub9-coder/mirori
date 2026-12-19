@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stegaClean } from "next-sanity";
 
 import { CmsImage } from "@/components/media/cms-image";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -8,6 +9,7 @@ import {
   resolveExperienceHero,
 } from "@/features/services/lib/experience-page";
 import { hotspotObjectPosition } from "@/lib/content/service-panel";
+import { cn } from "@/lib/utils/cn";
 import type { ServiceDetailContent } from "@/types/content";
 
 type Props = {
@@ -16,6 +18,9 @@ type Props = {
 
 const crumbLink =
   "inline-flex min-h-6 items-center py-1 rounded-sm transition-colors duration-[var(--motion-fast)] hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon";
+
+/** Tagline-length headings step down a size so they stay within ~4 lines. */
+const LONG_HEADING_CHARS = 32;
 
 const HERO_SIZES = "(max-width: 1023px) calc(100vw - 3rem), (max-width: 1440px) 48vw, 680px";
 
@@ -51,7 +56,7 @@ export function ExperienceHero({ service }: Props) {
               /
             </li>
             <li aria-current="page" className="font-semibold text-neon">
-              {hero.heading}
+              {hero.breadcrumbLabel}
             </li>
           </ol>
         </nav>
@@ -65,8 +70,25 @@ export function ExperienceHero({ service }: Props) {
               <span aria-hidden className="h-px w-12 bg-cta-gradient sm:w-16" />
             </p>
           ) : null}
-          <h1 className="mt-5 font-serif text-[2.6rem] leading-[1.05] font-medium tracking-tight text-navy-text sm:text-6xl lg:text-[4.25rem]">
-            {hero.heading}
+          <h1
+            className={cn(
+              "mt-5 font-serif leading-[1.05] font-medium tracking-tight text-navy-text",
+              stegaClean(hero.heading).length > LONG_HEADING_CHARS
+                ? "text-[2.3rem] sm:text-[3.25rem] lg:text-[3.6rem]"
+                : "text-[2.6rem] sm:text-6xl lg:text-[4.25rem]",
+            )}
+          >
+            {hero.headingAccent ? (
+              <>
+                {hero.headingAccent.before}
+                <em className="text-brand-gradient pr-1 whitespace-nowrap italic">
+                  {hero.headingAccent.accent}
+                </em>
+                {hero.headingAccent.after}
+              </>
+            ) : (
+              hero.heading
+            )}
           </h1>
           {hero.description ? (
             <p className="mt-6 max-w-lg font-sans text-base leading-relaxed text-secondary-text sm:text-lg">

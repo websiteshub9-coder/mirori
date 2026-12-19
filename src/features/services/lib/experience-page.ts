@@ -6,8 +6,10 @@ import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
 import { resolveMediaRef } from "@/sanity/lib/media";
 import type {
   CtaContent,
+  EquipmentCardContent,
   GalleryItemContent,
   MediaRefContent,
+  ServiceCardContent,
   ServiceDetailContent,
   ServiceGalleryEntry,
 } from "@/types/content";
@@ -40,11 +42,21 @@ function hasMedia(media: MediaRefContent | null | undefined): media is MediaRefC
   return Boolean(resolveMediaRef(media)?.url);
 }
 
+/** Short page name for breadcrumbs; the hero heading may be a tagline rather than the service name. */
+export function resolveBreadcrumbLabel(
+  service: Pick<ServiceDetailContent, "breadcrumbLabel" | "heroHeading" | "title">,
+): string {
+  return text(service.breadcrumbLabel) ?? text(service.heroHeading) ?? service.title;
+}
+
 export function resolveExperienceHero(service: ServiceDetailContent) {
   const media = hasMedia(service.heroMedia) ? service.heroMedia : null;
+  const heading = text(service.heroHeading) ?? service.title;
   return {
     eyebrow: text(service.eyebrow),
-    heading: text(service.heroHeading) ?? service.title,
+    heading,
+    headingAccent: splitHeadingAccent(heading, service.heroHeadingAccent),
+    breadcrumbLabel: resolveBreadcrumbLabel(service),
     description:
       text(service.heroDescription) ?? text(service.shortDescription) ?? text(service.summary),
     primaryCta: usableCta(service.cta) ?? {
@@ -147,6 +159,45 @@ export function resolveExperienceGallery(
 
 export function resolveGalleryCta(service: ServiceDetailContent): CtaContent {
   return usableCta(service.galleryCta) ?? { label: "View Gallery", href: proposedRoutes.gallery };
+}
+
+export const EXPERIENCE_EQUIPMENT_MAX = 8;
+
+/** Selected catalogue items in CMS order; missing (weak) references and unavailable items are dropped. */
+export function resolveEquipmentShowcase(service: ServiceDetailContent) {
+  const seen = new Set<string>();
+  const items = (service.relatedEquipment ?? [])
+    .filter((item): item is EquipmentCardContent => {
+      if (!item?._id || !text(item.slug) || !text(item.title)) return false;
+      if (stegaClean(item.availability) === "unavailable" || seen.has(item._id)) return false;
+      seen.add(item._id);
+      return true;
+    })
+    .slice(0, EXPERIENCE_EQUIPMENT_MAX);
+  return {
+    heading: text(service.equipmentHeading) ?? "Explore the equipment",
+    description: text(service.equipmentDescription),
+    items,
+    cta: usableCta(service.equipmentCta) ?? {
+      label: "Browse all equipment",
+      href: proposedRoutes.equipment,
+    },
+  };
+}
+
+/** Other services the editor linked; never the current one, missing references skipped. */
+export function resolveRelatedExperiences(service: ServiceDetailContent) {
+  const seen = new Set<string>([service._id]);
+  const items = (service.relatedServices ?? []).filter((item): item is ServiceCardContent => {
+    if (!item?._id || !text(item.slug) || seen.has(item._id)) return false;
+    if (stegaClean(item.slug) === stegaClean(service.slug)) return false;
+    seen.add(item._id);
+    return true;
+  });
+  return {
+    heading: text(service.relatedHeading) ?? "Explore more experiences",
+    items,
+  };
 }
 
 export function resolveClosingCta(service: ServiceDetailContent) {

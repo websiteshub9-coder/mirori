@@ -1,4 +1,5 @@
 import { getSiteUrl, siteConfig } from "@/config/site";
+import { resolveBreadcrumbLabel } from "@/features/services/lib/experience-page";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import { resolveMediaRef, resolvePriceLabel } from "@/sanity/lib/media";
 import type { ServiceDetailContent } from "@/types/content";
@@ -65,7 +66,7 @@ export function buildServiceBreadcrumbJsonLd(service: ServiceDetailContent) {
       {
         "@type": "ListItem",
         position: 3,
-        name: service.heroHeading?.trim() || service.title,
+        name: resolveBreadcrumbLabel(service),
         item: new URL(servicePathFromSlug(service.slug), siteUrl).toString(),
       },
     ],

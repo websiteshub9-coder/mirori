@@ -12,11 +12,12 @@ import type { CtaContent, GalleryItemContent } from "@/types/content";
 
 type Props = {
   heading: string;
+  description?: string | null;
   items: GalleryItemContent[];
   cta: CtaContent;
 };
 
-export function ExperienceGallery({ heading, items, cta }: Props) {
+export function ExperienceGallery({ heading, description, items, cta }: Props) {
   const [index, setIndex] = useState<number | null>(null);
   if (items.length === 0) return null;
 
@@ -25,24 +26,33 @@ export function ExperienceGallery({ heading, items, cta }: Props) {
       ? "mx-auto max-w-2xl"
       : items.length === 2 || items.length === 4
         ? "sm:grid-cols-2"
-        : "sm:grid-cols-2 lg:grid-cols-3";
+        : items.length === 3
+          ? "sm:grid-cols-3"
+          : "sm:grid-cols-2 lg:grid-cols-3";
   const sizes =
     items.length === 1
       ? "(max-width: 767px) calc(100vw - 3rem), 672px"
       : items.length === 2 || items.length === 4
         ? "(max-width: 639px) calc(100vw - 3rem), (max-width: 1440px) 47vw, 620px"
-        : "(max-width: 639px) calc(100vw - 3rem), (max-width: 1023px) 47vw, (max-width: 1440px) 31vw, 410px";
+        : items.length === 3
+          ? "(max-width: 639px) calc(100vw - 3rem), (max-width: 1440px) 31vw, 410px"
+          : "(max-width: 639px) calc(100vw - 3rem), (max-width: 1023px) 47vw, (max-width: 1440px) 31vw, 410px";
 
   return (
     <section aria-labelledby="experience-gallery-heading" className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <h2
-            id="experience-gallery-heading"
-            className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
-          >
-            {heading}
-          </h2>
+          <div className="max-w-2xl">
+            <h2
+              id="experience-gallery-heading"
+              className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
+            >
+              {heading}
+            </h2>
+            {description ? (
+              <p className="mt-3 font-sans text-base leading-relaxed text-secondary-text">{description}</p>
+            ) : null}
+          </div>
           <Link
             href={cta.href}
             target={cta.openInNewTab ? "_blank" : undefined}
