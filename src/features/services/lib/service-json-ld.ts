@@ -48,3 +48,26 @@ export function buildServiceJsonLd(service: ServiceDetailContent) {
 
   return data;
 }
+
+export function buildServiceBreadcrumbJsonLd(service: ServiceDetailContent) {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteUrl).toString() },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Experiences",
+        item: new URL("/#experiences", siteUrl).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: service.heroHeading?.trim() || service.title,
+        item: new URL(servicePathFromSlug(service.slug), siteUrl).toString(),
+      },
+    ],
+  };
+}

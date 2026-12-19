@@ -49,5 +49,8 @@ next-env.d.ts
 # OS
 .DS_Store
 
+# Local pre-migration snapshots written by Sanity content scripts
+/.sanity-backups/
+
 # Local font files used only to regenerate brand SVGs
 /scripts/tmp-fonts/

@@ -108,6 +108,7 @@ export type StepItemContent = {
   title: string;
   description: string;
   stepNumber?: number | null;
+  iconKey?: string | null;
 };
 
 export type SocialLinkContent = {
@@ -185,7 +186,25 @@ export type ServiceDetailContent = ServiceCardContent & {
   secondaryCta?: CtaContent | null;
   enquiryHeading?: string | null;
   enquiryDescription?: string | null;
+  /** "experience" opts the service into the editorial experience layout. */
+  pageLayout?: ServicePageLayout | null;
+  heroHeading?: string | null;
+  heroDescription?: string | null;
+  heroMobileMedia?: MediaRefContent | null;
+  benefitsHeading?: string | null;
+  introHeading?: string | null;
+  introHeadingAccent?: string | null;
+  introSubheading?: string | null;
+  introMedia?: MediaRefContent | null;
+  howItWorksHeading?: string | null;
+  galleryHeading?: string | null;
+  galleryCta?: CtaContent | null;
+  enquiryCta?: CtaContent | null;
+  /** Approved gallery items whose related service is this service (auto top-up). */
+  relatedGallery?: GalleryItemContent[] | null;
 };
+
+export type ServicePageLayout = "standard" | "experience";
 
 export type EquipmentCategorySummary = {
   _id: string;

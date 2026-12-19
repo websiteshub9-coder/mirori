@@ -8,6 +8,8 @@ import {
   listServiceSlugsForStaticParams,
   loadServicePageData,
 } from "@/features/services/load-service";
+import { isExperienceLayout } from "@/features/services/lib/experience-page";
+import { ServiceExperienceTemplate } from "@/features/services/templates/service-experience-template";
 import { ServicePageTemplate } from "@/features/services/templates/service-page-template";
 
 type PageProps = {
@@ -41,8 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return buildMetadataFromSeo({
     seo: service.seo,
-    fallbackTitle: service.title,
+    fallbackTitle: service.heroHeading?.trim() || service.title,
     fallbackDescription:
+      service.heroDescription?.trim() ||
       service.shortDescription?.trim() ||
       service.summary?.trim() ||
       `${service.title} from Mirori.`,
@@ -57,6 +60,10 @@ export default async function ExperienceServicePage({ params }: PageProps) {
 
   if (!data) {
     notFound();
+  }
+
+  if (isExperienceLayout(data.service)) {
+    return <ServiceExperienceTemplate service={data.service} />;
   }
 
   return (

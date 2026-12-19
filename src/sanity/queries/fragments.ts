@@ -86,7 +86,8 @@ export const featureItemFields = /* groq */ `
 export const stepItemFields = /* groq */ `
   title,
   description,
-  stepNumber
+  stepNumber,
+  iconKey
 `;
 
 export const servicePanelVideoFields = /* groq */ `

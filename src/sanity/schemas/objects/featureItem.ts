@@ -22,7 +22,8 @@ export const featureItem = defineType({
       name: "iconKey",
       title: "Icon key",
       type: "string",
-      description: "Optional frontend icon identifier (e.g. sparkle, camera). Not free-form HTML.",
+      description:
+        "Optional frontend icon identifier: motion, share, team, location, camera, sparkle, spin, platform. Unknown keys show a sparkle. Not free-form HTML.",
       validation: (rule) => rule.max(40),
     }),
   ],

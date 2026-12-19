@@ -35,7 +35,11 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
 
   return (
     <>
-      <section aria-label={section.heading?.trim() || "Mirori services"} className="bg-white">
+      <section
+        id="experiences"
+        aria-label={section.heading?.trim() || "Mirori services"}
+        className="bg-white"
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {panels.map((service, index) => {
             const href = servicePathFromSlug(service.slug);
