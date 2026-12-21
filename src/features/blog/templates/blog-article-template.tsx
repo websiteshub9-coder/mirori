@@ -59,18 +59,24 @@ export function BlogArticleTemplate({ post }: Props) {
               {updated && updated !== published ? <span>Updated {updated}</span> : null}
               {minutes ? <span>{minutes} min read</span> : null}
             </div>
-            <h1 className="mt-4 font-serif text-4xl leading-[1.08] font-medium text-navy-text sm:text-5xl">{post.title}</h1>
+            <h1 className="mt-4 font-serif text-[2rem] leading-[1.15] font-medium text-navy-text sm:text-4xl lg:text-5xl">{post.title}</h1>
             {post.excerpt ? (
               <p className="mt-5 font-serif text-xl leading-relaxed text-navy-text/80">{post.excerpt}</p>
             ) : null}
             {post.authorName ? <p className="mt-5 font-sans text-sm text-navy-text">By {post.authorName}</p> : null}
           </div>
           {post.featuredImage ? (
-            <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 pb-4 lg:px-10">
-              <div className="overflow-hidden rounded-[1.5rem] shadow-[var(--shadow-elevated)] ring-1 ring-navy-950/10">
-                <CmsImage media={post.featuredImage} fill priority quality={90} className="aspect-[16/9] w-full" sizes="(max-width: 1440px) 100vw, 1200px" />
+            <figure className="mx-auto w-full max-w-[var(--width-narrow)] px-6 pb-2 lg:px-10">
+              <div className="flex items-center justify-center overflow-hidden rounded-[1.25rem] bg-pale-blue px-3 py-3 sm:px-5 sm:py-5">
+                <CmsImage
+                  media={post.featuredImage}
+                  priority
+                  quality={90}
+                  sizes="(max-width: 768px) calc(100vw - 4rem), 640px"
+                  className="h-auto max-h-64 w-auto max-w-full rounded-xl object-contain sm:max-h-80"
+                />
               </div>
-            </div>
+            </figure>
           ) : null}
         </header>
 

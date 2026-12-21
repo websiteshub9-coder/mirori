@@ -33,17 +33,15 @@ export function BlogCard({ post, featured = false }: Props) {
         href={href}
         aria-label={`Read ${post.title}`}
         className={cn(
-          "relative block overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
-          featured ? "aspect-[16/10] lg:aspect-auto lg:min-h-[22rem]" : "aspect-[16/10]",
+          "flex items-center justify-center overflow-hidden bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
+          featured ? "h-52 sm:h-64" : "h-44 sm:h-48",
         )}
       >
         {post.featuredImage ? (
           <CmsImage
             media={post.featuredImage}
-            fill
-            sizes={featured ? "(max-width: 1024px) 100vw, 55vw" : "(max-width: 768px) 100vw, 33vw"}
-            className="h-full w-full"
-            imageClassName="transition duration-500 group-hover:scale-[1.03]"
+            sizes={featured ? "(max-width: 1024px) 100vw, 40vw" : "(max-width: 768px) 100vw, 30vw"}
+            className="h-auto max-h-full w-auto max-w-full object-contain"
           />
         ) : (
           <div className="flex h-full min-h-48 items-center justify-center bg-navy-800 font-sans text-sm text-white/75">
