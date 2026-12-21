@@ -74,7 +74,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             variant="dark"
             decorative
             priority
-            className="h-[1.5rem] w-auto sm:h-[1.9rem]"
+            className="w-auto max-sm:h-[1.5rem] sm:h-[1.9rem]"
           />
         </Link>
 
