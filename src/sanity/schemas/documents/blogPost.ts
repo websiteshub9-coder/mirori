@@ -83,6 +83,15 @@ export const blogPost = defineType({
       title: "Published date",
       type: "datetime",
       group: "meta",
+      description: "Set this to publish the post. Leave empty to keep it off the public site.",
+    }),
+    defineField({
+      name: "featured",
+      title: "Feature on the blog page",
+      type: "boolean",
+      group: "meta",
+      initialValue: false,
+      description: "Show this published post as the lead article. Only one should be featured.",
     }),
     defineField({
       name: "updatedAt",

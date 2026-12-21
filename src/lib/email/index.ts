@@ -1,7 +1,9 @@
 /**
  * Email provider boundary.
- * Resend is the initial provider — swap implementations without changing callers.
+ * Resend is the provider — swap implementations without changing callers.
  */
+
+import { Resend } from "resend";
 
 export type SendEmailInput = {
   to: string;
@@ -29,7 +31,23 @@ export function getEnquiryToEmail(): string | undefined {
 }
 
 export function getEnquiryFromEmail(): string | undefined {
-  return process.env.ENQUIRY_FROM_EMAIL?.trim() || undefined;
+  return (
+    process.env.ENQUIRY_FROM_EMAIL?.trim() ||
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    undefined
+  );
+}
+
+/**
+ * Reply-To on the customer acknowledgement. Never taken from the request.
+ * Falls back to the business inbox so replies reach Mirori.
+ */
+export function getEnquiryReplyToEmail(): string | undefined {
+  return (
+    process.env.RESEND_REPLY_TO_EMAIL?.trim() ||
+    process.env.ENQUIRY_REPLY_TO_EMAIL?.trim() ||
+    getEnquiryToEmail()
+  );
 }
 
 export function isEmailConfigured(): boolean {
@@ -59,34 +77,25 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   }
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: input.from,
-        to: [input.to],
-        subject: input.subject,
-        text: input.text,
-        html: input.html,
-        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
-      }),
-      signal: AbortSignal.timeout(15_000),
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: input.from,
+      to: [input.to],
+      subject: input.subject.replace(/[\r\n]+/g, " ").slice(0, 180),
+      text: input.text,
+      html: input.html,
+      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
     });
 
-    if (!response.ok) {
-      // Do not log response body — may contain sensitive provider details.
+    if (error || !data?.id) {
       return {
         sent: false,
         code: "provider_error",
-        reason: `Email provider returned HTTP ${response.status}.`,
+        reason: "Email provider rejected the message.",
       };
     }
 
-    const data = (await response.json().catch(() => null)) as { id?: string } | null;
-    return { sent: true, providerId: data?.id };
+    return { sent: true, providerId: data.id };
   } catch {
     return {
       sent: false,

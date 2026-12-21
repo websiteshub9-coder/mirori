@@ -556,7 +556,9 @@ export type SimpleListingPageContent = {
   title?: string | null;
   eyebrow?: string | null;
   heading?: string | null;
+  headingAccent?: string | null;
   introduction?: string | null;
+  heroMedia?: MediaRefContent | null;
   cta?: CtaContent | null;
   seo?: SeoContent | null;
 };
@@ -612,6 +614,8 @@ export type BlogPostCardContent = {
   excerpt?: string | null;
   featuredImage?: MediaRefContent | null;
   authorName?: string | null;
+  featured?: boolean | null;
+  readingMinutes?: number | null;
   publishedAt?: string | null;
   updatedAt?: string | null;
   aiGeneratedDraft?: boolean | null;

@@ -1,23 +1,22 @@
 import Link from "next/link";
+import { stegaClean } from "next-sanity";
 
-import { RichTextBlocks } from "@/components/content/rich-text-blocks";
+import { PortableTextBody } from "@/components/content/portable-text-body";
 import { CmsImage } from "@/components/media/cms-image";
-import { BackNav } from "@/components/navigation/back-nav";
+import { HeroBreadcrumbs } from "@/components/hero/editorial-page-hero";
+import { ClosingCtaBanner } from "@/components/sections/closing-cta-banner";
 import { ServiceCard } from "@/components/cards/service-card";
 import { BlogCard } from "@/features/blog/components/blog-card";
-import { buildBlogPostingJsonLd } from "@/features/blog/lib/blog-json-ld";
+import { buildBlogJsonLd } from "@/features/blog/lib/blog-json-ld";
 import { proposedRoutes } from "@/config/routes";
+import { getSiteUrl } from "@/config/site";
 import type { BlogPostDetailContent } from "@/types/content";
 
 function formatDate(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
 type Props = {
@@ -26,85 +25,95 @@ type Props = {
 };
 
 export function BlogArticleTemplate({ post }: Props) {
-  const jsonLd = buildBlogPostingJsonLd(post);
-  const dateLabel = formatDate(post.publishedAt);
-  const related = post.relatedArticles ?? [];
+  const jsonLd = buildBlogJsonLd(post);
+  const published = formatDate(post.publishedAt);
+  const updated = formatDate(post.updatedAt);
+  const category = post.categories?.[0];
+  const related = (post.relatedArticles ?? []).filter((article) => article.slug && article.slug !== post.slug);
   const services = post.relatedServices ?? [];
+  const minutes = post.readingMinutes && post.readingMinutes > 0 ? post.readingMinutes : null;
+  const shareUrl = new URL(post.seo?.canonicalPath?.trim() || `/blog/${post.slug}/`, getSiteUrl()).toString();
+  const shareText = encodeURIComponent(stegaClean(post.title) || "Mirori");
+  const encodedUrl = encodeURIComponent(shareUrl);
+  const serviceHref = services[0]?.slug ? `/contact/?service=${services[0].slug}` : proposedRoutes.contact;
 
   return (
     <main>
-      {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      ) : null}
+      {jsonLd.map((entry) => (
+        <script key={String(entry["@type"])} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }} />
+      ))}
 
       <article>
-        <header className="border-b border-subtle-border bg-pale-blue text-navy-text">
-          <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-10 lg:px-10 lg:py-14">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
-                <ol className="flex flex-wrap items-center gap-2">
-                  <li>
-                    <Link href={proposedRoutes.home} className="hover:text-neon">
-                      Home
-                    </Link>
-                  </li>
-                  <li aria-hidden>/</li>
-                  <li>
-                    <Link href={proposedRoutes.blog} className="hover:text-neon">
-                      Blog
-                    </Link>
-                  </li>
-                  <li aria-hidden>/</li>
-                  <li className="text-turquoise">{post.title}</li>
-                </ol>
-              </nav>
-              <BackNav fallbackHref={proposedRoutes.blog} label="Back to blog" />
+        <header className="bg-soft-white">
+          <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 pt-6 pb-10 lg:px-10 lg:pt-8">
+            <HeroBreadcrumbs
+              items={[
+                { label: "Home", href: proposedRoutes.home },
+                { label: "Blog", href: proposedRoutes.blog },
+                { label: post.title },
+              ]}
+            />
+            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs tracking-[0.16em] text-secondary-text uppercase">
+              {category ? <span className="font-semibold text-neon">{category.title}</span> : null}
+              {published ? <time dateTime={post.publishedAt ?? undefined}>{published}</time> : null}
+              {updated && updated !== published ? <span>Updated {updated}</span> : null}
+              {minutes ? <span>{minutes} min read</span> : null}
             </div>
-            <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-tight font-medium text-navy-text sm:text-5xl">
-              {post.title}
-            </h1>
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-sans text-sm text-secondary-text">
-              {post.authorName ? <span>{post.authorName}</span> : null}
-              {dateLabel ? (
-                <time dateTime={post.publishedAt ?? undefined}>{dateLabel}</time>
-              ) : null}
-            </p>
+            <h1 className="mt-4 font-serif text-4xl leading-[1.08] font-medium text-navy-text sm:text-5xl">{post.title}</h1>
+            {post.excerpt ? (
+              <p className="mt-5 font-serif text-xl leading-relaxed text-navy-text/80">{post.excerpt}</p>
+            ) : null}
+            {post.authorName ? <p className="mt-5 font-sans text-sm text-navy-text">By {post.authorName}</p> : null}
           </div>
+          {post.featuredImage ? (
+            <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 pb-4 lg:px-10">
+              <div className="overflow-hidden rounded-[1.5rem] shadow-[var(--shadow-elevated)] ring-1 ring-navy-950/10">
+                <CmsImage media={post.featuredImage} fill priority quality={90} className="aspect-[16/9] w-full" sizes="(max-width: 1440px) 100vw, 1200px" />
+              </div>
+            </div>
+          ) : null}
         </header>
 
-        {post.featuredImage ? (
-          <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <div className="relative -mt-8 overflow-hidden rounded-[1.25rem] shadow-[var(--shadow-elevated)] ring-1 ring-navy-950/10">
-              <CmsImage
-                media={post.featuredImage}
-                fill
-                priority
-                className="aspect-[21/9] w-full"
-                sizes="100vw"
-              />
-            </div>
-          </div>
-        ) : null}
-
         <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 py-12 lg:px-10">
-          {post.excerpt ? (
-            <p className="font-serif text-xl leading-relaxed text-navy-900">{post.excerpt}</p>
-          ) : null}
-          <RichTextBlocks
-            value={post.body}
-            className="mt-8"
-            paragraphClassName="text-base leading-relaxed text-navy-900/90"
-          />
+          <PortableTextBody value={post.body} headings="article" />
         </div>
       </article>
 
+      <section aria-label="Share and topics" className="border-t border-subtle-border">
+        <div className="mx-auto flex w-full max-w-[var(--width-narrow)] flex-col gap-6 px-6 py-10 lg:px-10">
+          {(post.tags ?? []).length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {post.tags?.map((tag) => (
+                <li key={tag} className="rounded-full bg-pale-blue px-3 py-1 font-sans text-xs tracking-wide text-navy-text uppercase">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="flex flex-wrap gap-4 font-sans text-sm font-semibold">
+            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${shareText}`}>
+              Share on X
+            </a>
+            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}>
+              Share on Facebook
+            </a>
+            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}>
+              Share on LinkedIn
+            </a>
+            <a className="text-neon hover:text-turquoise" href={`mailto:?subject=${shareText}&body=${encodedUrl}`}>
+              Email this article
+            </a>
+          </div>
+          <Link href={proposedRoutes.blog} className="font-sans text-sm font-semibold text-navy-text underline decoration-turquoise/60 underline-offset-4">
+            Back to the blog
+          </Link>
+        </div>
+      </section>
+
       {services.length > 0 ? (
-        <section className="bg-pale-blue py-16">
+        <section className="bg-pale-blue py-16" aria-labelledby="related-experiences-heading">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <h2 className="font-serif text-3xl text-navy-900">Related experiences</h2>
+            <h2 id="related-experiences-heading" className="font-serif text-3xl text-navy-text">Related experiences</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((service) => (
                 <li key={service._id}>
@@ -117,9 +126,9 @@ export function BlogArticleTemplate({ post }: Props) {
       ) : null}
 
       {related.length > 0 ? (
-        <section className="py-16">
+        <section className="bg-white py-16" aria-labelledby="related-articles-heading">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <h2 className="font-serif text-3xl text-navy-900">More to read</h2>
+            <h2 id="related-articles-heading" className="font-serif text-3xl text-navy-text">More to read</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((article) => (
                 <li key={article._id}>
@@ -130,6 +139,13 @@ export function BlogArticleTemplate({ post }: Props) {
           </div>
         </section>
       ) : null}
+
+      <ClosingCtaBanner
+        idPrefix="article"
+        heading="Planning something similar?"
+        description="Tell Mirori about your event and the team will help you choose the right experience."
+        cta={{ label: "Enquire", href: serviceHref, style: "primary" }}
+      />
     </main>
   );
 }

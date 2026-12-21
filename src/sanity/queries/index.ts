@@ -399,7 +399,9 @@ export const blogIndexPageQuery = defineQuery(`*[_type == "blogIndexPage" && _id
   title,
   eyebrow,
   heading,
+  headingAccent,
   introduction,
+  heroMedia{${mediaRefFields}},
   cta{${ctaFields}},
   seo{${seoFields}}
 }`);
@@ -475,6 +477,8 @@ export const blogPostsQuery = defineQuery(`*[_type == "blogPost" && defined(publ
   excerpt,
   featuredImage{${mediaRefFields}},
   authorName,
+  featured,
+  "readingMinutes": select(defined(body) => round(length(pt::text(body)) / 1000)),
   publishedAt,
   updatedAt,
   aiGeneratedDraft,
@@ -495,6 +499,8 @@ export const blogPostBySlugQuery = defineQuery(`*[_type == "blogPost" && slug.cu
   body,
   featuredImage{${mediaRefFields}},
   authorName,
+  featured,
+  "readingMinutes": select(defined(body) => round(length(pt::text(body)) / 1000)),
   publishedAt,
   updatedAt,
   aiGeneratedDraft,

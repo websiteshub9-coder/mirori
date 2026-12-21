@@ -82,6 +82,7 @@ export function EnquiryForm({
   const [guestCount, setGuestCount] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const formStartedAt = useState(() => Date.now())[0];
   const [turnstileToken, setTurnstileToken] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
@@ -148,6 +149,7 @@ export function EnquiryForm({
           equipmentSlug: equipmentItem?.slug || undefined,
           turnstileToken: turnstileToken || undefined,
           website: honeypot,
+          formStartedAt,
           source: "website",
         }),
       });

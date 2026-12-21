@@ -1,5 +1,6 @@
 import {
   getEnquiryFromEmail,
+  getEnquiryReplyToEmail,
   getEnquiryToEmail,
   isEmailConfigured,
   sendEmail,
@@ -17,6 +18,8 @@ export type DeliverEnquiryResult =
       ok: true;
       reference: string;
       webhook: { attempted: boolean; delivered: boolean; reason?: string };
+      /** True only when Resend accepted the customer acknowledgement. */
+      acknowledgementSent: boolean;
     }
   | {
       ok: false;
@@ -65,13 +68,15 @@ export async function deliverEnquiry(
 
   // Customer confirmation is best-effort and only attempted when from address is set.
   const confirmation = buildEnquiryConfirmationEmail(model);
-  await sendEmail({
+  const confirmResult = await sendEmail({
     to: enquiry.email,
     from,
     subject: confirmation.subject,
     text: confirmation.text,
     html: confirmation.html,
+    replyTo: getEnquiryReplyToEmail(),
   });
+  const acknowledgementSent = confirmResult.sent;
 
   const webhookResult = await dispatchEnquiryCreatedWebhook({
     reference,
@@ -115,5 +120,6 @@ export async function deliverEnquiry(
           ? webhookResult.reason
           : undefined,
     },
+    acknowledgementSent,
   };
 }

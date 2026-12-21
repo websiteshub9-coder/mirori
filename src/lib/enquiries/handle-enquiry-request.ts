@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { jsonError, jsonOk } from "@/lib/api/responses";
+import { enquiryFingerprint, findRecentEnquiry, rememberEnquiry } from "@/lib/enquiries/dedupe";
 import { deliverEnquiry } from "@/lib/enquiries/deliver";
 import {
   DEFAULT_BUDGET_RANGES,
@@ -41,6 +42,16 @@ export async function handleEnquiryRequest(
   request: NextRequest,
   options: EnquiryRequestOptions,
 ) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return jsonError(415, "unsupported_media_type", "Send the enquiry as JSON.");
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > 32_768) {
+    return jsonError(413, "payload_too_large", "The enquiry is too large.");
+  }
+
   const ip = getClientIp(request);
   const rate = await checkRateLimit({
     key: `${options.rateLimitPrefix}:${ip}`,
@@ -76,12 +87,23 @@ export async function handleEnquiryRequest(
     return jsonError(400, "invalid_body", "Request body must be a JSON object.");
   }
 
+  if (JSON.stringify(body).length > 32_768) {
+    return jsonError(413, "payload_too_large", "The enquiry is too large.");
+  }
+
   const raw = body as Record<string, unknown>;
   if (typeof raw.website === "string" && raw.website.length > 0) {
     // Honeypot tripped — acknowledge without delivering.
     return jsonOk({
       reference: "MIR-INVALID",
-      message: "Thank you. We will be in touch shortly.",
+      message: "Thank you. Your enquiry has been received.",
+    });
+  }
+
+  if (typeof raw.formStartedAt === "number" && Date.now() - raw.formStartedAt < 1_500) {
+    return jsonOk({
+      reference: "MIR-INVALID",
+      message: "Thank you. Your enquiry has been received.",
     });
   }
 
@@ -125,26 +147,49 @@ export async function handleEnquiryRequest(
     turnstileToken: _token,
     website: _honeypot,
     formVariant: _variant,
+    formStartedAt: _started,
     ...enquiryFields
   } = parsed.data;
   void _token;
   void _honeypot;
   void _variant;
+  void _started;
+
+  const fingerprint = enquiryFingerprint(enquiryFields);
+  const recent = findRecentEnquiry(fingerprint);
+  if (recent) {
+    return jsonOk({
+      reference: recent.reference,
+      duplicate: true,
+      acknowledgementSent: recent.acknowledgementSent,
+      message: "This enquiry was already received. There is no need to send it again.",
+    });
+  }
 
   const delivery = await deliverEnquiry({
     ...enquiryFields,
     turnstileToken: undefined,
     website: undefined,
     formVariant: undefined,
+    formStartedAt: undefined,
   });
   if (!delivery.ok) {
     const status = delivery.code === "email_not_configured" ? 503 : 502;
     return jsonError(status, delivery.code, delivery.message);
   }
 
+  rememberEnquiry(fingerprint, {
+    reference: delivery.reference,
+    acknowledgementSent: delivery.acknowledgementSent,
+  });
+
   return jsonOk({
     reference: delivery.reference,
-    message: "Thank you. Your enquiry has been sent.",
+    duplicate: false,
+    acknowledgementSent: delivery.acknowledgementSent,
+    message: delivery.acknowledgementSent
+      ? "Thank you. Your enquiry has been received."
+      : "Thank you. Your enquiry has been received. A confirmation email could not be sent just now.",
     webhookDelivered: delivery.webhook.delivered,
   });
 }

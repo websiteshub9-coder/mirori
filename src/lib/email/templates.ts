@@ -72,9 +72,9 @@ export function buildEnquiryNotificationEmail(model: EnquiryEmailModel): {
         <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e2d6;">
           <tr>
             <td style="background:#0b1c2c;padding:24px 28px;">
-              <p style="margin:0;color:#c9a86c;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
+              <p style="margin:0;color:#40e0d0;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
               <h1 style="margin:8px 0 0;color:#f7f3ea;font-size:22px;font-weight:600;">New enquiry</h1>
-              <p style="margin:8px 0 0;color:#d8c9a8;font-size:13px;">Reference ${escapeHtml(reference)}</p>
+              <p style="margin:8px 0 0;color:#b7e8ef;font-size:13px;">Reference ${escapeHtml(reference)}</p>
             </td>
           </tr>
           <tr>
@@ -106,11 +106,16 @@ export function buildEnquiryConfirmationEmail(model: EnquiryEmailModel): {
   const text = [
     `Hi ${enquiry.name},`,
     "",
-    "Thank you for contacting Mirori. We have received your enquiry and will respond shortly.",
+    "Thank you for contacting Mirori. We have received your enquiry.",
     "",
     `Your reference: ${reference}`,
+    enquiry.serviceInterest ? `Service: ${serviceLabel(enquiry.serviceInterest)}` : "",
+    enquiry.eventDate ? `Event date: ${enquiry.eventDate}` : "",
+    enquiry.eventLocation ? `Location: ${enquiry.eventLocation}` : "",
+    enquiry.guestCount != null ? `Guests: ${enquiry.guestCount}` : "",
     "",
-    "If you need to add details, reply to this email or use the contact options on mirori.co.uk.",
+    "The Mirori team will review your enquiry and respond.",
+    "Reply to this email if you need to add anything.",
     "",
     "— Mirori",
   ].join("\n");
@@ -124,15 +129,31 @@ export function buildEnquiryConfirmationEmail(model: EnquiryEmailModel): {
         <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e2d6;">
           <tr>
             <td style="background:#0b1c2c;padding:24px 28px;">
-              <p style="margin:0;color:#c9a86c;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
+              <p style="margin:0;color:#40e0d0;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
               <h1 style="margin:8px 0 0;color:#f7f3ea;font-size:22px;font-weight:600;">Enquiry received</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:28px;color:#0b1c2c;font-size:15px;line-height:1.6;">
               <p style="margin:0;">Hi ${escapeHtml(enquiry.name)},</p>
-              <p style="margin:16px 0 0;">Thank you for contacting Mirori. We have received your enquiry and will respond shortly.</p>
+              <p style="margin:16px 0 0;">Thank you for contacting Mirori. We have received your enquiry.</p>
               <p style="margin:16px 0 0;"><strong>Your reference:</strong> ${escapeHtml(reference)}</p>
+              ${
+                enquiry.serviceInterest
+                  ? `<p style="margin:12px 0 0;"><strong>Service:</strong> ${escapeHtml(serviceLabel(enquiry.serviceInterest))}</p>`
+                  : ""
+              }
+              ${
+                enquiry.eventDate
+                  ? `<p style="margin:8px 0 0;"><strong>Event date:</strong> ${escapeHtml(enquiry.eventDate)}</p>`
+                  : ""
+              }
+              ${
+                enquiry.eventLocation
+                  ? `<p style="margin:8px 0 0;"><strong>Location:</strong> ${escapeHtml(enquiry.eventLocation)}</p>`
+                  : ""
+              }
+              <p style="margin:16px 0 0;">The Mirori team will review your enquiry and respond. Reply to this email if you need to add anything.</p>
               <p style="margin:24px 0 0;color:#5c564c;font-size:13px;">— Mirori</p>
             </td>
           </tr>

@@ -52,6 +52,7 @@ vi.mock("@/lib/security/turnstile", () => ({
 
 import { POST as postEnquiry } from "@/app/api/enquiries/route";
 import { POST as postIntegrationEnquiry } from "@/app/api/integrations/enquiries/route";
+import { __resetEnquiryDedupeForTests } from "@/lib/enquiries/dedupe";
 import { __resetMemoryRateLimitStoreForTests } from "@/lib/security/rate-limit";
 
 function jsonRequest(url: string, body: unknown, headers?: HeadersInit) {
@@ -76,6 +77,7 @@ const validBody = {
 describe("enquiry APIs", () => {
   beforeEach(() => {
     __resetMemoryRateLimitStoreForTests();
+    __resetEnquiryDedupeForTests();
     sendEmail.mockReset();
     dispatchEnquiryCreatedWebhook.mockReset();
     vi.stubEnv("NODE_ENV", "development");
@@ -192,7 +194,10 @@ describe("enquiry APIs", () => {
   it("rate-limits repeated website submissions", async () => {
     for (let i = 0; i < 8; i += 1) {
       const response = await postEnquiry(
-        jsonRequest("http://localhost/api/enquiries", validBody),
+        jsonRequest("http://localhost/api/enquiries", {
+          ...validBody,
+          message: `${validBody.message} Note ${i}.`,
+        }),
       );
       expect(response.status).toBe(200);
     }
@@ -216,6 +221,69 @@ describe("enquiry APIs", () => {
       }),
     );
     expect(response.status).toBe(401);
+  });
+
+  it("rejects a non-JSON content type", async () => {
+    const request = new Request("http://localhost/api/enquiries", {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: "hello",
+    }) as unknown as import("next/server").NextRequest;
+    const response = await postEnquiry(request);
+    expect(response.status).toBe(415);
+  });
+
+  it("rejects an oversized payload", async () => {
+    const request = new Request("http://localhost/api/enquiries", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": "40000" },
+      body: JSON.stringify(validBody),
+    }) as unknown as import("next/server").NextRequest;
+    const response = await postEnquiry(request);
+    expect(response.status).toBe(413);
+  });
+
+  it("rejects an impossible event date", async () => {
+    const response = await postEnquiry(
+      jsonRequest("http://localhost/api/enquiries", { ...validBody, eventDate: "2024-02-31" }),
+    );
+    expect(response.status).toBe(422);
+  });
+
+  it("does not send a second email for the same enquiry", async () => {
+    const first = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
+    const second = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    const json = await second.json();
+    expect(json.data.duplicate).toBe(true);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("accepts the enquiry when only the confirmation email fails", async () => {
+    sendEmail
+      .mockResolvedValueOnce({ sent: true, providerId: "notify_1" })
+      .mockResolvedValueOnce({ sent: false, code: "provider_error", reason: "ack" });
+    const response = await postEnquiry(
+      jsonRequest("http://localhost/api/enquiries", {
+        ...validBody,
+        message: "A different enquiry so it is not treated as a duplicate.",
+      }),
+    );
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json.data.acknowledgementSent).toBe(false);
+  });
+
+  it("rejects header injection in the email address", async () => {
+    const response = await postEnquiry(
+      jsonRequest("http://localhost/api/enquiries", {
+        ...validBody,
+        email: "alex@example.com\r\nBcc: evil@example.com",
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it("accepts a valid integration API key", async () => {

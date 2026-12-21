@@ -32,6 +32,21 @@ export const blogIndexPage = defineType({
       validation: (rule) => rule.max(120),
     }),
     defineField({
+      name: "headingAccent",
+      title: "Highlighted phrase",
+      type: "string",
+      group: "content",
+      description: "A phrase from the heading, shown in the brand gradient.",
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: "heroMedia",
+      title: "Hero image",
+      type: "mediaRef",
+      group: "content",
+      description: "Optional. The featured article image is used when this is empty.",
+    }),
+    defineField({
       name: "introduction",
       title: "Introduction",
       type: "text",

@@ -58,33 +58,28 @@ const guestCountSchema = z
     return n;
   });
 
+/** True only for a real calendar day. `Date.parse` would roll 2024-02-31 into March. */
+export function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year === undefined || month === undefined || day === undefined) return false;
+  if (year < 2000 || year > 2100) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 const eventDateSchema = z
   .string()
   .trim()
   .max(40)
-  .refine(
-    (value) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      const parsed = Date.parse(`${value}T00:00:00.000Z`);
-      return !Number.isNaN(parsed);
-    },
-    { message: "Enter a valid event date." },
-  );
+  .refine((value) => isCalendarDate(value), { message: "Enter a valid event date." });
 
 const optionalEventDateSchema = z
   .string()
   .trim()
   .max(40)
   .optional()
-  .refine(
-    (value) => {
-      if (!value) return true;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      const parsed = Date.parse(`${value}T00:00:00.000Z`);
-      return !Number.isNaN(parsed);
-    },
-    { message: "Enter a valid event date." },
-  );
+  .refine((value) => !value || isCalendarDate(value), { message: "Enter a valid event date." });
 
 const defaultServiceAllowlist = Array.from(
   new Set([
@@ -133,7 +128,10 @@ export function createEnquirySchema(
       name: z.string().trim().max(120).optional(),
       firstName: z.string().trim().max(60).optional(),
       lastName: z.string().trim().max(60).optional(),
-      email: z.email("Please enter a valid email address.").max(254),
+      email: z
+        .email("Please enter a valid email address.")
+        .max(254)
+        .refine((value) => !/[\r\n]/.test(value), { message: "Please enter a valid email address." }),
       phone: z.string().trim().max(40).optional(),
       eventDate: z.string().trim().max(40).optional(),
       eventType: optionalAllowed(allowlists.eventTypes, "Select a valid event type."),
@@ -172,6 +170,8 @@ export function createEnquirySchema(
       source: z.enum(["website", "api", "whatsapp"]).default("website"),
       turnstileToken: z.string().trim().max(2048).optional(),
       website: z.string().max(0).optional(),
+      /** Milliseconds timestamp from the form. Used only as a fast-submit check. */
+      formStartedAt: z.number().int().optional(),
       /** Contact-page mode: enforce expanded required fields. */
       formVariant: z.enum(["compact", "contact"]).optional(),
     })
@@ -319,6 +319,7 @@ export function createEnquirySchema(
         turnstileToken: data.turnstileToken,
         website: data.website,
         formVariant: data.formVariant,
+        formStartedAt: data.formStartedAt,
       };
     });
 }

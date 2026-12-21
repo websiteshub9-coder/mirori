@@ -32,7 +32,7 @@ type FieldErrors = Record<string, string | undefined>;
 type SubmitState =
   | { status: "idle" }
   | { status: "submitting" }
-  | { status: "success"; reference: string }
+  | { status: "success"; reference: string; note?: string }
   | { status: "error"; message: string };
 
 const clientSchema = z.object({
@@ -118,6 +118,7 @@ export function ContactEnquiryForm({
   const [discoverySource, setDiscoverySource] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
+  const formStartedAt = useState(() => Date.now())[0];
   const [turnstileToken, setTurnstileToken] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
@@ -191,13 +192,14 @@ export function ContactEnquiryForm({
           equipmentSlug: equipmentItem?.slug || undefined,
           turnstileToken: turnstileToken || undefined,
           website: honeypot,
+          formStartedAt,
           source: "website",
         }),
       });
 
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
-        data?: { reference?: string };
+        data?: { reference?: string; duplicate?: boolean; acknowledgementSent?: boolean; message?: string };
         error?: { message?: string; fields?: Record<string, string> };
       } | null;
 
@@ -221,6 +223,11 @@ export function ContactEnquiryForm({
       setSubmitState({
         status: "success",
         reference: payload.data?.reference || "MIR-UNKNOWN",
+        note: payload.data?.duplicate
+          ? payload.data.message
+          : payload.data?.acknowledgementSent === false
+            ? payload.data.message
+            : undefined,
       });
     } catch {
       setSubmitState({
@@ -254,6 +261,9 @@ export function ContactEnquiryForm({
           {page.successMessage?.trim() ||
             "Your details have been received. The Mirori team will be in touch to discuss your event."}
         </p>
+        {submitState.note ? (
+          <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text">{submitState.note}</p>
+        ) : null}
         <p className="mt-4 font-sans text-sm text-navy-text">
           Reference:{" "}
           <span className="font-semibold tracking-wide">{submitState.reference}</span>

@@ -1,8 +1,10 @@
-import { PageHero } from "@/components/content/page-hero";
-import { SectionHeading } from "@/components/sections/section-heading";
-import { ButtonLink } from "@/components/ui/button-link";
+import { stegaClean } from "next-sanity";
+
+import { ClosingCtaBanner } from "@/components/sections/closing-cta-banner";
+import { EditorialPageHero } from "@/components/hero/editorial-page-hero";
 import { BlogBrowser } from "@/features/blog/components/blog-browser";
 import { proposedRoutes } from "@/config/routes";
+import { splitHeadingAccent } from "@/lib/content/heading-accent";
 import type {
   BlogCategoryContent,
   BlogPostCardContent,
@@ -16,48 +18,43 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-export function BlogIndexTemplate({
-  page,
-  posts,
-  categories
-}: Props) {
-  const heading = page.heading?.trim() || page.title?.trim() || "Blog";
-  const closingCta = page.cta ?? {
-    label: "Get a Quote",
-    href: proposedRoutes.contact,
-    style: "primary" as const,
-  };
+export function BlogIndexTemplate({ page, posts, categories }: Props) {
+  const heading = page.heading?.trim() || page.title?.trim() || "Ideas for unforgettable events";
+  const featured = posts.find((post) => post.featured) ?? null;
+  const heroMedia = page.heroMedia ?? featured?.featuredImage ?? null;
+  const cta = page.cta?.label && page.cta.href
+    ? page.cta
+    : { label: "Plan an event", href: proposedRoutes.contact, style: "primary" as const };
 
   return (
     <main>
-<PageHero
-        eyebrow={page.eyebrow}
-        heading={heading}
-        introduction={page.introduction}
+      <EditorialPageHero
+        idPrefix="blog"
         breadcrumbs={[
           { label: "Home", href: proposedRoutes.home },
-          { label: heading },
+          { label: "Blog" },
         ]}
+        eyebrow={page.eyebrow?.trim() || "Insights & inspiration"}
+        heading={heading}
+        headingAccent={splitHeadingAccent(heading, page.headingAccent)}
+        description={page.introduction}
+        primaryCta={{ ...cta, href: cta.href || proposedRoutes.contact }}
+        secondaryCta={{ label: "Browse articles", href: "#articles", style: "text" }}
+        media={heroMedia}
       />
 
-      <section className="py-16 sm:py-20">
-        <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-          <BlogBrowser posts={posts} categories={categories} />
-        </div>
-      </section>
+      <BlogBrowser posts={posts} categories={categories} featuredId={featured?._id ?? null} />
 
-      <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
-        <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-16 sm:py-20 lg:px-10">
-          <SectionHeading
-            heading="Planning an event?"
-            description="Share your brief with Mirori for tailored photo booth, photography or equipment options."
-            tone="light"
-          />
-          <div className="mt-6">
-            <ButtonLink cta={closingCta} tone="onLight" />
-          </div>
-        </div>
-      </section>
+      <ClosingCtaBanner
+        idPrefix="blog"
+        heading="Planning an event?"
+        description="Share your brief with Mirori for tailored photo booth, photography or equipment options."
+        cta={{
+          label: stegaClean(page.cta?.label)?.trim() || "Get a Quote",
+          href: proposedRoutes.contact,
+          style: "primary",
+        }}
+      />
     </main>
   );
 }
