@@ -161,6 +161,7 @@ export const galleryItemCardFields = /* groq */ `
   featured,
   sortOrder,
   approvalStatus,
+  cardShape,
   media{${mediaRefFields}},
   posterImage{${mediaRefFields}},
   category->{${galleryCategoryFields}},

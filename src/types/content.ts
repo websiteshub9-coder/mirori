@@ -301,6 +301,8 @@ export type GalleryItemContent = {
   featured?: boolean | null;
   sortOrder?: number | null;
   approvalStatus?: string | null;
+  /** Grid crop: auto | portrait | tall | square | landscape. */
+  cardShape?: string | null;
   media?: MediaRefContent | null;
   posterImage?: MediaRefContent | null;
   category?: GalleryCategorySummary | null;
@@ -312,9 +314,33 @@ export type GalleryPageContent = {
   title?: string | null;
   eyebrow?: string | null;
   heading?: string | null;
+  headingAccent?: string | null;
+  /** Hero description. */
   introduction?: string | null;
   heroMedia?: MediaRefContent | null;
+  heroMobileMedia?: MediaRefContent | null;
   cta?: CtaContent | null;
+  secondaryCta?: CtaContent | null;
+  introEyebrow?: string | null;
+  introHeading?: string | null;
+  introHeadingAccent?: string | null;
+  introDescription?: string | null;
+  featuredEnabled?: boolean | null;
+  featuredEyebrow?: string | null;
+  featuredHeading?: string | null;
+  featuredDescription?: string | null;
+  featuredItems?: Array<GalleryItemContent | null> | null;
+  featuredCta?: CtaContent | null;
+  collectionEyebrow?: string | null;
+  collectionHeading?: string | null;
+  collectionDescription?: string | null;
+  searchPlaceholder?: string | null;
+  emptyStateMessage?: string | null;
+  showResultCount?: boolean | null;
+  showCategoryCounts?: boolean | null;
+  closingHeading?: string | null;
+  closingDescription?: string | null;
+  closingCta?: CtaContent | null;
   seo?: SeoContent | null;
 };
 

@@ -257,7 +257,7 @@ export async function getGalleryPage(options: ContentFetchMode = {}) {
   return sanityFetch<GalleryPageContent>({
     query: galleryPageQuery,
     preview,
-    tags: [contentTags.galleryPage],
+    tags: [contentTags.galleryPage, contentTags.gallery],
   });
 }
 

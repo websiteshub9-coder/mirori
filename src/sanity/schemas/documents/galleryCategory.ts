@@ -22,6 +22,7 @@ export const galleryCategory = defineType({
       type: "slug",
       options: { source: "title", maxLength: 96 },
       validation: (rule) => rule.required(),
+      description: "Generated from the name. Changing it does not affect which photos are assigned.",
     }),
     defineField({
       name: "description",
@@ -29,6 +30,7 @@ export const galleryCategory = defineType({
       type: "text",
       rows: 3,
       validation: (rule) => rule.max(300),
+      description: "Optional. Shown under the gallery filters while this category is selected.",
     }),
     defineField({
       name: "image",
@@ -44,12 +46,15 @@ export const galleryCategory = defineType({
       type: "number",
       initialValue: 0,
       validation: (rule) => rule.integer(),
+      description: "Filters are shown in ascending order after “All”.",
     }),
     defineField({
       name: "visible",
       title: "Visible in gallery filters",
       type: "boolean",
       initialValue: true,
+      description:
+        "Turn off to hide this filter. Its photos stay visible under “All”. Filters with no approved photos are hidden automatically.",
     }),
     defineField({
       name: "relatedService",

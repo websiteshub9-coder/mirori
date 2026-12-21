@@ -4,18 +4,7 @@ import {
   validateDescriptiveMediaRef,
   validateOptionalDecorativeMediaRef,
 } from "../../lib/media-field-validation";
-
-/** Accent phrases must be copied exactly from the heading they highlight. */
-function accentWithin(headingField: "heroHeading" | "introHeading", label: string) {
-  return (value: string | undefined, context: { document?: unknown }) => {
-    if (!value) return true;
-    const heading = (context.document as Record<string, string | undefined> | undefined)?.[headingField];
-    if (!heading || !heading.includes(value)) {
-      return `The accent must be copied exactly from the ${label}.`;
-    }
-    return true;
-  };
-}
+import { accentWithin } from "../../lib/accent-validation";
 
 /**
  * Service catalogue document.

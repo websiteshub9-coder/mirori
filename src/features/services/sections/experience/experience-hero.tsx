@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { stegaClean } from "next-sanity";
 
+import { HeroWaves } from "@/components/hero/hero-waves";
 import { CmsImage } from "@/components/media/cms-image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { proposedRoutes } from "@/config/routes";
@@ -34,7 +35,7 @@ export function ExperienceHero({ service }: Props) {
         aria-hidden
         className="pointer-events-none absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-turquoise/10 blur-3xl"
       />
-      <HeroWaves />
+      <HeroWaves idPrefix="experience" />
 
       <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 pt-6 lg:px-10">
         <nav aria-label="Breadcrumb" className="font-sans text-xs tracking-wide text-secondary-text">
@@ -158,47 +159,5 @@ export function ExperienceHero({ service }: Props) {
         </div>
       </div>
     </section>
-  );
-}
-
-function HeroWaves() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-48">
-      <svg
-        className="mirori-hero-wave-left absolute inset-0 h-full w-full"
-        viewBox="0 0 1440 200"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <linearGradient id="experience-wave-a" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#40e0d0" stopOpacity="0.55" />
-            <stop offset="55%" stopColor="#59d2fe" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#4665f0" stopOpacity="0.12" />
-          </linearGradient>
-          <linearGradient id="experience-wave-b" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#87ceeb" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#40e0d0" stopOpacity="0.45" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 120C180 70 360 60 560 100s420 90 620 50c110-22 190-50 260-70v120H0z"
-          fill="url(#experience-wave-b)"
-        />
-        <path
-          d="M0 150c200-50 420-70 640-30s400 70 560 40c90-17 170-40 240-60v100H0z"
-          fill="url(#experience-wave-a)"
-        />
-      </svg>
-      <svg
-        className="mirori-hero-wave-right absolute inset-0 h-full w-full"
-        viewBox="0 0 1440 200"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0 172c240-38 480-44 720-18s480 40 720 6v40H0z"
-          fill="var(--color-soft-white)"
-        />
-      </svg>
-    </div>
   );
 }

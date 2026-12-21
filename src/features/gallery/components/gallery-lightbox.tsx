@@ -9,8 +9,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import Link from "next/link";
 
 import { CmsImage } from "@/components/media/cms-image";
+import { servicePathFromSlug } from "@/lib/content/service-paths";
 import {
   galleryAltText,
   galleryDisplayMedia,
@@ -25,6 +27,8 @@ type Props = {
   index: number | null;
   onClose: () => void;
   onChangeIndex: (index: number) => void;
+  /** Link each photo to its related experience page (off where the page is that experience). */
+  showServiceLink?: boolean;
 };
 
 const SWIPE_THRESHOLD_PX = 48;
@@ -33,7 +37,13 @@ const SWIPE_THRESHOLD_PX = 48;
  * Premium floating glass lightbox for gallery photographs.
  * Keeps a single dialog mounted; media crossfades via CSS key on item id.
  */
-export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props) {
+export function GalleryLightbox({
+  items,
+  index,
+  onClose,
+  onChangeIndex,
+  showServiceLink = false,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -149,7 +159,11 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
   const videoUrl = video ? resolveMediaRef(item.media)?.url : null;
   const posterUrl = resolveMediaRef(item.posterImage)?.url;
   const category = item.category?.title;
-  const meta = [category, item.locationLabel, item.relatedService?.title]
+  const service =
+    showServiceLink && item.relatedService?.slug?.trim() && item.relatedService.title?.trim()
+      ? { title: item.relatedService.title, href: servicePathFromSlug(item.relatedService.slug) }
+      : null;
+  const meta = [category, item.locationLabel, service ? null : item.relatedService?.title]
     .filter(Boolean)
     .join(" · ");
   const caption = item.caption?.trim() || item.description?.trim() || null;
@@ -297,6 +311,15 @@ export function GalleryLightbox({ items, index, onClose, onChangeIndex }: Props)
             ) : (
               <span className="sr-only">No caption</span>
             )}
+            {service ? (
+              <Link
+                href={service.href}
+                className="mt-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-sm font-sans text-sm font-semibold text-neon transition-colors duration-[var(--motion-fast)] hover:text-navy-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+              >
+                Explore {service.title}
+                <span aria-hidden>→</span>
+              </Link>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-2">

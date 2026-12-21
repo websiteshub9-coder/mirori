@@ -13,9 +13,10 @@ export function galleryCategoryLabel(item: GalleryItemContent): string | null {
   return item.category?.title?.trim() || null;
 }
 
+/** Every word of the query must appear somewhere in the item's text, in any order. */
 export function matchesGallerySearch(item: GalleryItemContent, query: string): boolean {
-  const q = normalize(query);
-  if (!q) return true;
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return true;
 
   const haystack = [
     item.title,
@@ -31,7 +32,7 @@ export function matchesGallerySearch(item: GalleryItemContent, query: string): b
     .map((part) => normalize(String(part)))
     .join(" ");
 
-  return haystack.includes(q);
+  return terms.every((term) => haystack.includes(term));
 }
 
 export function filterGalleryByCategory(
@@ -142,6 +143,9 @@ export function galleryAltText(item: GalleryItemContent): string {
   return (
     item.altText?.trim() ||
     item.media?.r2?.altText?.trim() ||
+    item.media?.sanityImage?.alt?.trim() ||
+    item.posterImage?.r2?.altText?.trim() ||
+    item.posterImage?.sanityImage?.alt?.trim() ||
     item.title?.trim() ||
     item.caption?.trim() ||
     "Gallery image"

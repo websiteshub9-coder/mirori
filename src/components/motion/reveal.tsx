@@ -21,6 +21,7 @@ type RevealProps = {
   threshold?: number;
   /** Root margin for earlier/later triggers. */
   rootMargin?: string;
+  style?: CSSProperties;
 };
 
 /**
@@ -35,6 +36,7 @@ export function Reveal({
   delayMs = 0,
   threshold = 0.12,
   rootMargin = "0px 0px -8% 0px",
+  style: styleProp,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement | HTMLLIElement | null>(null);
   const [armed, setArmed] = useState(false);
@@ -87,8 +89,8 @@ export function Reveal({
 
   const style =
     delayMs > 0
-      ? ({ ["--reveal-delay"]: `${delayMs}ms` } as CSSProperties)
-      : undefined;
+      ? ({ ...styleProp, ["--reveal-delay"]: `${delayMs}ms` } as CSSProperties)
+      : styleProp;
 
   const classNames = cn(
     armed && "mirori-reveal",

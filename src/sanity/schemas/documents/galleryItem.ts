@@ -26,8 +26,9 @@ export const galleryItem = defineType({
       title: "Title",
       type: "string",
       group: "content",
-      validation: (rule) => rule.max(120),
-      description: "Optional display title. Prefer meaningful alt text on the media.",
+      validation: (rule) => rule.required().max(120),
+      description:
+        "Shown in the gallery lightbox and used to label the photo for screen readers and search.",
     }),
     defineField({
       name: "slug",
@@ -44,6 +45,7 @@ export const galleryItem = defineType({
       rows: 3,
       group: "content",
       validation: (rule) => rule.max(400),
+      description: "Optional longer description. Included in gallery search.",
     }),
     defineField({
       name: "category",
@@ -52,6 +54,7 @@ export const galleryItem = defineType({
       group: "content",
       to: [{ type: "galleryCategory" }],
       weak: true,
+      description: "Used by the gallery filters. Manage categories under Gallery categories.",
     }),
     defineField({
       name: "media",
@@ -87,6 +90,26 @@ export const galleryItem = defineType({
       type: "string",
       group: "media",
       validation: (rule) => rule.max(200),
+      description: "Short line shown under the photo in the lightbox.",
+    }),
+    defineField({
+      name: "cardShape",
+      title: "Shape in the gallery grid",
+      type: "string",
+      group: "media",
+      options: {
+        list: [
+          { title: "Automatic (recommended)", value: "auto" },
+          { title: "Portrait (4:5)", value: "portrait" },
+          { title: "Tall (2:3)", value: "tall" },
+          { title: "Square", value: "square" },
+          { title: "Landscape (4:3)", value: "landscape" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "auto",
+      description:
+        "How the photo is cropped in the gallery grid. Automatic varies the shapes for an editorial rhythm. The lightbox always shows the full, uncropped photo; set the image hotspot to keep the subject in frame.",
     }),
     defineField({
       name: "eventType",
@@ -132,7 +155,8 @@ export const galleryItem = defineType({
       type: "boolean",
       group: "content",
       initialValue: false,
-      description: "Featured items can appear on the homepage gallery section.",
+      description:
+        "Featured items are preferred by the homepage gallery. To feature photos on the Gallery page, pick them under Gallery Page → Featured collection.",
     }),
     defineField({
       name: "sortOrder",
@@ -141,6 +165,7 @@ export const galleryItem = defineType({
       group: "content",
       initialValue: 0,
       validation: (rule) => rule.integer(),
+      description: "Lower numbers appear first in the gallery.",
     }),
     defineField({
       name: "approvalStatus",
@@ -193,6 +218,7 @@ export const galleryItem = defineType({
       group: "relations",
       to: [{ type: "service" }],
       weak: true,
+      description: "Optional. The lightbox links to this experience page.",
     }),
     defineField({
       name: "seo",
@@ -221,7 +247,7 @@ export const galleryItem = defineType({
       mediaType: "media.r2.mediaType",
       media: "media.sanityImage",
     },
-    prepare({ title, category, approvalStatus, featured, mediaType }) {
+    prepare({ title, category, approvalStatus, featured, mediaType, media }) {
       const bits = [
         approvalStatus,
         category,
@@ -231,6 +257,7 @@ export const galleryItem = defineType({
       return {
         title: title || "Gallery item",
         subtitle: bits.join(" · "),
+        media,
       };
     },
   },

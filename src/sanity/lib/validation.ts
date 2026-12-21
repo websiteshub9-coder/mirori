@@ -8,6 +8,7 @@ const PHONE_PATTERN = /^\+?[0-9\s().-]{7,20}$/;
 const PATH_PATTERN = /^\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]*$/;
 const ABSOLUTE_URL_PATTERN = /^https?:\/\/.+/i;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SECTION_ANCHOR_PATTERN = /^#[A-Za-z][A-Za-z0-9_-]*$/;
 
 export function isValidEmail(value: string | undefined | null): boolean {
   if (!value?.trim()) return false;
@@ -37,6 +38,7 @@ export function isValidAbsoluteUrl(value: string | undefined | null): boolean {
 export function isValidHref(value: string | undefined | null): boolean {
   if (!value?.trim()) return false;
   const trimmed = value.trim();
+  if (trimmed.startsWith("#")) return SECTION_ANCHOR_PATTERN.test(trimmed);
   if (trimmed.startsWith("/")) return isValidInternalPath(trimmed);
   if (trimmed.startsWith("mailto:") || trimmed.startsWith("tel:")) return trimmed.length > 7;
   return isValidAbsoluteUrl(trimmed);

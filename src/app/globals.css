@@ -186,6 +186,70 @@ body {
   animation: mirori-page-enter var(--motion-fast) var(--motion-ease) both;
 }
 
+/* Gallery: soft image entrance in the hero, and a fade when the category filter changes */
+.mirori-gallery-hero-media {
+  animation: mirori-gallery-hero-media var(--motion-slow) var(--motion-ease) 80ms both;
+}
+
+.mirori-gallery-fade {
+  animation: mirori-lightbox-media-fade var(--motion-normal) var(--motion-ease) both;
+}
+
+/*
+ * Gallery masonry. A row is 1/120 of a column's width, so each tile spans 120 × (height/width)
+ * rows plus 6 gap rows (set as --span by galleryCardLayout). Grid auto-placement then puts every
+ * tile in the shortest column in reading order. Without container query support rows fall back
+ * to auto height and tiles simply stack in a regular grid.
+ */
+.mirori-masonry-shell {
+  container-type: inline-size;
+}
+
+.mirori-masonry {
+  --masonry-cols: 1;
+  --masonry-gap-x: 1rem;
+  display: grid;
+  grid-template-columns: repeat(var(--masonry-cols), minmax(0, 1fr));
+  column-gap: var(--masonry-gap-x);
+  grid-auto-rows: calc(
+    (100cqw - (var(--masonry-cols) - 1) * var(--masonry-gap-x)) / var(--masonry-cols) / 120
+  );
+  align-items: start;
+}
+
+.mirori-masonry > li {
+  grid-row-end: span var(--span, 126);
+}
+
+@media (min-width: 30rem) {
+  .mirori-masonry {
+    --masonry-cols: 2;
+  }
+}
+
+@media (min-width: 40rem) {
+  .mirori-masonry {
+    --masonry-gap-x: 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .mirori-masonry {
+    --masonry-cols: 3;
+  }
+}
+
+/* Transform only: the hero photo is the LCP element, so it must never start transparent. */
+@keyframes mirori-gallery-hero-media {
+  from {
+    transform: translateY(0.75rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes mirori-lightbox-enter {
   from {
     opacity: 0;
@@ -220,7 +284,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .mirori-gallery-lightbox[open] .mirori-gallery-lightbox-card,
   .mirori-gallery-lightbox-media > *,
-  .mirori-page-enter {
+  .mirori-page-enter,
+  .mirori-gallery-hero-media,
+  .mirori-gallery-fade {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

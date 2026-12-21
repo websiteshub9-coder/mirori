@@ -1,5 +1,8 @@
+import { stegaClean } from "next-sanity";
+
 import { getSiteUrl, siteConfig } from "@/config/site";
 import { proposedRoutes } from "@/config/routes";
+import { cleanText } from "@/lib/content/cta";
 import type { GalleryPageContent } from "@/types/content";
 
 export function buildGalleryBreadcrumbJsonLd() {
@@ -28,8 +31,8 @@ export function buildGalleryCollectionJsonLd(page: GalleryPageContent) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: page.heading || page.title || "Gallery",
-    description: page.introduction || undefined,
+    name: cleanText(stegaClean(page.heading)) || cleanText(stegaClean(page.title)) || "Gallery",
+    description: cleanText(stegaClean(page.introduction)) || undefined,
     url: new URL(proposedRoutes.gallery, getSiteUrl()).toString(),
     isPartOf: {
       "@type": "WebSite",

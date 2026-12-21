@@ -3,7 +3,11 @@ import { stegaClean } from "next-sanity";
 import { proposedRoutes } from "@/config/routes";
 import { isPublicGalleryEligible } from "@/features/gallery/lib/gallery-filters";
 import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
+import { cleanText, usableCta } from "@/lib/content/cta";
+import { splitHeadingAccent } from "@/lib/content/heading-accent";
 import { resolveMediaRef } from "@/sanity/lib/media";
+
+export { splitHeadingAccent, type AccentParts } from "@/lib/content/heading-accent";
 import type {
   CtaContent,
   EquipmentCardContent,
@@ -25,18 +29,7 @@ export function isExperienceLayout(service: Pick<ServiceDetailContent, "pageLayo
   return stegaClean(service.pageLayout) === "experience";
 }
 
-function text(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}
-
-function usableCta(cta: CtaContent | null | undefined): CtaContent | null {
-  if (!cta) return null;
-  const label = text(cta.label);
-  const href = text(stegaClean(cta.href));
-  if (!label || !href) return null;
-  return { ...cta, label, href, style: stegaClean(cta.style) ?? null };
-}
+const text = cleanText;
 
 function hasMedia(media: MediaRefContent | null | undefined): media is MediaRefContent {
   return Boolean(resolveMediaRef(media)?.url);
@@ -75,25 +68,6 @@ export function resolveIntroMedia(service: ServiceDetailContent): MediaRefConten
     if (hasMedia(candidate)) return candidate;
   }
   return null;
-}
-
-export type AccentParts = { before: string; accent: string; after: string };
-
-/** Splits a heading around an accent phrase; null when the accent is absent or not found. */
-export function splitHeadingAccent(
-  heading: string,
-  accent: string | null | undefined,
-): AccentParts | null {
-  const phrase = stegaClean(accent)?.trim();
-  if (!phrase) return null;
-  const plain = stegaClean(heading);
-  const index = plain.indexOf(phrase);
-  if (index === -1) return null;
-  return {
-    before: plain.slice(0, index),
-    accent: phrase,
-    after: plain.slice(index + phrase.length),
-  };
 }
 
 function isGalleryItem(entry: unknown): entry is GalleryItemContent {

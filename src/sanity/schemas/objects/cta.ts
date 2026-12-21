@@ -17,11 +17,12 @@ export const cta = defineType({
       name: "href",
       title: "URL or path",
       type: "string",
-      description: "Internal path (/contact/) or absolute URL (https://…).",
+      description:
+        "Internal path (/contact/), absolute URL (https://…), or a section on the same page (#collection).",
       validation: (rule) =>
         rule.required().custom((value) => {
           if (!isValidHref(typeof value === "string" ? value : null)) {
-            return "Enter a valid path (/contact/) or absolute URL.";
+            return "Enter a valid path (/contact/), absolute URL or same-page section (#collection).";
           }
           return true;
         }),
