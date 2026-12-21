@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { stegaClean } from "next-sanity";
 
 import {
   listEquipmentSlugsForStaticParams,
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const { item } = data;
-  const path = item.seo?.canonicalPath?.trim() || equipmentPathFromSlug(item.slug);
+  const path = stegaClean(item.seo?.canonicalPath)?.trim() || equipmentPathFromSlug(item.slug);
   const ogImage =
     item.seo?.ogImage?.publicUrl || resolveMediaRef(item.mainImage)?.url || null;
 

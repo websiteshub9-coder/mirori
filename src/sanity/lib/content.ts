@@ -150,7 +150,7 @@ export async function getEquipmentBySlug(slug: string, options: ContentFetchMode
     query: equipmentBySlugQuery,
     params: { slug },
     preview,
-    tags: [contentTags.equipment, `equipment:${slug}`],
+    tags: [contentTags.equipment, `equipment:${slug}`, contentTags.services],
   });
 }
 
@@ -307,7 +307,7 @@ export async function getAboutPage(options: ContentFetchMode = {}) {
   return sanityFetch<AboutPageContent>({
     query: aboutPageQuery,
     preview,
-    tags: [contentTags.about],
+    tags: [contentTags.about, contentTags.services, contentTags.gallery],
   });
 }
 

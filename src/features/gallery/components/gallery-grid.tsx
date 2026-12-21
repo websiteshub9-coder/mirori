@@ -59,7 +59,7 @@ export function GalleryGrid({
 
   return (
     <div className="mirori-masonry-shell">
-      <ul className="mirori-masonry mirori-gallery-fade">
+      <ul className="mirori-masonry mirori-results-fade">
         {items.map((item, index) => {
           const layout = galleryCardLayout(item, index);
           return (

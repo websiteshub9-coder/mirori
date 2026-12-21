@@ -8,21 +8,18 @@ export function EquipmentSpecifications({ items }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="py-10">
-      <h2 className="font-serif text-2xl text-navy-900 sm:text-3xl">Specifications</h2>
-      <dl className="mt-6 divide-y divide-navy-900/10 border-y border-navy-900/10">
-        {items.map((item) => (
-          <div
-            key={`${item.label}-${item.value}`}
-            className="grid gap-1 py-4 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-6"
-          >
-            <dt className="text-sm font-medium tracking-wide text-navy-900 uppercase">
+    <div className="rounded-[1.25rem] border border-subtle-border bg-soft-white p-6">
+      <h2 className="font-serif text-xl text-navy-text">Specifications</h2>
+      <dl className="mt-4 divide-y divide-subtle-border/80">
+        {items.map((item, index) => (
+          <div key={`${item.label}-${index}`} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3">
+            <dt className="font-sans text-xs font-semibold tracking-[0.12em] text-secondary-text uppercase">
               {item.label}
             </dt>
-            <dd className="text-base text-muted">{item.value}</dd>
+            <dd className="font-sans text-sm text-navy-text">{item.value}</dd>
           </div>
         ))}
       </dl>
-    </section>
+    </div>
   );
 }

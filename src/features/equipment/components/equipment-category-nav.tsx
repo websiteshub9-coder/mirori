@@ -1,75 +1,33 @@
 "use client";
 
-import { cn } from "@/lib/utils/cn";
+import { FilterChips } from "@/components/ui/filter-chips";
 import type { EquipmentCategorySummary } from "@/types/content";
 
 type Props = {
-  categories: EquipmentCategorySummary[];
+  categories: Array<EquipmentCategorySummary & { count?: number }>;
   selectedSlug: string | null;
   onSelect: (slug: string | null) => void;
+  /** Total items, shown on the “All items” filter. */
+  totalCount?: number;
 };
 
-export function EquipmentCategoryNavigation({
-  categories,
-  selectedSlug,
-  onSelect,
-}: Props) {
+export function EquipmentCategoryNavigation({ categories, selectedSlug, onSelect, totalCount }: Props) {
   if (categories.length === 0) return null;
 
-  const selected = categories.find((category) => category.slug === selectedSlug);
-
   return (
-    <div className="space-y-4">
-      <div
-        role="tablist"
-        aria-label="Equipment categories"
-        className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <CategoryChip
-          label="All items"
-          selected={selectedSlug === null}
-          onClick={() => onSelect(null)}
-        />
-        {categories.map((category) => (
-          <CategoryChip
-            key={category._id}
-            label={category.title}
-            selected={selectedSlug === category.slug}
-            onClick={() => onSelect(category.slug)}
-          />
-        ))}
-      </div>
-      {selected?.description ? (
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">{selected.description}</p>
-      ) : null}
-    </div>
-  );
-}
-
-function CategoryChip({
-  label,
-  selected,
-  onClick,
-}: {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onClick={onClick}
-      className={cn(
-        "shrink-0 rounded-md px-4 py-2 text-sm font-medium tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
-        selected
-          ? "bg-neon text-white ring-1 ring-neon"
-          : "bg-white text-navy-900 ring-1 ring-navy-900/10 hover:ring-neon/40",
-      )}
-    >
-      {label}
-      {selected ? <span className="sr-only"> (selected)</span> : null}
-    </button>
+    <FilterChips
+      label="Filter equipment by category"
+      countNoun="items"
+      selected={selectedSlug}
+      onSelect={onSelect}
+      options={[
+        { value: null, label: "All items", count: totalCount },
+        ...categories.map((category) => ({
+          value: category.slug,
+          label: category.title,
+          count: category.count,
+        })),
+      ]}
+    />
   );
 }

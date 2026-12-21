@@ -6,10 +6,11 @@ import { ExperienceIcon } from "./experience-icon";
 
 type Props = {
   heading?: string | null;
+  description?: string | null;
   steps: StepItemContent[];
 };
 
-export function ExperienceSteps({ heading, steps }: Props) {
+export function ExperienceSteps({ heading, description, steps }: Props) {
   const items = steps.filter((step) => step?.title?.trim());
   if (items.length === 0) return null;
 
@@ -32,6 +33,11 @@ export function ExperienceSteps({ heading, steps }: Props) {
           >
             {heading?.trim() || "How it works"}
           </h2>
+          {description?.trim() ? (
+            <p className="mx-auto mt-4 max-w-2xl font-sans text-base leading-relaxed text-secondary-text sm:text-lg">
+              {description}
+            </p>
+          ) : null}
         </Reveal>
 
         <ol

@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { accentWithin } from "../../lib/accent-validation";
 import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
 
 /**
@@ -34,6 +35,7 @@ export const aboutPage = defineType({
       title: "Eyebrow",
       type: "string",
       group: "hero",
+      description: "Short label above the main heading, e.g. “Our story”.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -41,7 +43,17 @@ export const aboutPage = defineType({
       title: "Heading",
       type: "string",
       group: "hero",
+      description: "The page’s main heading (H1).",
       validation: (rule) => rule.max(120),
+    }),
+    defineField({
+      name: "headingAccent",
+      title: "Heading accent",
+      type: "string",
+      group: "hero",
+      description:
+        "Optional. Words copied exactly from the heading to show in the italic brand gradient, e.g. “crafted with care”.",
+      validation: (rule) => rule.max(60).custom(accentWithin("heading", "heading")),
     }),
     defineField({
       name: "intro",
@@ -49,6 +61,7 @@ export const aboutPage = defineType({
       type: "text",
       rows: 4,
       group: "hero",
+      description: "One or two sentences under the heading.",
       validation: (rule) => rule.max(500),
     }),
     defineField({
@@ -56,7 +69,8 @@ export const aboutPage = defineType({
       title: "Hero image",
       type: "mediaRef",
       group: "hero",
-      description: "Optional. When uploaded, add descriptive alt text.",
+      description:
+        "Large image beside the heading. Landscape and portrait both work; set the hotspot on the subject and describe the photo in the alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
@@ -64,20 +78,30 @@ export const aboutPage = defineType({
       title: "Secondary image",
       type: "mediaRef",
       group: "hero",
-      description: "Optional. When uploaded, add descriptive alt text.",
+      description: "Optional. Not currently displayed; kept for existing content.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "cta",
-      title: "Primary CTA",
+      title: "Primary button",
       type: "cta",
       group: "hero",
+      description: "Usually links to /contact/.",
     }),
     defineField({
       name: "secondaryCta",
-      title: "Secondary CTA",
+      title: "Secondary button",
       type: "cta",
       group: "hero",
+      description: "Optional text link beside the primary button, e.g. to /gallery/.",
+    }),
+    defineField({
+      name: "storyEyebrow",
+      title: "Story eyebrow",
+      type: "string",
+      group: "story",
+      description: "Optional short label above the story heading.",
+      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: "storyHeading",
@@ -91,14 +115,15 @@ export const aboutPage = defineType({
       title: "Company story",
       type: "richText",
       group: "story",
-      description: "Draft until Mirori approves. Do not invent founding dates or claims.",
+      description:
+        "Paragraphs, headings, lists and links are supported. Use Mirori-approved wording; do not invent founding dates or claims.",
     }),
     defineField({
       name: "storyMedia",
-      title: "Story supporting image",
+      title: "Story image",
       type: "mediaRef",
       group: "story",
-      description: "Optional. When uploaded, add descriptive alt text.",
+      description: "Shown beside the story. Portrait photos work best; add descriptive alt text.",
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
@@ -107,13 +132,15 @@ export const aboutPage = defineType({
       type: "text",
       rows: 3,
       group: "story",
+      description: "Optional pull quote shown above the story text.",
       validation: (rule) => rule.max(300),
     }),
     defineField({
       name: "missionHeading",
-      title: "Mission heading",
+      title: "Mission label",
       type: "string",
       group: "mission",
+      description: "Defaults to “Mission”.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -122,13 +149,15 @@ export const aboutPage = defineType({
       type: "text",
       rows: 4,
       group: "mission",
+      description: "Leave empty to hide the mission card.",
       validation: (rule) => rule.max(500),
     }),
     defineField({
       name: "visionHeading",
-      title: "Vision heading",
+      title: "Vision label",
       type: "string",
       group: "mission",
+      description: "Defaults to “Vision”.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -137,14 +166,33 @@ export const aboutPage = defineType({
       type: "text",
       rows: 4,
       group: "mission",
+      description: "Leave empty to hide the vision card.",
       validation: (rule) => rule.max(500),
+    }),
+    defineField({
+      name: "valuesHeading",
+      title: "Values heading",
+      type: "string",
+      group: "mission",
+      description: "Defaults to “Our values”.",
+      validation: (rule) => rule.max(120),
+    }),
+    defineField({
+      name: "valuesDescription",
+      title: "Values introduction",
+      type: "text",
+      rows: 2,
+      group: "mission",
+      validation: (rule) => rule.max(300),
     }),
     defineField({
       name: "values",
       title: "Values",
       type: "array",
       group: "mission",
+      description: "Drag to reorder. Each value can have an optional icon.",
       of: [defineArrayMember({ type: "valueItem" })],
+      validation: (rule) => rule.max(8),
     }),
     defineField({
       name: "approachHeading",
@@ -166,7 +214,9 @@ export const aboutPage = defineType({
       title: "How Mirori works",
       type: "array",
       group: "approach",
+      description: "Drag to reorder. Steps are numbered in list order unless a step number is set.",
       of: [defineArrayMember({ type: "stepItem" })],
+      validation: (rule) => rule.max(6),
     }),
     defineField({
       name: "teamHeading",
@@ -181,7 +231,8 @@ export const aboutPage = defineType({
       type: "array",
       group: "team",
       of: [defineArrayMember({ type: "teamMember" })],
-      description: "Optional. Only add real team members with approved photos.",
+      description:
+        "Optional; the section stays hidden while this is empty. Only add real Mirori team members with approved photos.",
     }),
     defineField({
       name: "servicesHeading",
@@ -204,7 +255,8 @@ export const aboutPage = defineType({
       type: "array",
       group: "relations",
       of: [defineArrayMember({ type: "reference", to: [{ type: "service" }] })],
-      description: "Reference existing service documents — do not duplicate copy.",
+      description: "Choose existing service pages; drag to reorder. Hidden when empty.",
+      validation: (rule) => rule.unique().max(4),
     }),
     defineField({
       name: "galleryHeading",
@@ -214,17 +266,34 @@ export const aboutPage = defineType({
       validation: (rule) => rule.max(120),
     }),
     defineField({
+      name: "galleryDescription",
+      title: "Selected work introduction",
+      type: "text",
+      rows: 2,
+      group: "relations",
+      validation: (rule) => rule.max(300),
+    }),
+    defineField({
       name: "featuredGallery",
       title: "Selected gallery items",
       type: "array",
       group: "relations",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "galleryItem" }] })],
+      description: "Up to four approved gallery photos, linking to the full gallery. Hidden when empty.",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "galleryItem" }],
+          options: { filter: 'approvalStatus == "approved"', disableNew: true },
+        }),
+      ],
+      validation: (rule) => rule.unique().max(4),
     }),
     defineField({
       name: "closingHeading",
       title: "Closing heading",
       type: "string",
       group: "cta",
+      description: "Leave empty to hide the closing banner.",
       validation: (rule) => rule.max(120),
     }),
     defineField({
@@ -237,13 +306,14 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "closingCta",
-      title: "Closing primary CTA",
+      title: "Closing primary button",
       type: "cta",
       group: "cta",
+      description: "Defaults to the hero’s primary button, then to /contact/.",
     }),
     defineField({
       name: "closingSecondaryCta",
-      title: "Closing secondary CTA",
+      title: "Closing secondary button",
       type: "cta",
       group: "cta",
     }),
@@ -263,9 +333,9 @@ export const aboutPage = defineType({
     }),
   ],
   preview: {
-    select: { title: "heading" },
-    prepare({ title }) {
-      return { title: title || "About Page" };
+    select: { title: "heading", media: "heroMedia.sanityImage" },
+    prepare({ title, media }) {
+      return { title: title || "About Page", media };
     },
   },
 });

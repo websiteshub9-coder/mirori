@@ -8,10 +8,12 @@ type Props = {
   heading: string;
   description?: string | null;
   cta?: CtaContent | null;
+  /** Optional outlined button beside the primary one. */
+  secondaryCta?: CtaContent | null;
 };
 
-/** Navy closing banner with brand glows and a single primary enquiry button. */
-export function ClosingCtaBanner({ idPrefix, heading, description, cta }: Props) {
+/** Navy closing banner with brand glows, a primary enquiry button and an optional secondary one. */
+export function ClosingCtaBanner({ idPrefix, heading, description, cta, secondaryCta }: Props) {
   const headingId = `${idPrefix}-closing-heading`;
   const waveId = `${idPrefix}-closing-wave`;
 
@@ -56,13 +58,22 @@ export function ClosingCtaBanner({ idPrefix, heading, description, cta }: Props)
               {description}
             </p>
           ) : null}
-          {cta ? (
-            <div className="mt-8 flex justify-center">
-              <ButtonLink
-                cta={{ ...cta, style: "primary" }}
-                tone="onDark"
-                className="mirori-velvet-cta min-h-12 px-8"
-              />
+          {cta || secondaryCta ? (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {cta ? (
+                <ButtonLink
+                  cta={{ ...cta, style: "primary" }}
+                  tone="onDark"
+                  className="mirori-velvet-cta min-h-12 px-8"
+                />
+              ) : null}
+              {secondaryCta ? (
+                <ButtonLink
+                  cta={{ ...secondaryCta, style: "secondary" }}
+                  tone="onDark"
+                  className="min-h-12 px-7"
+                />
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { stegaClean } from "next-sanity";
 
 import { AboutPageTemplate } from "@/features/about/templates/about-page-template";
 import { loadAboutPageData } from "@/features/about/load-about";
@@ -11,7 +12,7 @@ export const instant = false;
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadAboutPageData();
   const page = data.page;
-  const path = page.seo?.canonicalPath?.trim() || proposedRoutes.about;
+  const path = stegaClean(page.seo?.canonicalPath)?.trim() || proposedRoutes.about;
   const ogImage =
     page.seo?.ogImage?.publicUrl ||
     resolveMediaRef(page.heroMedia)?.url ||

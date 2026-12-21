@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { EXPERIENCE_ICON_OPTIONS } from "./experienceIconOptions";
+
 export const valueItem = defineType({
   name: "valueItem",
   title: "Value",
@@ -17,6 +19,13 @@ export const valueItem = defineType({
       type: "text",
       rows: 3,
       validation: (rule) => rule.max(400),
+    }),
+    defineField({
+      name: "iconKey",
+      title: "Icon",
+      type: "string",
+      description: "Optional line icon shown above the value. A sparkle is used when empty.",
+      options: { list: [...EXPERIENCE_ICON_OPTIONS] },
     }),
   ],
   preview: {

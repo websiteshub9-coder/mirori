@@ -17,8 +17,8 @@ export function matchesEquipmentSearch(
   item: EquipmentCardContent,
   query: string,
 ): boolean {
-  const q = normalize(query);
-  if (!q) return true;
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return true;
 
   const haystack = [
     item.title,
@@ -31,7 +31,7 @@ export function matchesEquipmentSearch(
     .map((part) => normalize(String(part)))
     .join(" ");
 
-  return haystack.includes(q);
+  return terms.every((term) => haystack.includes(term));
 }
 
 export function filterEquipmentByCategory(

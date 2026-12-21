@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 import { CmsImage } from "@/components/media/cms-image";
+import { hotspotObjectPosition } from "@/lib/content/service-panel";
 import { cn } from "@/lib/utils/cn";
+import { resolveMediaRef } from "@/sanity/lib/media";
 import type { MediaRefContent } from "@/types/content";
 
 type Props = {
@@ -12,85 +14,118 @@ type Props = {
   title: string;
 };
 
+const MAIN_SIZES = "(max-width: 1023px) calc(100vw - 3rem), (max-width: 1440px) 52vw, 740px";
+
+const ARROW_BUTTON =
+  "absolute top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-text shadow-[var(--shadow-soft)] ring-1 ring-navy-950/10 transition-[background-color,transform] duration-[var(--motion-fast)] hover:scale-105 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon motion-reduce:hover:scale-100";
+
 export function EquipmentGallery({ mainImage, additionalImages, title }: Props) {
   const images = [mainImage, ...(additionalImages ?? [])].filter(
-    (media): media is MediaRefContent => Boolean(media),
+    (media): media is MediaRefContent => {
+      const resolved = media ? resolveMediaRef(media) : null;
+      return Boolean(resolved && resolved.mediaType !== "video");
+    },
   );
-  const labelId = useId();
   const [active, setActive] = useState(0);
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-[1.25rem] bg-navy-800 text-sm text-white/75">
-        Image coming soon
+      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-[1.5rem] bg-gradient-to-br from-pale-blue via-white to-soft-white ring-1 ring-subtle-border">
+        <svg viewBox="0 0 24 24" aria-hidden className="h-10 w-10 text-neon/70" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+          <path d="M12 3.5l8 4v9l-8 4-8-4v-9z" />
+          <path d="M4 7.5l8 4 8-4M12 11.5v9" />
+        </svg>
+        <p className="font-sans text-xs font-semibold tracking-[0.16em] text-secondary-text uppercase">
+          Image coming soon
+        </p>
       </div>
     );
   }
 
-  const current = images[Math.min(active, images.length - 1)]!;
+  const index = Math.min(active, images.length - 1);
+  const current = images[index]!;
   const caption = current.r2?.caption?.trim() || null;
+  const multiple = images.length > 1;
 
   function go(delta: number) {
-    setActive((index) => (index + delta + images.length) % images.length);
+    setActive((value) => (value + delta + images.length) % images.length);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!multiple) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      go(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      go(1);
+    }
   }
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden rounded-[1.25rem] bg-navy-800 shadow-[var(--shadow-elevated)] ring-1 ring-navy-950/10">
+      <div
+        role={multiple ? "group" : undefined}
+        aria-roledescription={multiple ? "carousel" : undefined}
+        aria-label={multiple ? `${title} images` : undefined}
+        onKeyDown={onKeyDown}
+        className="relative overflow-hidden rounded-[1.5rem] bg-pale-blue shadow-[var(--shadow-elevated)] ring-1 ring-navy-950/10"
+      >
         <CmsImage
+          key={index}
           media={current}
           fill
-          priority
-          alt={current.r2?.altText || title}
-          className="aspect-[4/3] w-full"
-          sizes="(max-width: 1024px) 100vw, 48vw"
+          priority={index === 0}
+          quality={90}
+          alt={resolveMediaRef(current)?.alt?.trim() ? undefined : title}
+          className="mirori-results-fade aspect-[4/3] w-full"
+          imageStyle={{ objectPosition: hotspotObjectPosition(current) }}
+          sizes={MAIN_SIZES}
         />
-        {images.length > 1 ? (
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-navy-950/70 to-transparent p-3">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-white ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
-              aria-label="Previous image"
-            >
-              Previous
+        {multiple ? (
+          <>
+            <button type="button" onClick={() => go(-1)} aria-label="Previous image" className={cn(ARROW_BUTTON, "left-3")}>
+              <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="m15 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
-            <p id={labelId} className="text-xs text-white/80" aria-live="polite">
-              Image {active + 1} of {images.length}
+            <button type="button" onClick={() => go(1)} aria-label="Next image" className={cn(ARROW_BUTTON, "right-3")}>
+              <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <p
+              aria-live="polite"
+              className="absolute right-3 bottom-3 rounded-full bg-navy-950/70 px-3 py-1 font-sans text-xs font-medium text-white"
+            >
+              Image {index + 1} of {images.length}
             </p>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              className="rounded-md bg-navy-900/70 px-3 py-2 text-sm text-white ring-1 ring-white/15 hover:bg-navy-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
-              aria-label="Next image"
-            >
-              Next
-            </button>
-          </div>
+          </>
         ) : null}
       </div>
 
-      {caption ? <p className="text-sm text-muted">{caption}</p> : null}
+      {caption ? <p className="font-sans text-sm text-muted">{caption}</p> : null}
 
-      {images.length > 1 ? (
-        <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Image thumbnails">
-          {images.map((media, index) => (
-            <li key={`${index}-${media.r2?.objectKey ?? media.source}`}>
+      {multiple ? (
+        <ul className="flex gap-3 overflow-x-auto p-1" aria-label="Image thumbnails">
+          {images.map((media, thumbIndex) => (
+            <li key={`${thumbIndex}-${media.r2?.objectKey ?? media.source}`}>
               <button
                 type="button"
-                onClick={() => setActive(index)}
-                aria-pressed={index === active}
-                aria-label={`Show image ${index + 1}`}
+                onClick={() => setActive(thumbIndex)}
+                aria-pressed={thumbIndex === index}
+                aria-label={`Show image ${thumbIndex + 1} of ${images.length}`}
                 className={cn(
-                  "relative h-16 w-20 overflow-hidden rounded-md ring-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
-                  index === active ? "ring-neon" : "ring-transparent hover:ring-navy-900/20",
+                  "relative block h-16 w-20 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-soft-white transition-[box-shadow,opacity] duration-[var(--motion-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon sm:h-20 sm:w-24",
+                  thumbIndex === index ? "ring-neon" : "opacity-75 ring-transparent hover:opacity-100",
                 )}
               >
                 <CmsImage
                   media={media}
                   fill
                   className="h-full w-full"
-                  sizes="80px"
+                  imageStyle={{ objectPosition: hotspotObjectPosition(media) }}
+                  sizes="96px"
                   alt=""
                 />
               </button>

@@ -186,12 +186,12 @@ body {
   animation: mirori-page-enter var(--motion-fast) var(--motion-ease) both;
 }
 
-/* Gallery: soft image entrance in the hero, and a fade when the category filter changes */
-.mirori-gallery-hero-media {
-  animation: mirori-gallery-hero-media var(--motion-slow) var(--motion-ease) 80ms both;
+/* Editorial page heroes: soft image entrance; filtered results fade in when a filter changes */
+.mirori-editorial-hero-media {
+  animation: mirori-editorial-hero-media var(--motion-slow) var(--motion-ease) 80ms both;
 }
 
-.mirori-gallery-fade {
+.mirori-results-fade {
   animation: mirori-lightbox-media-fade var(--motion-normal) var(--motion-ease) both;
 }
 
@@ -240,7 +240,7 @@ body {
 }
 
 /* Transform only: the hero photo is the LCP element, so it must never start transparent. */
-@keyframes mirori-gallery-hero-media {
+@keyframes mirori-editorial-hero-media {
   from {
     transform: translateY(0.75rem) scale(0.985);
   }
@@ -285,8 +285,8 @@ body {
   .mirori-gallery-lightbox[open] .mirori-gallery-lightbox-card,
   .mirori-gallery-lightbox-media > *,
   .mirori-page-enter,
-  .mirori-gallery-hero-media,
-  .mirori-gallery-fade {
+  .mirori-editorial-hero-media,
+  .mirori-results-fade {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

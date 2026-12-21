@@ -1,4 +1,5 @@
 import { draftMode } from "next/headers";
+import { stegaClean } from "next-sanity";
 
 import {
   getEquipment,
@@ -14,6 +15,12 @@ import {
   getDevEquipmentBySlug,
   shouldUseDevFixtures,
 } from "@/sanity/fixtures/development";
+import {
+  equipmentCategoriesWithCounts,
+  normalizeEquipmentCategory,
+  normalizeEquipmentItem,
+  type EquipmentCategoryWithCount,
+} from "@/features/equipment/lib/catalogue-page";
 import { sanityFetch } from "@/sanity/client";
 import { contentTags, equipmentSlugsQuery } from "@/sanity/queries";
 import type {
@@ -26,7 +33,8 @@ import type {
 export type EquipmentCatalogueData = {
   page: EquipmentCataloguePageContent;
   items: EquipmentCardContent[];
-  categories: EquipmentCategorySummary[];
+  /** Visible categories that contain items, with item counts. */
+  categories: EquipmentCategoryWithCount[];
   usingFixtures: boolean;
 };
 
@@ -57,6 +65,15 @@ export async function loadEquipmentCatalogueData(): Promise<EquipmentCatalogueDa
     page || (items && items.length > 0) || (categories && categories.length > 0),
   );
 
+  const resolvedItems: EquipmentCardContent[] = (
+    items?.length ? items : usingFixtures ? devEquipmentFixture : []
+  )
+    .filter((item) => Boolean(item?.slug))
+    .map(normalizeEquipmentItem);
+  const resolvedCategories: EquipmentCategorySummary[] = (
+    categories?.length ? categories : usingFixtures ? devEquipmentCategoriesFixture : []
+  ).map(normalizeEquipmentCategory);
+
   return {
     page: page ?? (usingFixtures ? devEquipmentCataloguePageFixture : {
       heading: "Equipment & Supplies",
@@ -67,12 +84,8 @@ export async function loadEquipmentCatalogueData(): Promise<EquipmentCatalogueDa
         style: "primary",
       },
     }),
-    items: items?.length ? items : usingFixtures ? devEquipmentFixture : [],
-    categories: categories?.length
-      ? categories
-      : usingFixtures
-        ? devEquipmentCategoriesFixture
-        : [],
+    items: resolvedItems,
+    categories: equipmentCategoriesWithCounts(resolvedCategories, resolvedItems),
     usingFixtures: usingFixtures && !sanityPresent && !isSanityConfigured(),
   };
 }
@@ -91,11 +104,24 @@ export async function loadEquipmentDetailData(
 
   if (!item) return null;
 
-  // Never relate an item to itself.
+  item = normalizeEquipmentItem(item);
+  // Never relate an item to itself; drop unresolved (unpublished or unavailable) references.
   if (item.relatedEquipment?.length) {
+    const currentSlug = item.slug;
     item = {
       ...item,
-      relatedEquipment: item.relatedEquipment.filter((related) => related.slug !== item!.slug),
+      relatedEquipment: item.relatedEquipment
+        .filter((related) => Boolean(related?.slug))
+        .map(normalizeEquipmentItem)
+        .filter((related) => related.slug !== currentSlug && related.availability !== "unavailable"),
+    };
+  }
+  if (item.relatedServices?.length) {
+    item = {
+      ...item,
+      relatedServices: item.relatedServices
+        .filter((service) => Boolean(service?.slug))
+        .map((service) => ({ ...service, slug: stegaClean(service.slug) })),
     };
   }
 

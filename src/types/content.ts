@@ -269,9 +269,21 @@ export type EquipmentCataloguePageContent = {
   title?: string | null;
   eyebrow?: string | null;
   heading?: string | null;
+  headingAccent?: string | null;
   introduction?: string | null;
   heroMedia?: MediaRefContent | null;
   cta?: CtaContent | null;
+  secondaryCta?: CtaContent | null;
+  highlightsHeading?: string | null;
+  highlights?: FeatureItemContent[] | null;
+  catalogueEyebrow?: string | null;
+  catalogueHeading?: string | null;
+  catalogueDescription?: string | null;
+  searchPlaceholder?: string | null;
+  emptyStateMessage?: string | null;
+  closingHeading?: string | null;
+  closingDescription?: string | null;
+  closingCta?: CtaContent | null;
   seo?: SeoContent | null;
 };
 
@@ -490,6 +502,7 @@ export type HomepageContent = {
 export type ValueItemContent = {
   title: string;
   description?: string | null;
+  iconKey?: string | null;
 };
 
 export type TeamMemberContent = {
@@ -503,11 +516,13 @@ export type AboutPageContent = {
   title?: string | null;
   eyebrow?: string | null;
   heading?: string | null;
+  headingAccent?: string | null;
   intro?: string | null;
   heroMedia?: MediaRefContent | null;
   secondaryMedia?: MediaRefContent | null;
   cta?: CtaContent | null;
   secondaryCta?: CtaContent | null;
+  storyEyebrow?: string | null;
   storyHeading?: string | null;
   brandStory?: unknown;
   storyMedia?: MediaRefContent | null;
@@ -516,6 +531,8 @@ export type AboutPageContent = {
   mission?: string | null;
   visionHeading?: string | null;
   vision?: string | null;
+  valuesHeading?: string | null;
+  valuesDescription?: string | null;
   values?: ValueItemContent[] | null;
   approachHeading?: string | null;
   approachDescription?: string | null;
@@ -526,7 +543,8 @@ export type AboutPageContent = {
   servicesDescription?: string | null;
   featuredServices?: ServiceCardContent[] | null;
   galleryHeading?: string | null;
-  featuredGallery?: GalleryItemContent[] | null;
+  galleryDescription?: string | null;
+  featuredGallery?: Array<GalleryItemContent | null> | null;
   closingHeading?: string | null;
   closingDescription?: string | null;
   closingCta?: CtaContent | null;

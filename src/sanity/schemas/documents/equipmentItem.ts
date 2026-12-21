@@ -41,6 +41,7 @@ export const equipmentItem = defineType({
       type: "text",
       rows: 3,
       group: "content",
+      description: "Shown on catalogue cards and under the detail page heading (two or three lines).",
       validation: (rule) => rule.max(240),
     }),
     defineField({
@@ -56,6 +57,7 @@ export const equipmentItem = defineType({
       title: "Detailed description",
       type: "richText",
       group: "content",
+      description: "Overview on the detail page. Paragraphs, headings, lists and links are supported.",
     }),
     defineField({
       name: "category",
@@ -127,6 +129,7 @@ export const equipmentItem = defineType({
       title: "Featured",
       type: "boolean",
       group: "content",
+      description: "Featured items show a badge and appear first when sorting by “Featured first”.",
       initialValue: false,
     }),
     defineField({
@@ -134,6 +137,7 @@ export const equipmentItem = defineType({
       title: "Display order",
       type: "number",
       group: "content",
+      description: "Lower numbers appear first within featured and non-featured items.",
       initialValue: 0,
       validation: (rule) => rule.integer(),
     }),
@@ -142,6 +146,7 @@ export const equipmentItem = defineType({
       title: "Key features",
       type: "array",
       group: "details",
+      description: "Drag to reorder. Only list features Mirori has confirmed.",
       of: [defineArrayMember({ type: "featureItem" })],
     }),
     defineField({
@@ -149,6 +154,7 @@ export const equipmentItem = defineType({
       title: "Specifications",
       type: "array",
       group: "details",
+      description: "Label and value pairs, e.g. Power: 240V. Drag to reorder.",
       of: [defineArrayMember({ type: "specificationItem" })],
     }),
     defineField({
@@ -201,6 +207,7 @@ export const equipmentItem = defineType({
       title: "Additional images",
       type: "array",
       group: "media",
+      description: "Optional extra photos for the detail page gallery. Drag to reorder.",
       of: [
         defineArrayMember({
           type: "mediaRef",
@@ -213,8 +220,21 @@ export const equipmentItem = defineType({
       title: "Related equipment",
       type: "array",
       group: "relations",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "equipmentItem" }] })],
-      validation: (rule) => rule.max(6),
+      description: "Up to six other items shown at the bottom of the detail page.",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "equipmentItem" }],
+          options: {
+            filter: ({ document }) => ({
+              filter: "_id != $id",
+              params: { id: String(document._id ?? "").replace(/^drafts\./, "") },
+            }),
+            disableNew: true,
+          },
+        }),
+      ],
+      validation: (rule) => rule.unique().max(6),
     }),
     defineField({
       name: "relatedServices",
@@ -245,11 +265,13 @@ export const equipmentItem = defineType({
       title: "title",
       subtitle: "category.title",
       availability: "availability",
+      media: "mainImage.sanityImage",
     },
-    prepare({ title, subtitle, availability }) {
+    prepare({ title, subtitle, availability, media }) {
       return {
         title: title || "Equipment",
         subtitle: [subtitle, availability].filter(Boolean).join(" · "),
+        media,
       };
     },
   },
