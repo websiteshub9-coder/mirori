@@ -30,6 +30,7 @@ describe("schema inventory", () => {
       "blogPost",
       "blogCategory",
       "legalPage",
+      "offer",
     ]) {
       expect(names).toContain(required);
     }

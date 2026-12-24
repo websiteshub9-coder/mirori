@@ -93,6 +93,7 @@ export const structure: StructureResolver = (S) =>
               singlePage(S, "blogIndexPage", "Blog page text"),
             ]),
         ),
+      S.documentTypeListItem("offer").title("Offers"),
       S.listItem()
         .title("Reviews")
         .id("reviews")

@@ -30,6 +30,7 @@ const TYPE_TAG_MAP: Record<string, string[]> = {
     contentTags.about,
     contentTags.locations,
     contentTags.blog,
+    contentTags.offers,
   ],
   equipmentItem: [contentTags.equipment, contentTags.homepage, contentTags.services],
   equipmentCategory: [
@@ -66,6 +67,7 @@ const TYPE_TAG_MAP: Record<string, string[]> = {
   blogCategory: [contentTags.blog],
   locationPage: [contentTags.locations],
   legalPage: [contentTags.legal],
+  offer: [contentTags.offers],
 };
 
 /** Content types the website shows. Uploads and system documents are not in the list. */
@@ -85,6 +87,7 @@ const TYPE_PATH_MAP: Record<string, string[]> = {
   galleryCategory: [proposedRoutes.gallery, proposedRoutes.home],
   equipmentCataloguePage: [proposedRoutes.equipment],
   blogIndexPage: [proposedRoutes.blog],
+  offer: [proposedRoutes.offers],
   siteSettings: [proposedRoutes.home],
   navigation: [proposedRoutes.home],
   footer: [proposedRoutes.home],

@@ -48,7 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("blog.published and gallery.published", () => {
+describe("published content events", () => {
   it("sends one event with the public address when an article is first published", async () => {
     expect((await notify({ _type: "blogPost", _id: "post-1" })).status).toBe(200);
     const event = JSON.parse(fetchMock.mock.calls[0]![1].body);
@@ -78,6 +78,14 @@ describe("blog.published and gallery.published", () => {
     const event = JSON.parse(fetchMock.mock.calls[0]![1].body);
     expect(event.type).toBe("gallery.published");
     expect(event.data.url).toMatch(/\/gallery$/);
+  });
+
+  it("sends an event when an offer is first published", async () => {
+    read.mockResolvedValue({ ...post, _id: "o", _type: "offer", slug: "weekday" });
+    await notify({ _type: "offer", _id: "o" });
+    const event = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(event.type).toBe("offer.published");
+    expect(event.data.url).toMatch(/\/offers#weekday$/);
   });
 
   it("sends nothing for unapproved content or while the site is a client preview", async () => {

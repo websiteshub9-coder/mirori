@@ -11,6 +11,7 @@ import { listServiceSlugsForStaticParams } from "@/features/services/load-servic
 import { legalPathFromSlug } from "@/features/legal/legal-paths";
 import { listLegalSlugs } from "@/features/legal/load-legal";
 import { proposedRoutes } from "@/config/routes";
+import { getCurrentOffers } from "@/sanity/lib/content";
 import { absoluteUrl } from "@/config/site";
 import { equipmentPathFromSlug, servicePathFromSlug } from "@/lib/content/service-paths";
 
@@ -18,12 +19,13 @@ import { equipmentPathFromSlug, servicePathFromSlug } from "@/lib/content/servic
  * Expand as CMS pages ship; reconcile with WordPress URLs in migration.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [serviceSlugs, equipmentSlugs, blogSlugs, locationSlugs, legalSlugs] = await Promise.all([
+  const [serviceSlugs, equipmentSlugs, blogSlugs, locationSlugs, legalSlugs, offers] = await Promise.all([
     listServiceSlugsForStaticParams(),
     listEquipmentSlugsForStaticParams(),
     listBlogSlugsForStaticParams(),
     listLocationSlugsForStaticParams(),
     listLegalSlugs(),
+    getCurrentOffers({ preview: false }).catch(() => null),
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -88,6 +90,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...(offers?.length
+      ? [{ url: absoluteUrl(proposedRoutes.offers), changeFrequency: "weekly" as const, priority: 0.7 }]
+      : []),
     ...serviceSlugs.filter(isPublicSlug).map((slug) => ({
       url: absoluteUrl(servicePathFromSlug(slug)),
       changeFrequency: "weekly" as const,

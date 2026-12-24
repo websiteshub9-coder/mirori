@@ -793,6 +793,60 @@ webhooks:
       responses:
         2XX:
           description: Accepted. A 5xx, 429 or timeout is retried once.
+  offerPublished:
+    post:
+      tags:
+      - Outgoing webhooks
+      summary: An offer that is running today was published
+      operationId: offer_published
+      security: []
+      parameters:
+      - name: X-Mirori-Event-Id
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Same as `id`.
+      - name: X-Mirori-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Seconds since 1970. Refuse anything older than five minutes.
+      - name: X-Mirori-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+        description: '`sha256=` and the hex HMAC-SHA256 of `timestamp + "." + raw body`, keyed with MIRORI_WEBHOOK_SECRET.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - id
+              - type
+              - version
+              - occurredAt
+              - data
+              properties:
+                id:
+                  type: string
+                  description: The same for every delivery of the same event. Ignore repeats.
+                type:
+                  const: offer.published
+                version:
+                  const: '1'
+                occurredAt:
+                  type: string
+                  format: date-time
+                data:
+                  $ref: '#/components/schemas/ContentPublished'
+      responses:
+        2XX:
+          description: Accepted. A 5xx, 429 or timeout is retried once.
 components:
   securitySchemes:
     integrationKey:
@@ -1376,6 +1430,7 @@ components:
           enum:
           - blogPost
           - galleryItem
+          - offer
         title:
           type: string
         slug:

@@ -6,7 +6,11 @@ import { applyRevalidation } from "@/lib/sanity/revalidate";
 import { isWebsiteContentType, planRevalidation } from "@/lib/sanity/revalidate-map";
 import { isValidApiKey } from "@/lib/security/api-key";
 import { runAfterResponse } from "@/lib/webhooks/after-response";
-import { dispatchContentPublished, isFirstPublication } from "@/lib/webhooks/content-published";
+import {
+  dispatchContentPublished,
+  isFirstPublication,
+  isShareableContentType,
+} from "@/lib/webhooks/content-published";
 import { dataset } from "@/sanity/env";
 
 type WebhookBody = {
@@ -91,8 +95,7 @@ export async function POST(request: NextRequest) {
 
   const plan = planRevalidation({ _type: type, slug: body.slug ?? undefined });
   applyRevalidation(plan);
-  const isShareable = type === "blogPost" || type === "galleryItem";
-  if (id && isShareable && isFirstPublication(operation, body.becamePublic)) {
+  if (id && isShareableContentType(type) && isFirstPublication(operation, body.becamePublic)) {
     runAfterResponse(() => dispatchContentPublished(id));
   }
   console.info("[sanity-webhook] refreshed", { type, operation, tags: plan.tags });

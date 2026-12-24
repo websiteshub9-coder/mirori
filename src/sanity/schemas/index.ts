@@ -16,6 +16,7 @@ import { homepage } from "./documents/homepage";
 import { legalPage } from "./documents/legalPage";
 import { locationPage } from "./documents/locationPage";
 import { navigation } from "./documents/navigation";
+import { offer } from "./documents/offer";
 import { reviewsPage } from "./documents/reviewsPage";
 import { service } from "./documents/service";
 import { siteSettings } from "./documents/siteSettings";
@@ -96,4 +97,5 @@ export const schemaTypes = [
   blogPost,
   blogCategory,
   legalPage,
+  offer,
 ];

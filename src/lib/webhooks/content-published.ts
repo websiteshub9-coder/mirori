@@ -9,6 +9,7 @@ import {
   getDestination,
   WEBHOOK_VERSION,
   type WebhookEnvelope,
+  type WebhookEventType,
   type WebhookResult,
 } from "@/lib/webhooks/deliver";
 import { getSanityClient } from "@/sanity/client";
@@ -44,17 +45,34 @@ const PUBLISHED_QUERY = /* groq */ `*[_id == $id && !(_id in path("drafts.**")) 
   "slug": slug.current,
   "isPublic": select(
     _type == "galleryItem" => approvalStatus == "approved",
-    _type == "blogPost" => defined(slug.current) && defined(publishedAt) && seo.noIndex != true
+    _type == "blogPost" => defined(slug.current) && defined(publishedAt) && seo.noIndex != true,
+    _type == "offer" => defined(slug.current) &&
+      (!defined(startDate) || startDate <= string::split(string(now()), "T")[0]) &&
+      (!defined(endDate) || endDate >= string::split(string(now()), "T")[0])
   ),
   "imageUrl": select(
     _type == "galleryItem" => coalesce(media.sanityImage.asset->url, posterImage.sanityImage.asset->url),
-    _type == "blogPost" => coalesce(seo.socialImage.asset->url, featuredImage.sanityImage.asset->url)
+    _type == "blogPost" => coalesce(seo.socialImage.asset->url, featuredImage.sanityImage.asset->url),
+    _type == "offer" => image.sanityImage.asset->url
   ),
   "imageAlt": select(
     _type == "galleryItem" => coalesce(altText, media.sanityImage.alt),
-    _type == "blogPost" => featuredImage.sanityImage.alt
+    _type == "blogPost" => featuredImage.sanityImage.alt,
+    _type == "offer" => image.sanityImage.alt
   )
 }`;
+
+/** The event for each content type, and the page a social post should link to. */
+const EVENTS: Record<string, { type: WebhookEventType; path: (slug: string | null) => string }> = {
+  blogPost: { type: "blog.published", path: (slug) => `/blog/${slug}` },
+  // Photos have no page of their own.
+  galleryItem: { type: "gallery.published", path: () => proposedRoutes.gallery },
+  offer: { type: "offer.published", path: (slug) => `/offers#${slug}` },
+};
+
+export function isShareableContentType(type: string): boolean {
+  return Object.hasOwn(EVENTS, type);
+}
 
 function getContentDestination() {
   return getDestination(process.env.MIRORI_CONTENT_WEBHOOK_URL);
@@ -79,12 +97,11 @@ export function buildContentPublishedEnvelope(
   const { _id, _type, isPublic, slug } = document;
   const title = document.title?.trim();
   if (!isPublic || !title) return null;
-  const type =
-    _type === "galleryItem" ? "gallery.published" : _type === "blogPost" ? "blog.published" : null;
-  if (!type) return null;
+  const event = isShareableContentType(_type) ? EVENTS[_type] : undefined;
+  if (!event) return null;
   return {
-    id: createEventId(type, _id),
-    type,
+    id: createEventId(event.type, _id),
+    type: event.type,
     version: WEBHOOK_VERSION,
     occurredAt,
     data: {
@@ -92,8 +109,7 @@ export function buildContentPublishedEnvelope(
       contentType: _type,
       title,
       slug: slug ?? null,
-      // Photos have no page of their own.
-      url: absoluteUrl(type === "blog.published" ? `/blog/${slug}` : proposedRoutes.gallery),
+      url: absoluteUrl(event.path(slug ?? null)),
       image: document.imageUrl
         ? {
             url: `${document.imageUrl}?w=1200&auto=format`,

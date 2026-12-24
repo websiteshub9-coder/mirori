@@ -11,7 +11,7 @@ const TIMEOUT_MS = 5_000;
 const ATTEMPTS = 2;
 const RETRY_DELAY_MS = 500;
 
-export type WebhookEventType = "enquiry.created" | "gallery.published" | "blog.published";
+export type WebhookEventType = "enquiry.created" | "gallery.published" | "blog.published" | "offer.published";
 
 export type WebhookEnvelope<T = unknown> = {
   id: string;

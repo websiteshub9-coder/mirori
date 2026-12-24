@@ -23,6 +23,7 @@ export const proposedRoutes = {
     manchester: "/locations/manchester/",
     ukWide: "/locations/uk-wide/",
   },
+  offers: "/offers/",
   privacy: "/privacy-policy/",
   cookies: "/cookie-policy/",
   studio: "/studio",

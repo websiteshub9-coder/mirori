@@ -558,6 +558,22 @@ export const legalPagesQuery = defineQuery(`*[_type == "legalPage"] | order(titl
 }`);
 
 /** Cache tags used with sanityFetch / revalidation. */
+/** Sanity evaluates the dates, and the cache lasts a minute, so offers come and go on time. */
+export const currentOffersQuery = defineQuery(`*[
+  _type == "offer" && defined(slug.current) &&
+  (!defined(startDate) || startDate <= string::split(string(now()), "T")[0]) &&
+  (!defined(endDate) || endDate >= string::split(string(now()), "T")[0])
+] | order(coalesce(endDate, "9999") asc, _createdAt desc){
+  _id,
+  title,
+  "slug": slug.current,
+  summary,
+  image{${mediaRefFields}},
+  "serviceSlug": service->slug.current,
+  endDate,
+  terms
+}`);
+
 export const contentTags = {
   siteSettings: "siteSettings",
   navigation: "navigation",
@@ -580,4 +596,5 @@ export const contentTags = {
   locations: "locations",
   blog: "blog",
   legal: "legal",
+  offers: "offers",
 } as const;

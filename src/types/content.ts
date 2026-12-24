@@ -662,6 +662,17 @@ export type LocationPageContent = {
   seo?: SeoContent | null;
 };
 
+export type OfferContent = {
+  _id: string;
+  title: string;
+  slug: string;
+  summary?: string | null;
+  image?: MediaRefContent | null;
+  serviceSlug?: string | null;
+  endDate?: string | null;
+  terms?: string | null;
+};
+
 export type LegalPageContent = {
   _id: string;
   title: string;

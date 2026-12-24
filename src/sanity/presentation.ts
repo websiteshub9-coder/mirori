@@ -1,5 +1,7 @@
 import { defineLocations, type PresentationPluginOptions } from "sanity/presentation";
 
+import { legalPathFromSlug } from "@/features/legal/legal-paths";
+
 /**
  * Preview tool configuration. It opens the site the Studio itself is running on.
  * Draft enable uses next-sanity `defineEnableDraftMode` at `/api/draft-mode/enable`.
@@ -55,7 +57,15 @@ export const presentationConfig: PresentationPluginOptions = {
       blogCategory: shownOn(["Blog", "/blog/"]),
       blogIndexPage: shownOn(["Blog", "/blog/"]),
       locationPage: pageAt("/locations/"),
-      legalPage: pageAt("/"),
+      legalPage: defineLocations({
+        select: { title: "title", slug: "slug.current" },
+        resolve: (doc: Selected) => ({
+          locations: doc?.slug
+            ? [{ title: doc.title || "This page", href: legalPathFromSlug(doc.slug) }]
+            : [],
+        }),
+      }),
+      offer: shownOn(["Offers", "/offers/"]),
     },
   },
   previewUrl: {

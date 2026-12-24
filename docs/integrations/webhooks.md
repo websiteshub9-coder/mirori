@@ -33,7 +33,7 @@ The event is sent after the visitor has their answer, so a slow tool never holds
 
 Name, email, phone, service, event date and event type are sent when given. To send more, list the fields in `MIRORI_ENQUIRY_WEBHOOK_FIELDS`: `eventLocation`, `venueName`, `guestCount`, `hireDuration`, `budgetRange`, `discoverySource`, `equipmentSlug`, `message`, `privacyConsentAt`. Send only what the tool needs, and mention the tool in the Privacy Policy.
 
-## Announce new articles and photos
+## Announce new articles, photos and offers
 
 For preparing social posts. **The website never posts to a social account.** Set up the tool so that a person approves each post.
 
@@ -55,7 +55,7 @@ For preparing social posts. **The website never posts to a social account.** Set
 | --- | --- |
 | `blog.published` | An article with a publication date is first published |
 | `gallery.published` | An approved photo is first published, or approved later (step 3) |
-| `offer.published` | **Not available.** The website has no “offer” content to publish |
+| `offer.published` | An offer that is running today is first published. An offer with a later first day is **not** announced on that day |
 
 Each event has the content ID, type, title, page address (`slug`), full link and approved image. Edits, deletions, drafts and unapproved photos send nothing. Nothing is sent while `MIRORI_PREVIEW_MODE=true`, because the links would point to the preview site.
 

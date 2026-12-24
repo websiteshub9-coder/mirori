@@ -9,6 +9,7 @@ import {
   blogPostsQuery,
   contactPageQuery,
   contentTags,
+  currentOffersQuery,
   equipmentByCategoryQuery,
   equipmentBySlugQuery,
   equipmentCataloguePageQuery,
@@ -57,6 +58,7 @@ import type {
   LegalPageContent,
   LocationPageContent,
   NavigationContent,
+  OfferContent,
   ServiceCardContent,
   ServiceDetailContent,
   SimpleListingPageContent,
@@ -391,6 +393,16 @@ export async function getBlogCategories(options: ContentFetchMode = {}) {
     query: blogCategoriesQuery,
     preview,
     tags: [contentTags.blog],
+  });
+}
+
+/** Published offers that are running today. */
+export async function getCurrentOffers(options: ContentFetchMode = {}) {
+  const preview = await resolvePreview(options.preview);
+  return sanityFetch<OfferContent[]>({
+    query: currentOffersQuery,
+    preview,
+    tags: [contentTags.offers],
   });
 }
 
