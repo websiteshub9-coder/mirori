@@ -11,7 +11,7 @@ import {
   CANONICAL_SERVICE_SLUGS,
   isCanonicalServiceSlug,
 } from "@/features/services/lib/service-slugs";
-import { trackEvent } from "@/lib/analytics/events";
+import { createLeadTracker } from "@/features/contact/lib/lead-tracker";
 import { apiRoutes } from "@/config/routes";
 import type { ServiceCardContent } from "@/types/content";
 
@@ -105,6 +105,7 @@ export function EnquiryForm({
   const [turnstileFailed, setTurnstileFailed] = useState(false);
   /** Blocks a second submit before React has re-rendered the disabled button. */
   const submittingRef = useRef(false);
+  const [leads] = useState(() => createLeadTracker(formName));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
 
@@ -180,7 +181,7 @@ export function EnquiryForm({
     setErrors({});
     setSubmitState({ status: "submitting" });
     submittingRef.current = true;
-    trackEvent("form_submit", { form: formName });
+    leads.submitted();
 
     try {
       const response = await fetch(apiRoutes.enquiries, {
@@ -209,6 +210,7 @@ export function EnquiryForm({
         };
       } | null;
 
+      if (!payload) leads.replyLost();
       if (!response.ok || !payload?.ok) {
         if (payload?.error?.fields) {
           setErrors(payload.error.fields as FieldErrors);
@@ -225,16 +227,14 @@ export function EnquiryForm({
       }
 
       const reference = payload.data?.reference || "MIR-UNKNOWN";
-      // A repeat of an enquiry that was already received is not a second lead.
-      if (!payload.data?.duplicate) {
-        trackEvent("generate_lead", {
-          form: formName,
-          service: parsed.data.serviceInterest || undefined,
-          has_equipment: Boolean(equipmentItem?.slug),
-        });
-      }
+      leads.accepted({
+        duplicate: payload.data?.duplicate,
+        service: parsed.data.serviceInterest || undefined,
+        hasEquipment: Boolean(equipmentItem?.slug),
+      });
       setSubmitState({ status: "success", reference });
     } catch {
+      leads.replyLost();
       resetTurnstile();
       setSubmitState({
         status: "error",

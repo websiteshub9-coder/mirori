@@ -9,7 +9,7 @@ import { describeControl, fieldErrorId, isPastDate } from "@/features/contact/li
 import { focusFirstInvalidField, revealConfirmation } from "@/features/contact/lib/form-focus";
 import type { ContactEquipmentRef } from "@/features/contact/load-contact";
 import { proposedRoutes, apiRoutes } from "@/config/routes";
-import { trackEvent } from "@/lib/analytics/events";
+import { createLeadTracker } from "@/features/contact/lib/lead-tracker";
 import {
   DEFAULT_BUDGET_RANGES,
   DEFAULT_DISCOVERY_SOURCES,
@@ -134,6 +134,7 @@ export function ContactEnquiryForm({
   const [turnstileFailed, setTurnstileFailed] = useState(false);
   /** Blocks a second submit before React has re-rendered the disabled button. */
   const submittingRef = useRef(false);
+  const [leads] = useState(() => createLeadTracker("contact"));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
 
@@ -213,7 +214,7 @@ export function ContactEnquiryForm({
     setErrors({});
     setSubmitState({ status: "submitting" });
     submittingRef.current = true;
-    trackEvent("form_submit", { form: "contact" });
+    leads.submitted();
 
     const consentAt = new Date().toISOString();
 
@@ -241,6 +242,7 @@ export function ContactEnquiryForm({
         error?: { message?: string; fields?: Record<string, string> };
       } | null;
 
+      if (!payload) leads.replyLost();
       if (!response.ok || !payload?.ok) {
         if (payload?.error?.fields) {
           setErrors(payload.error.fields);
@@ -257,14 +259,11 @@ export function ContactEnquiryForm({
         return;
       }
 
-      // A repeat of an enquiry that was already received is not a second lead.
-      if (!payload.data?.duplicate) {
-        trackEvent("generate_lead", {
-          form: "contact",
-          service: parsed.data.serviceInterest || undefined,
-          has_equipment: Boolean(equipmentItem?.slug),
-        });
-      }
+      leads.accepted({
+        duplicate: payload.data?.duplicate,
+        service: parsed.data.serviceInterest || undefined,
+        hasEquipment: Boolean(equipmentItem?.slug),
+      });
       setSubmitState({
         status: "success",
         reference: payload.data?.reference || "MIR-UNKNOWN",
@@ -275,6 +274,7 @@ export function ContactEnquiryForm({
             : undefined,
       });
     } catch {
+      leads.replyLost();
       resetTurnstile();
       setSubmitState({
         status: "error",
