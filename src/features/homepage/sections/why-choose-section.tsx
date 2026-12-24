@@ -1,5 +1,8 @@
+import { stegaClean } from "next-sanity";
+
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils/cn";
+import { ExperienceIcon } from "@/features/services/sections/experience/experience-icon";
 import type { FeatureItemContent, HomepageSectionContent } from "@/types/content";
 
 type Props = {
@@ -118,8 +121,12 @@ export function WhyChooseSectionView({ section, items }: Props) {
   );
 }
 
+/** Drawn larger for this section. Every other icon comes from the shared set. */
+const OWN_DRAWINGS = new Set(["camera", "team", "users", "map", "location", "calendar"]);
+
 function BenefitIcon({ iconKey }: { iconKey?: string | null }) {
-  const key = iconKey?.trim() || "sparkle";
+  const key = stegaClean(iconKey)?.trim().toLowerCase() || "sparkle";
+  if (!OWN_DRAWINGS.has(key)) return <ExperienceIcon iconKey={key} className="h-7 w-7" />;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -131,7 +138,7 @@ function BenefitIcon({ iconKey }: { iconKey?: string | null }) {
       strokeLinejoin="round"
       aria-hidden
     >
-      {key === "camera" || key === "premium" ? (
+      {key === "camera" ? (
         <>
           <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z" />
           <circle cx="12" cy="13" r="3.2" />

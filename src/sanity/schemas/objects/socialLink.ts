@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
 
-import { isValidAbsoluteUrl } from "../../lib/validation";
+import { webAddress } from "../../lib/link-rules";
 
 export const socialLink = defineType({
   name: "socialLink",
@@ -22,7 +22,7 @@ export const socialLink = defineType({
           { title: "Other", value: "other" },
         ],
       },
-      validation: (rule) => rule.required().error("Choose a platform."),
+      validation: (rule) => rule.required().warning("Choose a platform, so that the right icon is shown."),
     }),
     defineField({
       name: "label",
@@ -35,13 +35,11 @@ export const socialLink = defineType({
       name: "url",
       title: "Link to your profile",
       type: "url",
-      validation: (rule) =>
-        rule.required().custom((value) => {
-          if (!isValidAbsoluteUrl(typeof value === "string" ? value : null)) {
-            return "Enter a valid https URL.";
-          }
-          return true;
-        }),
+      description: "The full address, e.g. https://www.instagram.com/yourname",
+      validation: (rule) => [
+        rule.required().warning("The icon stays hidden until you add the link."),
+        webAddress(rule),
+      ],
     }),
   ],
   preview: {

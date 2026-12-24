@@ -48,3 +48,11 @@ export function validateHeroFallbackMediaRef(
       | undefined,
   );
 }
+
+/** A photo entry needs a photo. Its description is only advised, so it is checked separately. */
+export function validateRequiredMediaRef(value: unknown): string | true {
+  return validateMediaRefValue(asMediaRef(value), {
+    requirePayload: true,
+    altMode: "allowEmpty",
+  });
+}

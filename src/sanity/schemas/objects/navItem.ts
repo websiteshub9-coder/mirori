@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-import { isValidHref } from "../../lib/validation";
+import { pageOrWebAddress } from "../../lib/link-rules";
 
 export const navItem = defineType({
   name: "navItem",
@@ -12,7 +12,7 @@ export const navItem = defineType({
       title: "Menu text",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("This item stays hidden until you add its text."),
         rule.max(40),
       ],
     }),
@@ -20,13 +20,10 @@ export const navItem = defineType({
       name: "href",
       title: "Link",
       type: "string",
-      validation: (rule) =>
-        rule.required().custom((value) => {
-          if (!isValidHref(typeof value === "string" ? value : null)) {
-            return "Start with a slash for this website (/about/) or https:// for another one.";
-          }
-          return true;
-        }),
+      validation: (rule) => [
+        rule.required().warning("This item stays hidden until you add a link."),
+        pageOrWebAddress(rule),
+      ],
     }),
     defineField({
       name: "visible",
@@ -53,19 +50,19 @@ export const navItem = defineType({
               name: "label",
               title: "Menu text",
               type: "string",
-              validation: (rule) => rule.required().max(40),
+              validation: (rule) => [
+                rule.required().warning("This item stays hidden until you add its text."),
+                rule.max(40),
+              ],
             }),
             defineField({
               name: "href",
               title: "Link",
               type: "string",
-              validation: (rule) =>
-                rule.required().custom((value) => {
-                  if (!isValidHref(typeof value === "string" ? value : null)) {
-                    return "Start with a slash for this website (/about/) or https:// for another one.";
-                  }
-                  return true;
-                }),
+              validation: (rule) => [
+                rule.required().warning("This item stays hidden until you add a link."),
+                pageOrWebAddress(rule),
+              ],
             }),
             defineField({
               name: "visible",

@@ -24,7 +24,7 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
     siteSettings?.businessDescription?.trim() ||
     "Premium event experiences, photography and equipment hire across the UK.";
   const tagline = siteSettings?.tagline?.trim() || null;
-  const groups = footer?.navigationGroups ?? [];
+  const groups = (footer?.navigationGroups ?? []).filter((group) => group.links?.length);
   const legalLinks = footer?.legalLinks ?? [];
   const showContact = footer?.showContactDetails !== false;
   const showSocial = footer?.showSocialLinks !== false;
@@ -120,11 +120,13 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
           ) : null}
         </div>
 
-        {groups.map((group) => (
-          <div key={group.title}>
-            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-white uppercase">
-              {group.title}
-            </p>
+        {groups.map((group, index) => (
+          <div key={group.title ?? index}>
+            {group.title ? (
+              <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-white uppercase">
+                {group.title}
+              </p>
+            ) : null}
             <ul className="mt-5 space-y-2.5">
               {(group.links ?? []).map((link) => (
                 <li key={`${group.title}-${link.href}`}>

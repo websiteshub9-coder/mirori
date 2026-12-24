@@ -9,14 +9,14 @@ export const footerNavGroup = defineType({
       name: "title",
       title: "Group title",
       type: "string",
-      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(40)],
+      validation: (rule) => [rule.required().warning("Add a title, so that visitors know what the links are."), rule.max(40)],
     }),
     defineField({
       name: "links",
       title: "Links",
       type: "array",
       of: [defineArrayMember({ type: "link" })],
-      validation: (rule) => rule.min(1),
+      validation: (rule) => rule.min(1).warning("Add at least one link, or remove this column."),
     }),
   ],
   preview: {

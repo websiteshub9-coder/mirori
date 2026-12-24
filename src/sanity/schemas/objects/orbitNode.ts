@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity";
 
-import { isValidHref } from "@/sanity/lib/validation";
+import { pageOrWebAddress } from "../../lib/link-rules";
+import { iconOptions } from "./experienceIconOptions";
 
 export const orbitNode = defineType({
   name: "orbitNode",
@@ -12,35 +13,35 @@ export const orbitNode = defineType({
       title: "Label",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("The label stays hidden until you add its text."),
         rule.max(40),
       ],
     }),
     defineField({
       name: "iconKey",
-      title: "Icon name",
+      title: "Icon",
       type: "string",
-      description: "Type one of: spin, sparkle, camera, wedding, lighting, booth, party, calendar.",
-      validation: (rule) => rule.max(40),
+      description: "Optional. Leave empty for a sparkle.",
+      options: {
+        list: iconOptions(
+          "sparkle", "spin", "camera", "wedding", "lighting", "booth", "party", "calendar", "accessories", "supplies", "team",
+        ),
+      },
     }),
     defineField({
       name: "service",
       title: "Linked service",
       type: "reference",
       to: [{ type: "service" }],
-      description: "Preferred destination — uses the published service page when set.",
+      description: "Optional. The label then opens this service’s page.",
     }),
     defineField({
       name: "href",
       title: "Link if no service is chosen",
       type: "string",
       description:
-        "Optional path or URL used when no service is selected (e.g. /gallery/, /contact/).",
-      validation: (rule) =>
-        rule.custom((value) => {
-          if (!value?.trim()) return true;
-          return isValidHref(value) || "Enter a valid path or URL.";
-        }),
+        "Optional, e.g. /gallery/. Leave both empty to open the contact page.",
+      validation: (rule) => pageOrWebAddress(rule),
     }),
     defineField({
       name: "orbit",
@@ -55,7 +56,6 @@ export const orbitNode = defineType({
         layout: "radio",
       },
       initialValue: "middle",
-      validation: (rule) => rule.required().error("Choose a ring."),
     }),
     defineField({
       name: "enabled",

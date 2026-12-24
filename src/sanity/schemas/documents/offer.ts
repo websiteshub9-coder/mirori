@@ -32,7 +32,7 @@ export const offer = defineType({
       type: "text",
       rows: 3,
       validation: (rule) => [
-        rule.required().error("Describe the offer before publishing."),
+        rule.required().warning("Visitors will only see the title. Describe the offer."),
         rule.max(400),
       ],
     }),
@@ -66,7 +66,7 @@ export const offer = defineType({
         rule.custom((value, context) => {
           const start = (context.document as { startDate?: string } | undefined)?.startDate;
           return value && start && value < start ? "The last day is before the first day." : true;
-        }),
+        }).error(),
     }),
     defineField({
       name: "terms",

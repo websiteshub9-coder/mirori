@@ -64,16 +64,21 @@ export function optionValues(options: EnquiryOption[]): string[] {
   return options.map((option) => option.value);
 }
 
+/** "Garden party" becomes "garden-party", for choices without a code of their own. */
+function codeFromLabel(label: string): string {
+  return label.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80);
+}
+
 export function mergeOptions(
   defaults: EnquiryOption[],
   cms?: Array<{ value?: string | null; label?: string | null }> | null,
 ): EnquiryOption[] {
   if (!cms?.length) return defaults;
   const cleaned = cms
-    .map((item) => ({
-      value: item.value?.trim() || "",
-      label: item.label?.trim() || item.value?.trim() || "",
-    }))
+    .map((item) => {
+      const label = item.label?.trim() || item.value?.trim() || "";
+      return { value: item.value?.trim() || codeFromLabel(label), label };
+    })
     .filter((item) => item.value && item.label);
   return cleaned.length > 0 ? cleaned : defaults;
 }

@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 
+import { webAddress } from "../../lib/link-rules";
 import { approvalLabel } from "../../lib/approval-label";
 import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
 
@@ -74,11 +75,7 @@ export const testimonial = defineType({
       group: "link",
       description:
         "Optional public link (LinkedIn recommendation, case study, client site, review). Leave empty to hide the link.",
-      validation: (rule) =>
-        rule.uri({
-          scheme: ["http", "https"],
-          allowRelative: false,
-        }),
+      validation: (rule) => webAddress(rule),
     }),
     defineField({
       name: "ctaLabel",

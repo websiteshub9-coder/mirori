@@ -11,7 +11,7 @@ export const stepItem = defineType({
       name: "title",
       title: "Title",
       type: "string",
-      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(80)],
+      validation: (rule) => [rule.required().warning("This item stays hidden until you add a title."), rule.max(80)],
     }),
     defineField({
       name: "description",
@@ -19,7 +19,7 @@ export const stepItem = defineType({
       type: "text",
       rows: 3,
       validation: (rule) => [
-        rule.required().error("Describe this step in a sentence."),
+        rule.required().warning("Visitors will only see the title. Describe this step in a sentence."),
         rule.max(400),
       ],
     }),
@@ -34,7 +34,7 @@ export const stepItem = defineType({
       name: "iconKey",
       title: "Icon",
       type: "string",
-      description: "Optional icon shown with the step on experience-style pages.",
+      description: "Optional. Leave empty for the standard look. Some pages show numbers instead of icons.",
       options: { list: [...EXPERIENCE_ICON_OPTIONS] },
     }),
   ],

@@ -1,4 +1,5 @@
 import { proposedRoutes } from "@/config/routes";
+import { isValidHref } from "@/sanity/lib/validation";
 
 /** The two policies that keep their own short address. All others live under /legal/. */
 const DEDICATED: Record<string, string> = {
@@ -18,5 +19,5 @@ export function hasDedicatedLegalPage(slug: string): boolean {
 export function resolvePrivacyHref(stored: string | null | undefined): string {
   const href = stored?.trim();
   const isOwnPage = !href || /^https?:\/\/(?:www\.)?mirori\.co\.uk\/privacy-policy\/?$/i.test(href);
-  return isOwnPage ? proposedRoutes.privacy : href;
+  return isOwnPage || !isValidHref(href) ? proposedRoutes.privacy : href;
 }

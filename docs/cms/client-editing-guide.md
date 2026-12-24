@@ -195,8 +195,9 @@ Which roles you can choose depends on your Sanity plan. Remove people as soon as
 
 | What you see | What to do |
 | --- | --- |
-| **Publish** is grey | There is nothing new to publish, or a field needs attention. Look for a red mark. |
-| A red mark or message | Click it. It takes you to the field and says what to add. A yellow message is only advice. |
+| **Publish** is grey | There is nothing new to publish, or something essential is missing. Look for a red mark. Only a few things stop you: a missing name, page address or main content, a link that cannot work, a wrongly typed email address, a price below zero, or an offer that ends before it starts. |
+| A red mark or message | Click it. It takes you to the field and says what to add. A yellow message is only advice, and you can still publish. |
+| A button, link or icon is missing on the website | It has no text or no link yet, so the website leaves it out. Look for a yellow message next to it. |
 | A photo is missing from the gallery | Check that it is **Approved** and **Published**. |
 | An article is missing | Check that it has a publication date and is **Published**. |
 | An offer is missing | Check that it is **Published** and that today is between its first and last day. |

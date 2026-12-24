@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
 
-import { isValidHref } from "../../lib/validation";
+import { pageOrWebAddress } from "../../lib/link-rules";
 
 export const cta = defineType({
   name: "cta",
@@ -12,7 +12,7 @@ export const cta = defineType({
       title: "Button text",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("Add the button text. Until then visitors see the standard button, or none."),
         rule.max(60),
       ],
     }),
@@ -21,13 +21,10 @@ export const cta = defineType({
       title: "Where the button goes",
       type: "string",
       description: "A page on this website (/contact/) or a full web address (https://…).",
-      validation: (rule) =>
-        rule.required().custom((value) => {
-          if (!isValidHref(typeof value === "string" ? value : null)) {
-            return "Start with a slash for this website (/contact/) or https:// for another one.";
-          }
-          return true;
-        }),
+      validation: (rule) => [
+        rule.required().warning("Add a link. Until then visitors see the standard button, or none."),
+        pageOrWebAddress(rule),
+      ],
     }),
     defineField({
       name: "style",

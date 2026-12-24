@@ -2,6 +2,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
 import { isValidEmail, isValidPhone } from "../../lib/validation";
+import { webAddress } from "../../lib/link-rules";
 
 /**
  * Global business + brand configuration (singleton).
@@ -25,7 +26,7 @@ export const siteSettings = defineType({
       title: "Business / site name",
       type: "string",
       group: "brand",
-      validation: (rule) => [rule.required().error("Add the business name."), rule.max(80)],
+      validation: (rule) => [rule.required().warning("Add the business name. Until then the website uses “Mirori”."), rule.max(80)],
     }),
     defineField({
       name: "legalName",
@@ -88,7 +89,7 @@ export const siteSettings = defineType({
             isValidEmail(value) ||
             "This does not look like an email address. Example: hello@mirori.co.uk"
           );
-        }),
+        }).error(),
     }),
     defineField({
       name: "contactPhone",
@@ -118,14 +119,15 @@ export const siteSettings = defineType({
       title: "WhatsApp link",
       type: "url",
       group: "contact",
-      description: "Optional full wa.me / WhatsApp link.",
+      description: "Optional. Leave empty to use the WhatsApp number above.",
+      validation: (rule) => webAddress(rule),
     }),
     defineField({
       name: "whatsappDefaultMessage",
       title: "WhatsApp default message",
       type: "string",
       group: "contact",
-      description: "Optional prefilled message for WhatsApp deep links.",
+      description: "Optional. The message already typed when a visitor opens WhatsApp.",
       validation: (rule) => rule.max(300),
     }),
     defineField({
@@ -139,7 +141,7 @@ export const siteSettings = defineType({
       title: "Business address",
       type: "businessAddress",
       group: "contact",
-      description: "Do not invent a public office address.",
+      description: "Optional. Enter it only if visitors may see it.",
     }),
     defineField({
       name: "privacyDetails",
@@ -192,7 +194,7 @@ export const siteSettings = defineType({
       type: "array",
       group: "contact",
       of: [defineArrayMember({ type: "string" })],
-      description: "e.g. London, Manchester, UK Nationwide — labels only, not false office claims.",
+      description: "Optional. Places you travel to, e.g. London, Manchester, UK Nationwide.",
     }),
     defineField({
       name: "socialLinks",

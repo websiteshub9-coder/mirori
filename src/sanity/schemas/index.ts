@@ -1,3 +1,4 @@
+import { adviseByDefault } from "../lib/publishing-rules";
 import { aboutPage } from "./documents/aboutPage";
 import { blogCategory } from "./documents/blogCategory";
 import { blogIndexPage } from "./documents/blogIndexPage";
@@ -47,7 +48,7 @@ import { valueItem } from "./objects/valueItem";
 import { whatsappPopup } from "./objects/whatsappPopup";
 import { sectionTypes } from "./sections";
 
-export const schemaTypes = [
+export const schemaTypes = adviseByDefault([
   // objects
   seo,
   cta,
@@ -102,4 +103,4 @@ export const schemaTypes = [
   blogCategory,
   legalPage,
   offer,
-];
+]);

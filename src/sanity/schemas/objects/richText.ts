@@ -37,7 +37,7 @@ export const portableTextBlocks = [
               title: "Link",
               type: "string",
               validation: (rule) =>
-                rule.required().error("Add a link, e.g. /contact/ or https://…"),
+                rule.required().warning("Add a link, e.g. /contact/ or https://… Without one, the words are shown as normal text."),
             }),
             defineField({
               name: "openInNewTab",
@@ -96,7 +96,7 @@ export const richTextSimple = defineType({
                 title: "Link",
                 type: "string",
                 validation: (rule) =>
-                  rule.required().error("Add a link, e.g. /contact/ or https://…"),
+                  rule.required().warning("Add a link, e.g. /contact/ or https://… Without one, the words are shown as normal text."),
               }),
               defineField({
                 name: "openInNewTab",

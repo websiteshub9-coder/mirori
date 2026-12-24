@@ -11,7 +11,7 @@ export const teamMember = defineType({
       name: "name",
       title: "Name",
       type: "string",
-      validation: (rule) => [rule.required().error("Add a name."), rule.max(80)],
+      validation: (rule) => [rule.required().warning("This person stays hidden until you add a name."), rule.max(80)],
     }),
     defineField({
       name: "role",

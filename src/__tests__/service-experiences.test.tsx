@@ -497,7 +497,8 @@ describe("CMS contract", () => {
     const sparkle = renderToStaticMarkup(<ExperienceIcon iconKey="sparkle" />);
     for (const option of EXPERIENCE_ICON_OPTIONS) {
       const markup = renderToStaticMarkup(<ExperienceIcon iconKey={option.value} />);
-      if (option.value !== "sparkle") {
+      // “Premium” uses the sparkle on purpose, and its Studio name says so.
+      if (!["sparkle", "premium"].includes(option.value)) {
         expect(markup.replace(/data-icon="[^"]*"/, ""), option.value).not.toBe(
           sparkle.replace(/data-icon="[^"]*"/, ""),
         );

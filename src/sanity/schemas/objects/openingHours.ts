@@ -20,7 +20,7 @@ export const openingHours = defineType({
           { title: "Sunday", value: "sunday" },
         ],
       },
-      validation: (rule) => rule.required().error("Choose a day."),
+      validation: (rule) => rule.required().warning("Choose a day, or this line is not used."),
     }),
     defineField({
       name: "closed",

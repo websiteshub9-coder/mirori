@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
 
-import { isValidAbsoluteUrl, isValidInternalPath } from "../../lib/validation";
+import { pageOrWebAddress } from "../../lib/link-rules";
 
 export const link = defineType({
   name: "link",
@@ -12,7 +12,7 @@ export const link = defineType({
       title: "Link text",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("The link stays hidden until you add its text."),
         rule.max(80),
       ],
     }),
@@ -28,22 +28,16 @@ export const link = defineType({
         layout: "radio",
       },
       initialValue: "internal",
-      validation: (rule) => rule.required().error("Choose the type of link."),
     }),
     defineField({
       name: "href",
       title: "Link",
       type: "string",
       description: "This website: /about/. Another website: https://…",
-      validation: (rule) =>
-        rule.required().custom((value, context) => {
-          const parent = context.parent as { linkType?: string } | undefined;
-          const href = typeof value === "string" ? value : null;
-          if (parent?.linkType === "external") {
-            return isValidAbsoluteUrl(href) || "Paste the full address, starting with https://";
-          }
-          return isValidInternalPath(href) || "Start with a slash, e.g. /about/";
-        }),
+      validation: (rule) => [
+        rule.required().warning("The link stays hidden until you add an address."),
+        pageOrWebAddress(rule),
+      ],
     }),
     defineField({
       name: "openInNewTab",

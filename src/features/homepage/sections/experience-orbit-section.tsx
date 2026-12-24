@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { stegaClean } from "next-sanity";
 
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -294,7 +295,7 @@ function resolveOrbitHref(node: OrbitNodeContent): string {
 }
 
 function OrbitIcon({ iconKey }: { iconKey?: string | null }) {
-  const key = iconKey?.trim().toLowerCase() || "sparkle";
+  const key = stegaClean(iconKey)?.trim().toLowerCase() || "sparkle";
   return (
     <svg
       viewBox="0 0 24 24"

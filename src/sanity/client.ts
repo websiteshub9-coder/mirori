@@ -1,6 +1,7 @@
 import { createClient, type QueryParams } from "next-sanity";
 
 import { apiVersion, dataset, getSanityReadToken, isSanityConfigured, projectId } from "./env";
+import { completeContent } from "./lib/complete-content";
 
 export type SanityFetchOptions = {
   query: string;
@@ -74,26 +75,17 @@ export async function sanityFetch<T>({
   if (!client) return null;
 
   if (preview) {
-    return client.fetch<T>(query, params, {
-      cache: "no-store",
-    });
+    return completeContent(await client.fetch<T>(query, params, { cache: "no-store" }));
   }
 
   // Local Studio publishes cannot reach this machine via Sanity cloud webhooks.
   // Skip the Next.js Data Cache in development so a normal refresh shows the
   // newly published document. Production keeps tagged ISR + webhook revalidation.
   if (process.env.NODE_ENV === "development") {
-    return client.fetch<T>(query, params, {
-      cache: "no-store",
-    });
+    return completeContent(await client.fetch<T>(query, params, { cache: "no-store" }));
   }
 
-  return client.fetch<T>(query, params, {
-    next: {
-      revalidate,
-      tags,
-    },
-  });
+  return completeContent(await client.fetch<T>(query, params, { next: { revalidate, tags } }));
 }
 
 export function getContentErrorMessage(error: unknown): string {

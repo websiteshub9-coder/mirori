@@ -25,7 +25,7 @@ export const cookieTable = defineType({
               name: "name",
               title: "Name",
               type: "string",
-              validation: (rule) => rule.required().error("Add the name."),
+              validation: (rule) => rule.required().warning("This entry stays hidden until you add a name."),
             }),
             text("kind", "Type", "e.g. Cookie, or Browser storage (local)"),
             text("provider", "Provider"),
@@ -66,7 +66,7 @@ export const policyPanel = defineType({
       title: "What to show",
       type: "string",
       options: { list: PANELS, layout: "radio" },
-      validation: (rule) => rule.required().error("Choose what to show."),
+      validation: (rule) => rule.required().warning("Choose what to show. Until then the box stays hidden."),
     }),
   ],
   preview: {

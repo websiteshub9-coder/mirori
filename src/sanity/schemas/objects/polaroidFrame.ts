@@ -24,13 +24,13 @@ export const polaroidFrame = defineType({
         ],
         layout: "radio",
       },
-      validation: (rule) => rule.required().error("Choose where this photo goes."),
+      validation: (rule) => rule.required().warning("Choose where this photo goes, or it stays hidden."),
     }),
     defineField({
       name: "media",
       title: "Photo",
       type: "mediaRef",
-      description: "Required collage photo. Add descriptive alt text for accessibility.",
+      description: "The frame stays hidden until it has a photo. Describe the photo in the box below it.",
       validation: (rule) =>
         rule.custom((value) => validateRequiredDescriptiveMediaRef(value)),
     }),

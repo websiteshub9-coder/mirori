@@ -16,16 +16,16 @@ export const pricingInfo = defineType({
       title: "Price on request",
       type: "boolean",
       initialValue: false,
-      description: "Enable when a numeric starting price must not be shown.",
+      description: "Switch on to show “Price on request” instead of an amount.",
     }),
     defineField({
       name: "price",
       title: "Starting price",
       type: "number",
       description:
-        "Optional. Leave empty until approved. Currency is GBP unless noted in the label.",
+        "Optional. Leave empty to show no amount.",
       hidden: ({ parent }) => Boolean(parent?.priceOnRequest),
-      validation: (rule) => rule.min(0),
+      validation: (rule) => rule.min(0).error("A price cannot be below zero."),
     }),
     defineField({
       name: "currency",
@@ -45,7 +45,7 @@ export const pricingInfo = defineType({
       name: "priceLabel",
       title: "Price label",
       type: "string",
-      description: "Display string, e.g. “From £X” or “POA”. Managed in CMS only.",
+      description: "Optional. Shown instead of the amount, e.g. “From £450”. Leave empty to show the amount itself.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -53,7 +53,7 @@ export const pricingInfo = defineType({
       title: "Pricing explanation",
       type: "text",
       rows: 3,
-      description: "Short note about what the starting price includes or excludes.",
+      description: "Optional. What the price includes or leaves out.",
       validation: (rule) => rule.max(400),
     }),
   ],

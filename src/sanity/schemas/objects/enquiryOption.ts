@@ -7,27 +7,20 @@ export const enquiryOption = defineType({
   type: "object",
   fields: [
     defineField({
-      name: "value",
-      title: "Value",
-      type: "string",
-      description: "A short code for your records: lowercase words joined with hyphens, e.g. corporate-event. Visitors do not see it.",
-      validation: (rule) =>
-        rule
-          .required()
-          .max(80)
-          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
-            name: "slug",
-            invert: false,
-          }),
-    }),
-    defineField({
       name: "label",
-      title: "Label",
+      title: "Text visitors choose",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("This choice stays hidden until you add its text."),
         rule.max(120),
       ],
+    }),
+    defineField({
+      name: "value",
+      title: "Short code (optional)",
+      type: "string",
+      description: "For your records only; visitors do not see it. Leave empty and it is made from the text above.",
+      validation: (rule) => rule.max(80),
     }),
   ],
   preview: {

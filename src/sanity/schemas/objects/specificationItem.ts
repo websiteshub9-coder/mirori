@@ -10,7 +10,7 @@ export const specificationItem = defineType({
       title: "Label",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add the text visitors will see."),
+        rule.required().warning("This line stays hidden until you add its name, e.g. Width."),
         rule.max(80),
       ],
     }),
@@ -19,7 +19,7 @@ export const specificationItem = defineType({
       title: "Value",
       type: "string",
       validation: (rule) => [
-        rule.required().error("Add a short code, e.g. wedding."),
+        rule.required().warning("This line stays hidden until you add its value, e.g. 2 metres."),
         rule.max(160),
       ],
     }),

@@ -11,7 +11,7 @@ export const valueItem = defineType({
       name: "title",
       title: "Title",
       type: "string",
-      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(80)],
+      validation: (rule) => [rule.required().warning("This item stays hidden until you add a title."), rule.max(80)],
     }),
     defineField({
       name: "description",
@@ -24,7 +24,7 @@ export const valueItem = defineType({
       name: "iconKey",
       title: "Icon",
       type: "string",
-      description: "Optional line icon shown above the value. A sparkle is used when empty.",
+      description: "Optional. Leave empty for the standard look. Some pages show numbers instead of icons.",
       options: { list: [...EXPERIENCE_ICON_OPTIONS] },
     }),
   ],

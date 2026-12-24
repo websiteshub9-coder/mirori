@@ -47,6 +47,7 @@ const HOSTED = (
 /** Line icons keyed by the Studio icon list (experienceIconOptions); aliases share drawings. */
 const ICONS: Record<string, ReactNode> = {
   sparkle: SPARKLE,
+  premium: SPARKLE,
   motion: PLAY,
   play: PLAY,
   spin: (

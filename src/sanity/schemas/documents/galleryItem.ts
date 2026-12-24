@@ -1,9 +1,10 @@
 import { defineField, defineType } from "sanity";
 
 import { approvalLabel } from "../../lib/approval-label";
+import { webAddress } from "../../lib/link-rules";
 import {
   validateDescriptiveMediaRef,
-  validateRequiredDescriptiveMediaRef,
+  validateRequiredMediaRef,
 } from "../../lib/media-field-validation";
 
 /**
@@ -27,8 +28,10 @@ export const galleryItem = defineType({
       description:
         "Step 1. Upload the photo (at least 1600 pixels wide looks best), then describe it in the alt text box below the photo.",
       group: "photo",
-      validation: (rule) =>
-        rule.custom((value) => validateRequiredDescriptiveMediaRef(value)),
+      validation: (rule) => [
+        rule.custom((value) => validateRequiredMediaRef(value)).error(),
+        rule.custom((value) => validateDescriptiveMediaRef(value)),
+      ],
     }),
     defineField({
       name: "title",
@@ -196,6 +199,7 @@ export const galleryItem = defineType({
       title: "Where the photo came from (link)",
       type: "url",
       group: "rights",
+      validation: (rule) => webAddress(rule),
     }),
     defineField({
       name: "licenceType",

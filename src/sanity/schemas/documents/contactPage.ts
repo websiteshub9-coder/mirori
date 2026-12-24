@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { pageOrWebAddress, webAddress } from "../../lib/link-rules";
 import {
   DEFAULT_BUDGET_RANGES,
   DEFAULT_DISCOVERY_SOURCES,
@@ -136,10 +137,12 @@ export const contactPage = defineType({
     defineField({
       name: "privacyPolicyUrl",
       title: "Privacy Policy link",
-      type: "url",
+      type: "string",
       group: "formIntro",
-      description: "Leave empty to use this website’s own Privacy Policy.",
-      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
+      description:
+        "Leave empty to use the Privacy Policy on this website. For another page, enter e.g. /privacy-policy/ or a full address starting with https://",
+      placeholder: "/privacy-policy/",
+      validation: (rule) => pageOrWebAddress(rule),
     }),
     defineField({
       name: "eventTypeOptions",
@@ -260,7 +263,9 @@ export const contactPage = defineType({
       title: "Map embed link",
       type: "url",
       group: "contact",
-      description: "Optional. Only add when Mirori supplies an approved embed URL.",
+      description:
+        "Optional. In Google Maps choose Share, then Embed a map, and copy only the address inside src=\"…\". Leave empty for no map.",
+      validation: (rule) => webAddress(rule),
     }),
     defineField({
       name: "cta",

@@ -90,7 +90,7 @@ describe("r2Media / mediaRef Studio validation", () => {
         },
         { requirePayload: true },
       ),
-    ).toMatch(/object key/i);
+    ).toMatch(/incomplete/i);
   });
 
   it("6. R2 image without public URL → INVALID", () => {
@@ -100,7 +100,7 @@ describe("r2Media / mediaRef Studio validation", () => {
         mediaType: "image",
         altText: "Booth",
       }),
-    ).toMatch(/public media url/i);
+    ).toMatch(/incomplete/i);
   });
 
   it("7. R2 image with required metadata → VALID", () => {

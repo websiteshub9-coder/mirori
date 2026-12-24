@@ -48,7 +48,7 @@ export const homepage = defineType({
             return "Add the “Service panels at the top” section. The homepage needs it.";
           }
           return true;
-        }),
+        }).error(),
     }),
     defineField({
       name: "seo",

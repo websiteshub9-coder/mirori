@@ -5,7 +5,7 @@
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s().-]{7,20}$/;
-const PATH_PATTERN = /^\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]*$/;
+const PATH_PATTERN = /^\/(?!\/)[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]*$/;
 const ABSOLUTE_URL_PATTERN = /^https?:\/\/.+/i;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SECTION_ANCHOR_PATTERN = /^#[A-Za-z][A-Za-z0-9_-]*$/;
@@ -66,7 +66,7 @@ export function validatePricing(fields: PricingFields): string | true {
   const price = fields.price;
 
   if (onRequest && typeof price === "number") {
-    return "Clear the numeric price when Price on request is enabled.";
+    return "“Price on request” is on, so the amount is not shown.";
   }
 
   if (typeof price === "number" && (!Number.isFinite(price) || price < 0)) {
@@ -106,7 +106,7 @@ export function isHomepageSectionType(value: string): value is HomepageSectionTy
 export function validateCanonicalPath(value: string | undefined | null): string | true {
   if (!value?.trim()) return true;
   if (!isValidInternalPath(value.trim())) {
-    return "Canonical path must start with / (e.g. /about/).";
+    return "Start with a slash, e.g. /about/, or leave this empty.";
   }
   return true;
 }
@@ -178,16 +178,16 @@ export function validateR2MediaValue(
   const mediaType = value?.mediaType?.trim() ?? "";
 
   if (!objectKey) {
-    return "R2 object key is required when R2 media is used.";
+    return "This image is incomplete, so it is not shown. Remove it and choose the image again.";
   }
   if (!publicUrl) {
-    return "Public media URL is required when R2 media is used.";
+    return "This image is incomplete, so it is not shown. Remove it and choose the image again.";
   }
   if (!isValidAbsoluteUrl(publicUrl) || !publicUrl.startsWith("https://")) {
-    return "Public media URL must be a valid https URL.";
+    return "This image is incomplete, so it is not shown. Remove it and choose the image again.";
   }
   if (mediaType !== "image" && mediaType !== "video") {
-    return "Media type is required when R2 media is used.";
+    return "This image is incomplete, so it is not shown. Remove it and choose the image again.";
   }
   if (mediaType === "image" && altMode === "descriptive" && !value?.altText?.trim()) {
     return "Add descriptive alt text for this image, or clear unused media.";
