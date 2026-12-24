@@ -11,7 +11,26 @@ import type { NextConfig } from "next";
 const r2PublicHostname =
   process.env.NEXT_PUBLIC_R2_PUBLIC_HOSTNAME ?? "media.mirori.co.uk";
 
+/** Sent with every response. The Studio dashboard at sanity.io may frame the Studio and previews. */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self' https://www.sanity.io https://*.sanity.io",
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  /** Pages of the previous WordPress site, so old links and search results keep working. */
+  redirects: async () => [
+    { source: "/about-us", destination: "/about", permanent: true },
+    { source: "/contact-us", destination: "/contact", permanent: true },
+    { source: "/our-booths", destination: "/#experiences", permanent: true },
+  ],
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

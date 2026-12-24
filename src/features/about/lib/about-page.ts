@@ -1,7 +1,7 @@
 import { stegaClean } from "next-sanity";
 
 import { proposedRoutes } from "@/config/routes";
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { cleanText, usableCta } from "@/lib/content/cta";
 import { splitHeadingAccent } from "@/lib/content/heading-accent";
 import { portableTextToParagraphs } from "@/lib/content/portable-text";
@@ -143,7 +143,7 @@ export function resolveAboutClosing(page: AboutPageContent) {
 /** AboutPage + BreadcrumbList. The site-wide Organization schema lives in the layout, so it is only referenced here. */
 export function buildAboutJsonLd(page: AboutPageContent) {
   const siteUrl = getSiteUrl();
-  const url = new URL(proposedRoutes.about, siteUrl).toString();
+  const url = absoluteUrl(proposedRoutes.about);
   const hero = resolveAboutHero(page);
   const image = page.seo?.ogImage?.publicUrl || (hero.media ? resolveMediaRef(hero.media)?.url : null);
 
@@ -163,7 +163,7 @@ export function buildAboutJsonLd(page: AboutPageContent) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteUrl).toString() },
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: "About", item: url },
     ],
   };

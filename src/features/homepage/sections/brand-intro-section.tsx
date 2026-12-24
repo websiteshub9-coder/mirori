@@ -6,9 +6,12 @@ import { BrandIntroTypewriter } from "@/features/homepage/components/brand-intro
 
 type Props = {
   section: HomepageSectionContent;
+  /** The page needs one main heading; use this one when there is no hero section. */
+  isPageHeading?: boolean;
 };
 
-export function BrandIntroSectionView({ section }: Props) {
+export function BrandIntroSectionView({ section, isPageHeading = false }: Props) {
+  const Heading = isPageHeading ? "h1" : "h2";
   const heading = section.heading?.trim() || "Premium Event Experiences";
   const highlight = section.eyebrow?.trim() || "by Mirori.";
   const description =
@@ -22,9 +25,9 @@ export function BrandIntroSectionView({ section }: Props) {
       {/* Extra horizontal inset keeps copy clear of side equipment (xl+ props) */}
       <div className="relative z-[1] mx-auto flex max-w-3xl flex-col items-center px-6 pb-12 text-center sm:px-10 lg:max-w-[38rem] lg:px-8 lg:pb-0 xl:max-w-[36rem] 2xl:max-w-[40rem]">
         {/* Complete semantic heading for SEO / screen readers */}
-        <h2 className="sr-only">
+        <Heading className="sr-only">
           {heading} {highlight}
-        </h2>
+        </Heading>
 
         <div className="relative w-full max-w-2xl">
           <BrandIntroTypewriter

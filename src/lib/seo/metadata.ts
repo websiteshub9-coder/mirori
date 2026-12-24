@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
 import type { SeoContent } from "@/types/content";
 
@@ -23,7 +23,7 @@ export function buildPageMetadata({
   ogImageUrl,
 }: BuildMetadataInput): Metadata {
   const siteUrl = getSiteUrl();
-  const url = new URL(path, siteUrl).toString();
+  const url = absoluteUrl(path);
   const normalizedTitle = title.trim();
   const alreadyBranded =
     normalizedTitle === siteConfig.name ||

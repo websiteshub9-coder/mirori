@@ -1,11 +1,11 @@
-import { getSiteUrl } from "@/config/site";
+import { absoluteUrl } from "@/config/site";
 import { faqAnswerText } from "@/lib/content/portable-text";
 import { proposedRoutes } from "@/config/routes";
 import type { FaqContent } from "@/types/content";
 
 /** FAQPage structured data from rendered Q&A text only. */
 export function buildFaqPageJsonLd(faqs: FaqContent[]) {
-  const url = new URL(proposedRoutes.faq, getSiteUrl()).toString();
+  const url = absoluteUrl(proposedRoutes.faq);
 
   const mainEntity = faqs
     .map((faq) => {

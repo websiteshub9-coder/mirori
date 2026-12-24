@@ -20,6 +20,16 @@ export const siteConfig = {
   },
 } as const;
 
+/**
+ * Public address of a page, in the form the site actually serves (no trailing slash).
+ * Use it for canonical, sitemap and structured-data addresses, which must not redirect.
+ */
+export function absoluteUrl(path: string): string {
+  const url = new URL(path, getSiteUrl());
+  if (url.pathname !== "/") url.pathname = url.pathname.replace(/\/+$/, "");
+  return url.toString();
+}
+
 export function getSiteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.defaultUrl;
 }

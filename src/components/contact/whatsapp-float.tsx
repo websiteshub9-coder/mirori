@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useState } from "react";
 
+import { readStoredConsent } from "@/lib/analytics/consent";
 import { trackEvent } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
   href: string;
   label?: string;
+  /** Hold the welcome popup back until the cookie banner has been answered. */
+  waitForConsent?: boolean;
 };
 
 const STORAGE_KEY = "mirori_whatsapp_welcome_dismissed_v1";
@@ -17,7 +20,7 @@ const POPUP_DELAY_MS = 2800;
  * Floating WhatsApp shortcut with a dismissible welcome popup.
  * Only render when an approved href is available from site settings.
  */
-export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
+export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent = false }: Props) {
   const titleId = useId();
   const [popupOpen, setPopupOpen] = useState(false);
 
@@ -30,12 +33,19 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
     }
     if (dismissed) return;
 
-    const timer = window.setTimeout(() => {
-      setPopupOpen(true);
-    }, POPUP_DELAY_MS);
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setPopupOpen(true), POPUP_DELAY_MS);
+    };
+    if (!waitForConsent || readStoredConsent()) schedule();
+    else window.addEventListener("mirori:consent-changed", schedule, { once: true });
 
-    return () => window.clearTimeout(timer);
-  }, []);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("mirori:consent-changed", schedule);
+    };
+  }, [waitForConsent]);
 
   function dismissPopup() {
     setPopupOpen(false);
@@ -57,7 +67,7 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}
-          className="mirori-whatsapp-popup pointer-events-auto mb-1 w-[min(18.5rem,calc(100vw-5.5rem))] rounded-2xl border border-white/10 bg-white p-4 text-navy-text shadow-[0_18px_48px_rgba(16,38,75,0.22)]"
+          className="mirori-whatsapp-popup pointer-events-auto absolute right-0 bottom-full mb-4 w-[min(18.5rem,calc(100vw-5.5rem))] rounded-2xl border border-white/10 bg-white p-4 text-navy-text shadow-[0_18px_48px_rgba(16,38,75,0.22)]"
         >
           <div className="flex items-start gap-3">
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_20px_rgba(37,211,102,0.35)]">

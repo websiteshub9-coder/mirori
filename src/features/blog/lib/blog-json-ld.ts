@@ -1,4 +1,4 @@
-import { getSiteUrl } from "@/config/site";
+import { absoluteUrl } from "@/config/site";
 import { portableTextToParagraphs } from "@/lib/content/portable-text";
 import { resolveMediaRef } from "@/sanity/lib/media";
 import type { BlogPostDetailContent } from "@/types/content";
@@ -7,8 +7,8 @@ import type { BlogPostDetailContent } from "@/types/content";
 export function buildBlogJsonLd(post: BlogPostDetailContent): Array<Record<string, unknown>> {
   const posting = buildBlogPostingJsonLd(post);
   if (!posting) return [];
-  const home = new URL("/", getSiteUrl()).toString();
-  const blog = new URL("/blog/", getSiteUrl()).toString();
+  const home = absoluteUrl("/");
+  const blog = absoluteUrl("/blog/");
   return [
     posting,
     {
@@ -26,7 +26,7 @@ export function buildBlogJsonLd(post: BlogPostDetailContent): Array<Record<strin
 /** BlogPosting JSON-LD using only factual CMS fields — no invented ratings or claims. */
 export function buildBlogPostingJsonLd(post: BlogPostDetailContent) {
   const path = post.seo?.canonicalPath?.trim() || `/blog/${post.slug}/`;
-  const url = new URL(path, getSiteUrl()).toString();
+  const url = absoluteUrl(path);
   const headline = post.title?.trim();
   if (!headline) return null;
 

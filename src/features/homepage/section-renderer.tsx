@@ -21,6 +21,8 @@ export function HomepageSectionRenderer({
 }) {
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null;
 
+  const hasHero = sections.some((entry) => entry.type === "heroSection");
+
   return (
     <>
       {sections.map((entry) => {
@@ -34,7 +36,13 @@ export function HomepageSectionRenderer({
               />
             );
           case "brandIntroSection":
-            return <BrandIntroSectionView key={entry.section._key} section={entry.section} />;
+            return (
+              <BrandIntroSectionView
+                key={entry.section._key}
+                section={entry.section}
+                isPageHeading={!hasHero}
+              />
+            );
           case "experienceOrbitSection":
             return (
               <ExperienceOrbitSectionView key={entry.section._key} section={entry.section} />

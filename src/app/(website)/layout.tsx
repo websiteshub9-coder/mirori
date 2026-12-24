@@ -43,11 +43,15 @@ export default async function WebsiteLayout({
       </Suspense>
       <HashScroll />
       <SiteHeader navigation={chrome.navigation} siteSettings={chrome.siteSettings} />
-      <div className="flex-1">{children}</div>
+      {/* At least one screen tall, so the footer never jumps when the page replaces its loader. */}
+      <div className="min-h-screen flex-1">{children}</div>
       <SiteFooter footer={chrome.footer} siteSettings={chrome.siteSettings} />
       <BackToTopButton />
       {contact.whatsappHref ? (
-        <WhatsAppFloat href={contact.whatsappHref} />
+        <WhatsAppFloat
+          href={contact.whatsappHref}
+          waitForConsent={chrome.siteSettings?.cookieConsent?.enabled !== false}
+        />
       ) : null}
       <CookieConsentBanner copy={chrome.siteSettings?.cookieConsent} />
       <Suspense fallback={null}>

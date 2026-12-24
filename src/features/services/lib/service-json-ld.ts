@@ -1,4 +1,4 @@
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { resolveBreadcrumbLabel } from "@/features/services/lib/experience-page";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import { resolveMediaRef, resolvePriceLabel } from "@/sanity/lib/media";
@@ -10,7 +10,7 @@ import type { ServiceDetailContent } from "@/types/content";
  */
 export function buildServiceJsonLd(service: ServiceDetailContent) {
   const path = servicePathFromSlug(service.slug);
-  const url = new URL(path, getSiteUrl()).toString();
+  const url = absoluteUrl(path);
   const image = resolveMediaRef(service.heroMedia)?.url;
   const priceLabel = resolvePriceLabel(service.pricing);
   const description =
@@ -51,23 +51,22 @@ export function buildServiceJsonLd(service: ServiceDetailContent) {
 }
 
 export function buildServiceBreadcrumbJsonLd(service: ServiceDetailContent) {
-  const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteUrl).toString() },
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
       {
         "@type": "ListItem",
         position: 2,
         name: "Experiences",
-        item: new URL("/#experiences", siteUrl).toString(),
+        item: absoluteUrl("/#experiences"),
       },
       {
         "@type": "ListItem",
         position: 3,
         name: resolveBreadcrumbLabel(service),
-        item: new URL(servicePathFromSlug(service.slug), siteUrl).toString(),
+        item: absoluteUrl(servicePathFromSlug(service.slug)),
       },
     ],
   };

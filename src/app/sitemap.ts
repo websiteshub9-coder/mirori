@@ -9,14 +9,13 @@ import {
 import { listLocationSlugsForStaticParams } from "@/features/locations/load-location";
 import { listServiceSlugsForStaticParams } from "@/features/services/load-service";
 import { proposedRoutes } from "@/config/routes";
-import { getSiteUrl } from "@/config/site";
+import { absoluteUrl } from "@/config/site";
 import { equipmentPathFromSlug, servicePathFromSlug } from "@/lib/content/service-paths";
 
 /**
  * Expand as CMS pages ship; reconcile with WordPress URLs in migration.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = getSiteUrl();
   const [serviceSlugs, equipmentSlugs, blogSlugs, locationSlugs] = await Promise.all([
     listServiceSlugsForStaticParams(),
     listEquipmentSlugsForStaticParams(),
@@ -26,52 +25,52 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: `${siteUrl}/`,
+      url: absoluteUrl("/"),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${siteUrl}${proposedRoutes.about}`,
+      url: absoluteUrl(proposedRoutes.about),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${siteUrl}${proposedRoutes.reviews}`,
+      url: absoluteUrl(proposedRoutes.reviews),
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${siteUrl}${proposedRoutes.faq}`,
+      url: absoluteUrl(proposedRoutes.faq),
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${siteUrl}${proposedRoutes.contact}`,
+      url: absoluteUrl(proposedRoutes.contact),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${siteUrl}${proposedRoutes.blog}`,
+      url: absoluteUrl(proposedRoutes.blog),
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
-      url: `${siteUrl}${proposedRoutes.gallery}`,
+      url: absoluteUrl(proposedRoutes.gallery),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${siteUrl}${proposedRoutes.equipment}`,
+      url: absoluteUrl(proposedRoutes.equipment),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${siteUrl}${proposedRoutes.privacy}`,
+      url: absoluteUrl(proposedRoutes.privacy),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${siteUrl}${proposedRoutes.cookies}`,
+      url: absoluteUrl(proposedRoutes.cookies),
       changeFrequency: "yearly",
       priority: 0.3,
     },
@@ -87,22 +86,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...serviceSlugs.filter(isPublicSlug).map((slug) => ({
-      url: `${siteUrl}${servicePathFromSlug(slug)}`,
+      url: absoluteUrl(servicePathFromSlug(slug)),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
     ...equipmentSlugs.filter(isPublicSlug).map((slug) => ({
-      url: `${siteUrl}${equipmentPathFromSlug(slug)}`,
+      url: absoluteUrl(equipmentPathFromSlug(slug)),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
     ...blogSlugs.filter(isPublicSlug).map((slug) => ({
-      url: `${siteUrl}/blog/${slug}/`,
+      url: absoluteUrl(`/blog/${slug}/`),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
     ...locationEntries.filter(isPublicSlug).map((slug) => ({
-      url: `${siteUrl}${locationPathFromSlug(slug)}`,
+      url: absoluteUrl(locationPathFromSlug(slug)),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),

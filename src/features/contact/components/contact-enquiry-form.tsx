@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type AriaAttributes, type ReactNode } from "react";
 import { z } from "zod";
 
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { describeControl, fieldErrorId, isPastDate } from "@/features/contact/lib/field-a11y";
 import { focusFirstInvalidField, revealConfirmation } from "@/features/contact/lib/form-focus";
 import type { ContactEquipmentRef } from "@/features/contact/load-contact";
 import { proposedRoutes, apiRoutes } from "@/config/routes";
@@ -54,7 +55,8 @@ const clientSchema = z.object({
   eventDate: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid event date."),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid event date.")
+    .refine((value) => !isPastDate(value), "Please choose an event date that has not passed."),
   eventType: z.string().trim().min(1, "Please select an event type."),
   eventLocation: z.string().trim().min(2, "Please enter an event location.").max(200),
   serviceInterest: z.string().trim().min(1, "Please select a service."),
@@ -122,7 +124,11 @@ export function ContactEnquiryForm({
   const [discoverySource, setDiscoverySource] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-  const formStartedAt = useState(() => Date.now())[0];
+  /** Set after mount: reading the clock while rendering would stop the page being prerendered. */
+  const formStartedAt = useRef<number | null>(null);
+  useEffect(() => {
+    formStartedAt.current ??= Date.now();
+  }, []);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [turnstileFailed, setTurnstileFailed] = useState(false);
@@ -222,7 +228,7 @@ export function ContactEnquiryForm({
           equipmentSlug: equipmentItem?.slug || undefined,
           turnstileToken: turnstileToken || undefined,
           website: honeypot,
-          formStartedAt,
+          formStartedAt: formStartedAt.current ?? undefined,
           source: "website",
         }),
         signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
@@ -553,6 +559,9 @@ export function ContactEnquiryForm({
             <input
               type="checkbox"
               name="privacyConsent"
+              aria-required
+              aria-invalid={errors.privacyConsent ? true : undefined}
+              aria-describedby={errors.privacyConsent ? fieldErrorId("contact-consent") : undefined}
               checked={privacyConsent}
               onChange={(e) => setPrivacyConsent(e.target.checked)}
               disabled={busy}
@@ -561,7 +570,7 @@ export function ContactEnquiryForm({
             <ConsentLabelText label={consentLabel} privacyUrl={privacyUrl} />
           </label>
           {errors.privacyConsent ? (
-            <span className="mt-1 block text-xs text-red-700" role="alert">
+            <span id={fieldErrorId("contact-consent")} className="mt-1 block text-xs text-red-700" role="alert">
               {errors.privacyConsent}
             </span>
           ) : null}
@@ -632,9 +641,9 @@ function Field({
         {label}
         {required ? <span className="text-neon"> *</span> : null}
       </label>
-      {children}
+      {describeControl(children, { fieldId: htmlFor, error, required })}
       {error ? (
-        <span className="mt-1 block text-xs text-red-700" role="alert">
+        <span id={fieldErrorId(htmlFor)} className="mt-1 block text-xs text-red-700" role="alert">
           {error}
         </span>
       ) : null}
@@ -679,6 +688,7 @@ function Select({
   options,
   disabled,
   placeholder,
+  ...aria
 }: {
   id: string;
   name: string;
@@ -687,9 +697,10 @@ function Select({
   options: EnquiryOption[];
   disabled?: boolean;
   placeholder: string;
-}) {
+} & AriaAttributes) {
   return (
     <select
+      {...aria}
       id={id}
       name={name}
       value={value}

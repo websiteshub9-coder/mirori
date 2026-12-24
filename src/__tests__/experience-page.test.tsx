@@ -234,7 +234,7 @@ describe("experience structured data", () => {
       "Experiences",
       "360° Photo Booth Hire",
     ]);
-    expect(crumbs.itemListElement[2]!.item).toMatch(/\/experiences\/360-photo-booth-hire\/$/);
+    expect(crumbs.itemListElement[2]!.item).toMatch(/\/experiences\/360-photo-booth-hire$/);
   });
 
   it("does not invent prices, offers or ratings", () => {
@@ -366,7 +366,7 @@ describe("experience route", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: "360-photo-booth-hire" }) });
     expect(String(metadata.title)).toContain("360° Photo Booth Hire");
     expect(metadata.description).toBe(service360.heroDescription);
-    expect(String(metadata.alternates?.canonical)).toMatch(/\/experiences\/360-photo-booth-hire\/$/);
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/experiences\/360-photo-booth-hire$/);
     const og = metadata.openGraph?.images;
     expect(JSON.stringify(og)).toContain("hero-1728x2304.jpg");
   });

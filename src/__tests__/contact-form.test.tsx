@@ -17,7 +17,7 @@ function fillContactForm() {
   set("contact-last-name", "Example");
   set("contact-email", "alex@example.com");
   set("contact-phone", "07700 900123");
-  set("contact-date", "2027-02-14");
+  set("contact-date", "2099-02-14");
   set("contact-event-type", "wedding");
   set("contact-location", "Leeds");
   set("contact-service", "360-photo-booth-hire");
@@ -80,7 +80,7 @@ describe("contact enquiry form", () => {
       lastName: "Example",
       email: "alex@example.com",
       phone: "07700 900123",
-      eventDate: "2027-02-14",
+      eventDate: "2099-02-14",
       eventType: "wedding",
       eventLocation: "Leeds",
       serviceInterest: "360-photo-booth-hire",

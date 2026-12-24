@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { SiteLogo } from "@/components/brand/site-logo";
 import { HeaderSocialLinks } from "@/components/layout/header-social-links";
@@ -26,6 +26,8 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const [pathForOpen, setPathForOpen] = useState(pathname);
   const titleId = useId();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const items = (navigation?.primaryItems ?? []).filter((item) => item.visible !== false);
   const brand = siteSettings?.siteName?.trim() || "Mirori";
   const cta = navigation?.cta;
@@ -43,6 +45,8 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const menuButton = menuButtonRef.current;
+    closeButtonRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
@@ -52,6 +56,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      menuButton?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -79,6 +84,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="absolute right-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-md text-navy-text transition hover:bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon lg:right-10"
           aria-expanded={open}
@@ -135,6 +141,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
               />
             </p>
             <button
+              ref={closeButtonRef}
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center rounded-md text-navy-text transition hover:bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => setOpen(false)}

@@ -11,7 +11,7 @@ describe("phase 4 SEO helpers", () => {
       description: "Enquire with Mirori",
       path: "/contact/",
     });
-    expect(metadata.alternates?.canonical).toContain("/contact/");
+    expect(metadata.alternates?.canonical).toContain("/contact");
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 

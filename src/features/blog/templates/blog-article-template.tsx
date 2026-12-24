@@ -9,7 +9,7 @@ import { ServiceCard } from "@/components/cards/service-card";
 import { BlogCard } from "@/features/blog/components/blog-card";
 import { buildBlogJsonLd } from "@/features/blog/lib/blog-json-ld";
 import { proposedRoutes } from "@/config/routes";
-import { getSiteUrl } from "@/config/site";
+import { absoluteUrl } from "@/config/site";
 import type { BlogPostDetailContent } from "@/types/content";
 
 function formatDate(iso: string | null | undefined): string | null {
@@ -32,7 +32,7 @@ export function BlogArticleTemplate({ post }: Props) {
   const related = (post.relatedArticles ?? []).filter((article) => article.slug && article.slug !== post.slug);
   const services = post.relatedServices ?? [];
   const minutes = post.readingMinutes && post.readingMinutes > 0 ? post.readingMinutes : null;
-  const shareUrl = new URL(post.seo?.canonicalPath?.trim() || `/blog/${post.slug}/`, getSiteUrl()).toString();
+  const shareUrl = absoluteUrl(post.seo?.canonicalPath?.trim() || `/blog/${post.slug}/`);
   const shareText = encodeURIComponent(stegaClean(post.title) || "Mirori");
   const encodedUrl = encodeURIComponent(shareUrl);
   const serviceHref = services[0]?.slug ? `/contact/?service=${services[0].slug}` : proposedRoutes.contact;

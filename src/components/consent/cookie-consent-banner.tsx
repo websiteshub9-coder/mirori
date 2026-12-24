@@ -68,7 +68,6 @@ export function CookieConsentBanner({ copy }: Props) {
     <div
       className="fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6"
       role="dialog"
-      aria-modal="true"
       aria-labelledby={titleId}
     >
       <div className="mx-auto max-w-3xl rounded-[1.1rem] border border-subtle-border bg-white p-5 text-navy-text shadow-[var(--shadow-elevated)] sm:p-6">
@@ -84,7 +83,7 @@ export function CookieConsentBanner({ copy }: Props) {
           >
             cookie policy
           </Link>
-          . This banner alone is not legal advice — final policy wording needs client approval.
+          .
         </p>
 
         {manageOpen ? (

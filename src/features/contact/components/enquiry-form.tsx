@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { describeControl, fieldErrorId, isPastDate } from "@/features/contact/lib/field-a11y";
 import { focusFirstInvalidField, revealConfirmation } from "@/features/contact/lib/form-focus";
 import type { ContactEquipmentRef } from "@/features/contact/load-contact";
 import {
@@ -19,7 +20,11 @@ const clientEnquirySchema = z.object({
   email: z.string().trim().email("Please enter a valid email address."),
   phone: z.string().trim().optional(),
   serviceInterest: z.string().trim().optional(),
-  eventDate: z.string().trim().optional(),
+  eventDate: z
+    .string()
+    .trim()
+    .optional()
+    .refine((value) => !value || !isPastDate(value), "Please choose an event date that has not passed."),
   eventLocation: z.string().trim().optional(),
   guestCount: z.string().trim().optional(),
   message: z.string().trim().min(10, "Please share a few details about your event."),
@@ -86,7 +91,11 @@ export function EnquiryForm({
   const [guestCount, setGuestCount] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const formStartedAt = useState(() => Date.now())[0];
+  /** Set after mount: reading the clock while rendering would stop the page being prerendered. */
+  const formStartedAt = useRef<number | null>(null);
+  useEffect(() => {
+    formStartedAt.current ??= Date.now();
+  }, []);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [turnstileFailed, setTurnstileFailed] = useState(false);
@@ -179,7 +188,7 @@ export function EnquiryForm({
           equipmentSlug: equipmentItem?.slug || undefined,
           turnstileToken: turnstileToken || undefined,
           website: honeypot,
-          formStartedAt,
+          formStartedAt: formStartedAt.current ?? undefined,
           source: "website",
         }),
         signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
@@ -484,9 +493,9 @@ function FormField({
         {label}
         {required ? <span className="text-neon"> *</span> : null}
       </label>
-      {children}
+      {describeControl(children, { fieldId: htmlFor, error, required })}
       {error ? (
-        <span className="mt-1 block text-xs text-red-700" role="alert">
+        <span id={fieldErrorId(htmlFor)} className="mt-1 block text-xs text-red-700" role="alert">
           {error}
         </span>
       ) : null}

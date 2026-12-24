@@ -13,7 +13,7 @@ import {
 import { loadEquipmentCatalogueData } from "@/features/equipment/load-equipment";
 import { ExperienceBenefitsStrip } from "@/features/services/sections/experience/experience-benefits-strip";
 import { proposedRoutes } from "@/config/routes";
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { cleanText } from "@/lib/content/cta";
 import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
@@ -48,12 +48,12 @@ export default async function EquipmentCataloguePage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteUrl).toString() },
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
       {
         "@type": "ListItem",
         position: 2,
         name: "Equipment",
-        item: new URL(proposedRoutes.equipment, siteUrl).toString(),
+        item: absoluteUrl(proposedRoutes.equipment),
       },
     ],
   };
@@ -63,7 +63,7 @@ export default async function EquipmentCataloguePage() {
     "@type": "CollectionPage",
     name: cleanText(stegaClean(data.page.heading)) ?? "Equipment & Supplies",
     description: cleanText(stegaClean(data.page.introduction)) ?? undefined,
-    url: new URL(proposedRoutes.equipment, siteUrl).toString(),
+    url: absoluteUrl(proposedRoutes.equipment),
     isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteUrl },
   };
 

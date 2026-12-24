@@ -1,4 +1,4 @@
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { equipmentPathFromSlug } from "@/lib/content/service-paths";
 import { portableTextToParagraphs } from "@/lib/content/portable-text";
 import { resolveMediaRef, resolvePriceLabel } from "@/sanity/lib/media";
@@ -13,7 +13,7 @@ import { equipmentCategoryLabel } from "./category-label";
  */
 export function buildEquipmentJsonLd(item: EquipmentDetailContent) {
   const path = equipmentPathFromSlug(item.slug);
-  const url = new URL(path, getSiteUrl()).toString();
+  const url = absoluteUrl(path);
   const image = resolveMediaRef(item.mainImage)?.url;
   const priceLabel = resolvePriceLabel(item.pricing);
   const description =
@@ -71,7 +71,6 @@ export function buildEquipmentJsonLd(item: EquipmentDetailContent) {
 }
 
 export function buildEquipmentBreadcrumbJsonLd(item: EquipmentDetailContent) {
-  const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -80,19 +79,19 @@ export function buildEquipmentBreadcrumbJsonLd(item: EquipmentDetailContent) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: new URL("/", siteUrl).toString(),
+        item: absoluteUrl("/"),
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Equipment",
-        item: new URL("/equipment/", siteUrl).toString(),
+        item: absoluteUrl("/equipment/"),
       },
       {
         "@type": "ListItem",
         position: 3,
         name: item.title,
-        item: new URL(equipmentPathFromSlug(item.slug), siteUrl).toString(),
+        item: absoluteUrl(equipmentPathFromSlug(item.slug)),
       },
     ],
   };

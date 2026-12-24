@@ -188,7 +188,7 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
       </Reveal>
 
       <div className="relative z-[2] border-t border-white/20">
-        <div className="mx-auto flex w-full max-w-[var(--width-wide)] flex-col gap-4 px-6 py-5 font-sans text-sm text-white/75 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <div className="mx-auto flex w-full max-w-[var(--width-wide)] flex-col gap-4 px-6 pt-5 pb-24 font-sans text-sm text-white/75 sm:flex-row sm:items-center sm:justify-between lg:px-10">
           <Suspense fallback={<p>© MIRORI. All rights reserved.</p>}>
             <FooterCopyright text={footer?.copyrightText} brand={brand.toUpperCase()} />
           </Suspense>

@@ -345,7 +345,7 @@ describe.each(cases)("$service.slug experience page", (expected) => {
   it("emits a breadcrumb with the short page name", () => {
     const crumbs = buildServiceBreadcrumbJsonLd(service);
     expect(crumbs.itemListElement.map((item) => item.name)).toEqual(["Home", "Experiences", expected.breadcrumb]);
-    expect(crumbs.itemListElement[2]!.item).toMatch(new RegExp(`/experiences/${service.slug}/$`));
+    expect(crumbs.itemListElement[2]!.item).toMatch(new RegExp(`/experiences/${service.slug}$`));
   });
 });
 
@@ -428,7 +428,7 @@ describe("experience routes, metadata and enquiry preselection", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: service.slug }) });
     expect(metadata.title).toBe(title);
     expect(metadata.description).toBe(service.seo!.metaDescription);
-    expect(String(metadata.alternates?.canonical)).toMatch(new RegExp(`/experiences/${service.slug}/$`));
+    expect(String(metadata.alternates?.canonical)).toMatch(new RegExp(`/experiences/${service.slug}$`));
     expect(metadata.openGraph?.title).toBe(title);
     expect(JSON.stringify(metadata.openGraph?.images)).toContain(service.heroMedia!.sanityImage!.asset!.url!);
 
