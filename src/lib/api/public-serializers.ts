@@ -4,6 +4,7 @@ import {
   servicePathFromSlug,
 } from "@/lib/content/service-paths";
 import { resolvePriceLabel } from "@/sanity/lib/media";
+import { faqAnswerText } from "@/lib/content/portable-text";
 import type {
   EquipmentCardContent,
   FaqContent,
@@ -74,21 +75,11 @@ export function serializePublicEquipment(item: EquipmentCardContent) {
   };
 }
 
-function faqAnswerText(faq: FaqContent): string | null {
-  if (typeof faq.answerPlain === "string" && faq.answerPlain.trim()) {
-    return faq.answerPlain.trim();
-  }
-  if (typeof faq.answer === "string" && faq.answer.trim()) {
-    return faq.answer.trim();
-  }
-  return null;
-}
-
 export function serializePublicFaq(faq: FaqContent) {
   return {
     id: faq._id,
     question: faq.question,
-    answer: faqAnswerText(faq),
+    answer: faqAnswerText(faq).trim() || null,
     category: faq.category ?? null,
     featured: Boolean(faq.featured),
   };

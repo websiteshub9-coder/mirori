@@ -2,22 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm build",
-  "redirects": [
-    {
-      "source": "/about-us/",
-      "destination": "/about",
-      "permanent": true
-    },
-    {
-      "source": "/contact-us/",
-      "destination": "/contact",
-      "permanent": true
-    },
-    {
-      "source": "/our-booths/",
-      "destination": "/#experiences",
-      "permanent": true
-    }
-  ]
+  "buildCommand": "pnpm build"
 }

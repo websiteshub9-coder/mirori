@@ -37,8 +37,9 @@ const POLICY_REDIRECTS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Next.js removes a trailing slash before it looks at these, which makes two steps for the
-  // old addresses. vercel.json repeats them with the slash, so that Vercel can do it in one.
+  // Next.js removes a trailing slash before it looks at these, so an old address with one takes
+  // two steps. Search engines follow that. `skipTrailingSlashRedirect` would avoid it, but then
+  // <Link> stops cleaning the site's own addresses.
   redirects: async () =>
     [...WORDPRESS_REDIRECTS, ...POLICY_REDIRECTS].map(([source, destination]) => ({
       source,
