@@ -38,7 +38,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
         )}
       </Link>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-        <h3 className="font-serif text-2xl leading-tight text-navy-900">
+        <h3 className="font-heading text-2xl leading-tight text-navy-900">
           <Link href={href} className="transition-colors duration-[var(--motion-fast)] hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon">
             {service.title}
           </Link>

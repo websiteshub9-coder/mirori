@@ -33,7 +33,7 @@ type Props = {
 };
 
 const CONTAINER = "mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10";
-const H2 = "font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-[2.75rem]";
+const H2 = "font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-[2.75rem]";
 
 function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -181,7 +181,7 @@ export function AboutPageTemplate({ page }: Props) {
                     >
                       <ExperienceIcon iconKey={value.iconKey ?? "sparkle"} className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-5 font-serif text-2xl leading-snug text-navy-text">{value.title}</h3>
+                    <h3 className="mt-5 font-heading text-2xl leading-snug text-navy-text">{value.title}</h3>
                     {value.description ? (
                       <p className="mt-2 font-sans text-sm leading-relaxed text-secondary-text sm:text-[0.95rem]">
                         {value.description}
@@ -307,7 +307,7 @@ function TeamCard({ member }: { member: TeamMemberContent }) {
         </div>
       )}
       <div className="p-6">
-        <h3 className="font-serif text-2xl text-navy-text">{member.name}</h3>
+        <h3 className="font-heading text-2xl text-navy-text">{member.name}</h3>
         {member.role ? (
           <p className="mt-1 font-sans text-xs font-semibold tracking-[0.16em] text-neon uppercase">{member.role}</p>
         ) : null}

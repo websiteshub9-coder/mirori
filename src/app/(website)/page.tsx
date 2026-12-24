@@ -31,7 +31,7 @@ export default async function HomePage() {
   if (data.sections.length === 0) {
     return (
       <main className="mx-auto w-full max-w-[var(--width-content)] px-6 py-20">
-        <h1 className="font-serif text-4xl text-navy-900">Mirori</h1>
+        <h1 className="font-heading text-4xl text-navy-900">Mirori</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">
           Homepage content is not available yet.
           {!isSanityConfigured()

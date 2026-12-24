@@ -78,7 +78,7 @@ export function FaqAccordion({ faqs }: Props) {
           return (
             <li key={faq._id}>
               <details className="group px-5 py-4 sm:px-6">
-                <summary className="cursor-pointer list-none font-serif text-lg text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon sm:text-xl">
+                <summary className="cursor-pointer list-none font-heading text-lg text-navy-900 marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon sm:text-xl">
                   <span className="flex items-start justify-between gap-4">
                     <span>{faq.question}</span>
                     <span

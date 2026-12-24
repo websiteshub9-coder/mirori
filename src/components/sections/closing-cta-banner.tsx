@@ -49,7 +49,7 @@ export function ClosingCtaBanner({ idPrefix, heading, description, cta, secondar
 
           <h2
             id={headingId}
-            className="mx-auto max-w-3xl font-serif text-3xl leading-tight font-medium sm:text-4xl lg:text-5xl"
+            className="mx-auto max-w-3xl font-heading text-3xl leading-tight font-medium sm:text-4xl lg:text-5xl"
           >
             {heading}
           </h2>

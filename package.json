@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "email:test": "vitest run --config vitest.live.config.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sanity:ensure-env": "node scripts/ensure-local-env.mjs",

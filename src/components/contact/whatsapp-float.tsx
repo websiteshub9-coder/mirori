@@ -64,7 +64,7 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp" }: Props) {
               <WhatsAppIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p id={titleId} className="font-serif text-lg leading-snug text-navy-text">
+              <p id={titleId} className="font-heading text-lg leading-snug text-navy-text">
                 Planning an event? Let&apos;s make it memorable.
               </p>
               <p className="mt-1.5 font-sans text-sm leading-relaxed text-secondary-text">

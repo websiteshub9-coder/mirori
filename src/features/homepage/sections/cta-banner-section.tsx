@@ -34,7 +34,7 @@ export function CtaBannerSectionView({ section }: Props) {
       <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 py-14 sm:py-16 lg:px-10 lg:py-20">
         <Reveal className="max-w-2xl">
           {section.heading ? (
-            <h2 className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-5xl">
+            <h2 className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-5xl">
               {section.heading}
             </h2>
           ) : null}

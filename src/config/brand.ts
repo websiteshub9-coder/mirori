@@ -48,6 +48,7 @@ export const brand = {
     muted: "#52647D",
   },
   fonts: {
+    heading: "var(--font-mirori-heading)",
     serif: "var(--font-mirori-serif)",
     sans: "var(--font-mirori-sans)",
     script: "var(--font-mirori-script)",

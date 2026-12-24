@@ -22,15 +22,15 @@ function buildComponents(headings: "article" | "demoted"): PortableTextComponent
       ),
       h2: ({ children }) =>
         headings === "article" ? (
-          <h2 className="pt-2 font-serif text-2xl leading-snug font-medium text-navy-text sm:text-3xl">{children}</h2>
+          <h2 className="pt-2 font-heading text-2xl leading-snug font-medium text-navy-text sm:text-3xl">{children}</h2>
         ) : (
-          <h3 className="pt-2 font-serif text-2xl leading-snug font-medium text-navy-text sm:text-3xl">{children}</h3>
+          <h3 className="pt-2 font-heading text-2xl leading-snug font-medium text-navy-text sm:text-3xl">{children}</h3>
         ),
       h3: ({ children }) =>
         headings === "article" ? (
-          <h3 className="pt-2 font-serif text-xl leading-snug font-medium text-navy-text sm:text-2xl">{children}</h3>
+          <h3 className="pt-2 font-heading text-xl leading-snug font-medium text-navy-text sm:text-2xl">{children}</h3>
         ) : (
-          <h4 className="pt-2 font-serif text-xl leading-snug font-medium text-navy-text sm:text-2xl">{children}</h4>
+          <h4 className="pt-2 font-heading text-xl leading-snug font-medium text-navy-text sm:text-2xl">{children}</h4>
         ),
       h4: ({ children }) => (
         <h4 className="pt-1 font-sans text-sm font-semibold tracking-[0.14em] text-navy-text uppercase">{children}</h4>

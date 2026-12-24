@@ -43,7 +43,7 @@ export function ExperienceIntro({ service }: Props) {
           <Reveal className="text-center">
             <h2
               id="experience-intro-heading"
-              className="mx-auto max-w-4xl font-serif text-[2.1rem] leading-tight font-medium tracking-tight text-navy-text sm:text-5xl lg:text-[3.4rem]"
+              className="mx-auto max-w-4xl font-heading text-[2.1rem] leading-tight font-medium tracking-tight text-navy-text sm:text-5xl lg:text-[3.4rem]"
             >
               {accent ? (
                 <>
@@ -87,7 +87,7 @@ export function ExperienceIntro({ service }: Props) {
 
           <Reveal delayMs={100}>
             {subheading ? (
-              <SubheadingTag className="font-serif text-[1.75rem] leading-tight font-medium text-navy-text sm:text-[2.1rem]">
+              <SubheadingTag className="font-heading text-[1.75rem] leading-tight font-medium text-navy-text sm:text-[2.1rem]">
                 {subheading}
               </SubheadingTag>
             ) : null}
@@ -106,7 +106,7 @@ export function ExperienceIntro({ service }: Props) {
                       <ExperienceIcon iconKey={item.iconKey} />
                     </span>
                     <div>
-                      <HighlightTag className="font-serif text-lg leading-snug font-medium text-navy-text">
+                      <HighlightTag className="font-heading text-lg leading-snug font-medium text-navy-text">
                         {item.title}
                       </HighlightTag>
                       {item.description ? (

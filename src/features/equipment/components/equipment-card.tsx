@@ -82,7 +82,7 @@ export function EquipmentCard({
             {category}
           </p>
         ) : null}
-        <h3 className="mt-2 font-serif text-xl text-navy-900">
+        <h3 className="mt-2 font-heading text-xl text-navy-900">
           <Link
             href={href}
             className="hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
@@ -172,7 +172,7 @@ function CatalogueEquipmentCard({ item, className }: { item: EquipmentCardConten
         {category ? (
           <p className="font-sans text-[0.68rem] font-semibold tracking-[0.18em] text-neon uppercase">{category}</p>
         ) : null}
-        <h3 className={cn("font-serif text-[1.45rem] leading-snug font-medium text-navy-text", category && "mt-2")}>
+        <h3 className={cn("font-heading text-[1.45rem] leading-snug font-medium text-navy-text", category && "mt-2")}>
           <Link
             href={href}
             className="rounded-sm transition-colors duration-[var(--motion-fast)] after:absolute after:inset-0 after:content-[''] hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"

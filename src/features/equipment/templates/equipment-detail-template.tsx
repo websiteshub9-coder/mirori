@@ -26,7 +26,7 @@ type Props = {
   usingFixtures?: boolean;
 };
 
-const SECTION_HEADING = "font-serif text-2xl leading-tight font-medium text-navy-text sm:text-3xl";
+const SECTION_HEADING = "font-heading text-2xl leading-tight font-medium text-navy-text sm:text-3xl";
 
 const PRICE_ON_REQUEST = "Price on request";
 
@@ -97,7 +97,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
                 <span aria-hidden className="h-px w-12 bg-cta-gradient" />
               </p>
             ) : null}
-            <h1 className="mt-4 font-serif text-[2.3rem] leading-[1.08] font-medium tracking-tight text-navy-text sm:text-5xl lg:text-[clamp(2.6rem,3.8vw,3.4rem)]">
+            <h1 className="mt-4 font-heading text-[2.3rem] leading-[1.08] font-medium tracking-tight text-navy-text sm:text-5xl lg:text-[clamp(2.6rem,3.8vw,3.4rem)]">
               {item.title}
             </h1>
             {intro ? (
@@ -175,7 +175,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
                           <ExperienceIcon iconKey={feature.iconKey ?? "sparkle"} className="h-5 w-5" />
                         </span>
                         <div>
-                          <h3 className="font-serif text-lg leading-snug text-navy-text">{feature.title}</h3>
+                          <h3 className="font-heading text-lg leading-snug text-navy-text">{feature.title}</h3>
                           {feature.description ? (
                             <p className="mt-1.5 font-sans text-sm leading-relaxed text-secondary-text">
                               {feature.description}
@@ -208,7 +208,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
 
               {usageNotes ? (
                 <Reveal as="div" className="rounded-[1.25rem] bg-pale-blue px-6 py-6 sm:px-8">
-                  <h2 className="flex items-center gap-3 font-serif text-xl text-navy-text sm:text-2xl">
+                  <h2 className="flex items-center gap-3 font-heading text-xl text-navy-text sm:text-2xl">
                     <span aria-hidden className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-neon">
                       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                         <circle cx="12" cy="12" r="9" />
@@ -249,7 +249,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
 
             {accessories.length > 0 ? (
               <div className="rounded-[1.25rem] border border-subtle-border bg-soft-white p-6">
-                <h2 className="font-serif text-xl text-navy-text">Included accessories</h2>
+                <h2 className="font-heading text-xl text-navy-text">Included accessories</h2>
                 <ul className="mt-4 space-y-2.5">
                   {accessories.map((accessory, index) => (
                     <li key={`${accessory}-${index}`} className="flex gap-3 font-sans text-sm leading-relaxed text-secondary-text">
@@ -265,7 +265,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
 
             <div className="relative overflow-hidden rounded-[1.25rem] bg-navy-900 p-6 text-white shadow-[var(--shadow-elevated)]">
               <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-turquoise/20 blur-2xl" />
-              <h2 className="relative font-serif text-2xl leading-tight">Interested in this item?</h2>
+              <h2 className="relative font-heading text-2xl leading-tight">Interested in this item?</h2>
               <p className="relative mt-3 font-sans text-sm leading-relaxed text-white/75">
                 Contact Mirori to discuss availability, sourcing and pricing. This catalogue is enquiry-led, with no
                 online checkout.

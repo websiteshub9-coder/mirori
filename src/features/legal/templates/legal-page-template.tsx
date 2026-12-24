@@ -43,7 +43,7 @@ export function LegalPageTemplate({ page, usingFixtures = false }: Props) {
           </ol>
         </nav>
 
-        <h1 className="mt-6 font-serif text-4xl text-navy-900 sm:text-5xl">{page.title}</h1>
+        <h1 className="mt-6 font-heading text-4xl text-navy-900 sm:text-5xl">{page.title}</h1>
         {page.lastUpdated ? (
           <p className="mt-3 text-sm text-muted">
             Last updated:{" "}

@@ -104,12 +104,12 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
   return (
     <div
       aria-hidden
-      className="relative font-serif text-4xl leading-[1.15] font-medium text-navy-900 sm:text-5xl lg:text-[3.25rem]"
+      className="relative font-heading text-4xl leading-[1.15] font-medium text-navy-900 sm:text-5xl lg:text-[3.25rem]"
     >
       {/* Invisible full text reserves layout space — prevents CLS while typing */}
       <span className="invisible block" aria-hidden>
         {lineOne}
-        <span className="mt-1 block font-serif font-medium italic">{lineTwo}</span>
+        <span className="mt-1 block font-heading font-medium italic">{lineTwo}</span>
       </span>
 
       <div className="absolute inset-x-0 top-0 text-center">
@@ -117,7 +117,7 @@ export function BrandIntroTypewriter({ lineOne, lineTwo }: Props) {
           {lineOne.slice(0, chars1)}
           {showCaret && caretOnLine1 ? <span className="mirori-type-caret" /> : null}
         </span>
-        <span className="relative mt-1 inline-block font-serif font-medium text-brand-gradient italic">
+        <span className="relative mt-1 inline-block font-heading font-medium text-brand-gradient italic">
           {lineTwo.slice(0, chars2)}
           {showCaret && caretOnLine2 ? <span className="mirori-type-caret" /> : null}
           <ScratchUnderline key={underlineKey} active={underline} label={lineTwo} />
@@ -138,7 +138,7 @@ function ScratchUnderline({
   active: boolean;
   label: string;
 }) {
-  const width = Math.min(260, Math.max(120, label.length * 13));
+  const width = Math.min(300, Math.max(120, label.length * 16));
 
   return (
     <span

@@ -198,7 +198,7 @@ export function GalleryLightbox({
           <div className="min-w-0 pr-2">
             <p
               id={titleId}
-              className="truncate font-serif text-lg leading-tight text-navy-text sm:text-xl"
+              className="truncate font-heading text-lg leading-tight text-navy-text sm:text-xl"
             >
               {item.title?.trim() || "Gallery"}
             </p>

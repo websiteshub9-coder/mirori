@@ -62,6 +62,12 @@
     rgba(70, 101, 240, 0.08) 100%
   );
 
+  /*
+   * Major headings. Verdana is a system font, so nothing is downloaded for it.
+   * --font-mirori-serif stays for quotes, prices and decorative numerals.
+   */
+  --font-mirori-heading: Verdana, Geneva, sans-serif;
+
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -141,6 +147,7 @@
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
   --font-sans: var(--font-mirori-sans);
+  --font-heading: var(--font-mirori-heading);
   --font-serif: var(--font-mirori-serif);
   --font-script: var(--font-mirori-script);
 }
@@ -342,7 +349,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-mirori-serif), Georgia, serif;
+  font-family: var(--font-mirori-heading);
   letter-spacing: -0.01em;
 }
 
@@ -407,13 +414,13 @@ h3 {
 }
 
 .page-heading {
-  font-family: var(--font-mirori-serif), Georgia, serif;
+  font-family: var(--font-mirori-heading);
   letter-spacing: -0.01em;
   color: var(--color-navy-text);
 }
 
 .section-heading {
-  font-family: var(--font-mirori-serif), Georgia, serif;
+  font-family: var(--font-mirori-heading);
   letter-spacing: -0.01em;
   color: var(--color-navy-text);
 }

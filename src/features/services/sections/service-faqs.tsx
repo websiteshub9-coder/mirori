@@ -11,7 +11,7 @@ export function ServiceFaqs({ faqs }: Props) {
   return (
     <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-narrow)] px-6 lg:px-10">
-        <h2 className="text-center font-serif text-3xl text-navy-900 sm:text-4xl">
+        <h2 className="text-center font-heading text-3xl text-navy-900 sm:text-4xl">
           Frequently asked questions
         </h2>
         <div className="mt-10 space-y-3">

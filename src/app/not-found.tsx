@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-[70vh] w-full max-w-[var(--width-narrow)] flex-col items-start justify-center gap-6 px-6 py-24">
       <p className="font-script text-2xl text-neon">Mirori</p>
-      <h1 className="font-serif text-4xl text-navy-900">Page not found</h1>
+      <h1 className="font-heading text-4xl text-navy-900">Page not found</h1>
       <p className="text-muted">
         This page is not part of the current foundation build, or the URL may change during
         migration planning.

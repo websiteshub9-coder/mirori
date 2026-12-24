@@ -30,7 +30,7 @@ export function ServiceGallery({ items }: Props) {
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">Related work</h2>
+            <h2 className="font-heading text-3xl text-navy-900 sm:text-4xl">Related work</h2>
             <p className="mt-3 max-w-xl text-muted">
               A selection of visuals connected to this experience. Browse the full gallery for more.
             </p>

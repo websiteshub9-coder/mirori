@@ -22,7 +22,7 @@ export function ServiceEnquiryCta({ service }: Props) {
     <section className="border-t border-subtle-border bg-pale-blue text-navy-text">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 py-14 sm:py-16 lg:px-10">
         <div className="max-w-2xl">
-          <h2 className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-5xl">
+          <h2 className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-5xl">
             {heading}
           </h2>
           <p className="mt-4 font-sans text-base leading-relaxed text-secondary-text sm:text-lg">

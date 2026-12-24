@@ -29,7 +29,7 @@ export function ExperienceSteps({ heading, description, steps }: Props) {
         <Reveal className="text-center">
           <h2
             id="experience-steps-heading"
-            className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-[2.75rem]"
+            className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl lg:text-[2.75rem]"
           >
             {heading?.trim() || "How it works"}
           </h2>
@@ -78,7 +78,7 @@ export function ExperienceSteps({ heading, description, steps }: Props) {
                     ) : null}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="font-serif text-xl leading-snug font-medium text-neon">
+                    <h3 className="font-heading text-xl leading-snug font-medium text-neon">
                       <span className="sr-only">{`Step ${number}: `}</span>
                       {step.title}
                     </h3>

@@ -24,7 +24,7 @@ export function RelatedEquipment({ items, currentSlug }: Props) {
             </p>
             <h2
               id="related-equipment-heading"
-              className="mt-3 font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
+              className="mt-3 font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
             >
               Related equipment
             </h2>

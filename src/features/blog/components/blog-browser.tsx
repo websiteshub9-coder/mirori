@@ -117,7 +117,7 @@ export function BlogBrowser({ posts, categories, featuredId }: Props) {
           </p>
         ) : (
           <>
-            <h2 id="blog-articles-heading" className="mt-8 font-serif text-3xl text-navy-text">
+            <h2 id="blog-articles-heading" className="mt-8 font-heading text-3xl text-navy-text">
               {filtering ? "Matching articles" : "Latest articles"}
             </h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

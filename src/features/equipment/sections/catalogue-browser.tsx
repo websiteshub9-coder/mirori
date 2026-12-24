@@ -87,7 +87,7 @@ export function CatalogueBrowser({ items, categories, copy, anchorId }: Props) {
           <h2
             id="equipment-catalogue-heading"
             className={cn(
-              "font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl",
+              "font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl",
               copy.eyebrow && "mt-3",
             )}
           >

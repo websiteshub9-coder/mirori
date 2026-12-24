@@ -90,9 +90,9 @@ export function ContactPageTemplate({
             <p className="font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
               {eyebrow}
             </p>
-            <h1 className="mt-4 max-w-xl font-serif text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
+            <h1 className="mt-4 max-w-xl font-heading text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
               {headingLead}{" "}
-              <span className="font-serif font-medium text-brand-gradient italic">
+              <span className="font-heading font-medium text-brand-gradient italic">
                 {headingAccent}
               </span>
             </h1>
@@ -152,7 +152,7 @@ export function ContactPageTemplate({
       {page.mapEmbedUrl?.trim() ? (
         <section className="border-t border-subtle-border bg-pale-blue/40 py-10">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <h2 className="font-serif text-2xl text-navy-text">Find us</h2>
+            <h2 className="font-heading text-2xl text-navy-text">Find us</h2>
             <div className="mt-4 overflow-hidden rounded-[1.1rem] ring-1 ring-navy-950/10">
               <iframe
                 title="Map"

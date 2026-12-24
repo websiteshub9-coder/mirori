@@ -45,7 +45,7 @@ export function ExperienceGallery({ heading, description, items, cta }: Props) {
           <div className="max-w-2xl">
             <h2
               id="experience-gallery-heading"
-              className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
+              className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
             >
               {heading}
             </h2>

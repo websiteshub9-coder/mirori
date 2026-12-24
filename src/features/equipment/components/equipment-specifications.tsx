@@ -9,7 +9,7 @@ export function EquipmentSpecifications({ items }: Props) {
 
   return (
     <div className="rounded-[1.25rem] border border-subtle-border bg-soft-white p-6">
-      <h2 className="font-serif text-xl text-navy-text">Specifications</h2>
+      <h2 className="font-heading text-xl text-navy-text">Specifications</h2>
       <dl className="mt-4 divide-y divide-subtle-border/80">
         {items.map((item, index) => (
           <div key={`${item.label}-${index}`} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3">

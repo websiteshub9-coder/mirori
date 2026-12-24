@@ -59,7 +59,7 @@ export function BlogArticleTemplate({ post }: Props) {
               {updated && updated !== published ? <span>Updated {updated}</span> : null}
               {minutes ? <span>{minutes} min read</span> : null}
             </div>
-            <h1 className="mt-4 font-serif text-[2rem] leading-[1.15] font-medium text-navy-text sm:text-4xl lg:text-5xl">{post.title}</h1>
+            <h1 className="mt-4 font-heading text-[2rem] leading-[1.15] font-medium text-navy-text sm:text-4xl lg:text-5xl">{post.title}</h1>
             {post.excerpt ? (
               <p className="mt-5 font-serif text-xl leading-relaxed text-navy-text/80">{post.excerpt}</p>
             ) : null}
@@ -119,7 +119,7 @@ export function BlogArticleTemplate({ post }: Props) {
       {services.length > 0 ? (
         <section className="bg-pale-blue py-16" aria-labelledby="related-experiences-heading">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <h2 id="related-experiences-heading" className="font-serif text-3xl text-navy-text">Related experiences</h2>
+            <h2 id="related-experiences-heading" className="font-heading text-3xl text-navy-text">Related experiences</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((service) => (
                 <li key={service._id}>
@@ -134,7 +134,7 @@ export function BlogArticleTemplate({ post }: Props) {
       {related.length > 0 ? (
         <section className="bg-white py-16" aria-labelledby="related-articles-heading">
           <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-            <h2 id="related-articles-heading" className="font-serif text-3xl text-navy-text">More to read</h2>
+            <h2 id="related-articles-heading" className="font-heading text-3xl text-navy-text">More to read</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((article) => (
                 <li key={article._id}>

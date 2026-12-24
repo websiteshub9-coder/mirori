@@ -72,7 +72,7 @@ export function CookieConsentBanner({ copy }: Props) {
       aria-labelledby={titleId}
     >
       <div className="mx-auto max-w-3xl rounded-[1.1rem] border border-subtle-border bg-white p-5 text-navy-text shadow-[var(--shadow-elevated)] sm:p-6">
-        <h2 id={titleId} className="font-serif text-xl text-navy-text sm:text-2xl">
+        <h2 id={titleId} className="font-heading text-xl text-navy-text sm:text-2xl">
           {title}
         </h2>
         <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text">{message}</p>

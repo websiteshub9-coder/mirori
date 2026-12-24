@@ -74,7 +74,7 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                 />
 
                 <div className="absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-2 p-5 text-white sm:gap-2.5 sm:p-6 lg:p-6">
-                  <h2 className="font-serif text-[1.75rem] leading-[1.1] font-medium text-white drop-shadow-[0_1px_8px_rgba(10,26,51,0.35)] sm:text-[1.9rem] lg:text-[2.05rem]">
+                  <h2 className="font-heading text-[1.75rem] leading-[1.1] font-medium text-white drop-shadow-[0_1px_8px_rgba(10,26,51,0.35)] sm:text-[1.9rem] lg:text-[2.05rem]">
                     {title}
                   </h2>
                   {description ? (

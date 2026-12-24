@@ -1,87 +1,132 @@
 import { escapeHtml } from "@/lib/email/escape";
+import {
+  DEFAULT_BUDGET_RANGES,
+  DEFAULT_DISCOVERY_SOURCES,
+  DEFAULT_EVENT_TYPES,
+  DEFAULT_HIRE_DURATIONS,
+  DEFAULT_SERVICE_INTERESTS,
+  type EnquiryOption,
+} from "@/lib/enquiries/form-options";
 import type { EnquiryInput } from "@/lib/validation/enquiry";
 
 export type EnquiryEmailModel = {
   reference: string;
   enquiry: EnquiryInput;
+  /** ISO timestamp of the submission. */
   receivedAt: string;
 };
 
-function serviceLabel(slug: string | undefined): string {
-  if (!slug) return "Not specified";
-  return slug
+type EmailContent = { subject: string; text: string; html: string };
+type Row = [label: string, value: string];
+
+const HEADING_FONT = "Verdana,Geneva,sans-serif";
+const BODY_FONT = "Arial,Helvetica,sans-serif";
+
+/** Label shown on the form. Options added in the CMS fall back to a tidied value. */
+function optionLabel(value: string | undefined, options: EnquiryOption[]): string {
+  if (!value) return "Not specified";
+  const known = options.find((option) => option.value === value);
+  if (known) return known.label;
+  return value
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 }
 
-function fieldRows(enquiry: EnquiryInput): Array<[string, string]> {
+function formatEventDate(value: string | undefined): string {
+  if (!value) return "Not specified";
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" }).format(date);
+}
+
+/** UK local time, so the team does not have to convert from UTC. */
+function formatTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+    timeZoneName: "short",
+  }).format(date);
+}
+
+function fieldRows(enquiry: EnquiryInput): Row[] {
   return [
     ["Name", enquiry.name],
     ["Email", enquiry.email],
-    ["Phone", enquiry.phone || "—"],
-    ["Event date", enquiry.eventDate || "—"],
-    ["Event type", serviceLabel(enquiry.eventType)],
-    ["Event location", enquiry.eventLocation || "—"],
-    ["Venue", enquiry.venueName || "—"],
-    ["Service", serviceLabel(enquiry.serviceInterest)],
-    ["Guest count", enquiry.guestCount != null ? String(enquiry.guestCount) : "—"],
-    ["Hire duration", serviceLabel(enquiry.hireDuration)],
-    ["Budget range", serviceLabel(enquiry.budgetRange)],
-    ["How they found Mirori", serviceLabel(enquiry.discoverySource)],
-    ["Equipment", enquiry.equipmentSlug || "—"],
-    ["Message", enquiry.message || "—"],
+    ["Phone", enquiry.phone || "Not specified"],
+    ["Service", optionLabel(enquiry.serviceInterest, DEFAULT_SERVICE_INTERESTS)],
+    ["Equipment", enquiry.equipmentSlug || "Not specified"],
+    ["Event type", optionLabel(enquiry.eventType, DEFAULT_EVENT_TYPES)],
+    ["Event date", formatEventDate(enquiry.eventDate)],
+    ["Event location", enquiry.eventLocation || "Not specified"],
+    ["Venue", enquiry.venueName || "Not specified"],
+    ["Guest count", enquiry.guestCount != null ? String(enquiry.guestCount) : "Not specified"],
+    ["Hire duration", optionLabel(enquiry.hireDuration, DEFAULT_HIRE_DURATIONS)],
+    ["Budget range", optionLabel(enquiry.budgetRange, DEFAULT_BUDGET_RANGES)],
+    ["How they found Mirori", optionLabel(enquiry.discoverySource, DEFAULT_DISCOVERY_SOURCES)],
+    ["Message", enquiry.message || "No message"],
     [
       "Privacy consent",
       enquiry.privacyConsent
-        ? `Yes (${enquiry.privacyConsentAt || "timestamp unavailable"})`
+        ? `Yes (${enquiry.privacyConsentAt ? formatTimestamp(enquiry.privacyConsentAt) : "time not recorded"})`
         : "Not provided",
     ],
-    ["Source", enquiry.source],
   ];
 }
 
-export function buildEnquiryNotificationEmail(model: EnquiryEmailModel): {
-  subject: string;
-  text: string;
-  html: string;
-} {
-  const { reference, enquiry, receivedAt } = model;
-  const rows = fieldRows(enquiry);
+function textRows(rows: Row[]): string[] {
+  return rows.map(([label, value]) => `${label}: ${value}`);
+}
 
-  const text = [
-    `New Mirori enquiry — ${reference}`,
-    `Received: ${receivedAt}`,
-    "",
-    ...rows.map(([label, value]) => `${label}: ${value}`),
-  ].join("\n");
-
-  const htmlRows = rows
+/** Every label and value is escaped here, so callers can pass visitor input as it is. */
+function htmlTable(rows: Row[]): string {
+  const cell = "padding:10px 12px;border-bottom:1px solid #dce8f2;vertical-align:top;";
+  const body = rows
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:8px 12px;border-bottom:1px solid #e8e2d6;color:#5c564c;font-size:13px;width:140px;">${escapeHtml(label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e8e2d6;color:#0b1c2c;font-size:14px;white-space:pre-wrap;">${escapeHtml(value)}</td></tr>`,
+        `<tr><td style="${cell}color:#52647d;font-size:13px;line-height:1.5;width:34%;">${escapeHtml(label)}</td><td style="${cell}color:#10264b;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
     )
     .join("");
+  return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${body}</table>`;
+}
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<body style="margin:0;padding:0;background:#f7f3ea;font-family:Georgia,'Times New Roman',serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f3ea;padding:32px 16px;">
+/** Shared Mirori frame. `heading` is escaped; `bodyHtml` must already be safe. */
+function emailLayout({
+  heading,
+  reference,
+  bodyHtml,
+}: {
+  heading: string;
+  reference: string;
+  bodyHtml: string;
+}): string {
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${escapeHtml(heading)}</title>
+</head>
+<body style="margin:0;padding:0;background:#f0f9fc;font-family:${BODY_FONT};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f9fc;">
     <tr>
-      <td align="center">
-        <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e2d6;">
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #dce8f2;">
           <tr>
-            <td style="background:#0b1c2c;padding:24px 28px;">
-              <p style="margin:0;color:#40e0d0;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
-              <h1 style="margin:8px 0 0;color:#f7f3ea;font-size:22px;font-weight:600;">New enquiry</h1>
-              <p style="margin:8px 0 0;color:#b7e8ef;font-size:13px;">Reference ${escapeHtml(reference)}</p>
+            <td style="background:#10264b;padding:24px;border-top:4px solid #40e0d0;">
+              <p style="margin:0;color:#40e0d0;font-size:16px;font-weight:700;">Mirori</p>
+              <h1 style="margin:8px 0 0;color:#ffffff;font-family:${HEADING_FONT};font-size:22px;line-height:1.3;font-weight:400;">${escapeHtml(heading)}</h1>
+              <p style="margin:8px 0 0;color:#dce8f2;font-size:13px;">Reference ${escapeHtml(reference)}</p>
             </td>
           </tr>
           <tr>
-            <td style="padding:8px 16px 24px;">
-              <p style="margin:16px 12px;color:#5c564c;font-size:13px;">Received ${escapeHtml(receivedAt)}</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${htmlRows}</table>
-            </td>
+            <td style="padding:20px 12px 24px;color:#10264b;font-size:15px;line-height:1.6;">${bodyHtml}</td>
           </tr>
         </table>
       </td>
@@ -89,76 +134,59 @@ export function buildEnquiryNotificationEmail(model: EnquiryEmailModel): {
   </table>
 </body>
 </html>`;
+}
+
+export function buildEnquiryNotificationEmail(model: EnquiryEmailModel): EmailContent {
+  const { reference, enquiry, receivedAt } = model;
+  const received = formatTimestamp(receivedAt);
+  const rows: Row[] = [...fieldRows(enquiry), ["Source", enquiry.source]];
+  const replyNote = `Reply to this email to answer ${enquiry.name} at ${enquiry.email}.`;
 
   return {
     subject: `Mirori enquiry ${reference} — ${enquiry.name}`,
-    text,
-    html,
+    text: [
+      `New Mirori enquiry: ${reference}`,
+      `Received: ${received}`,
+      "",
+      ...textRows(rows),
+      "",
+      replyNote,
+    ].join("\n"),
+    html: emailLayout({
+      heading: "New enquiry",
+      reference,
+      bodyHtml: `<p style="margin:0 12px 12px;color:#52647d;font-size:13px;">Received ${escapeHtml(received)}</p>${htmlTable(rows)}<p style="margin:20px 12px 0;font-size:14px;">${escapeHtml(replyNote)}</p>`,
+    }),
   };
 }
 
-export function buildEnquiryConfirmationEmail(model: EnquiryEmailModel): {
-  subject: string;
-  text: string;
-  html: string;
-} {
+export function buildEnquiryConfirmationEmail(model: EnquiryEmailModel): EmailContent {
   const { reference, enquiry } = model;
-  const rows = fieldRows(enquiry).filter(([label]) => label !== "Source");
-  const text = [
-    `Hi ${enquiry.name},`,
-    "",
-    "Thank you for contacting Mirori. We have received your enquiry.",
-    "",
-    `Your reference: ${reference}`,
-    "",
-    ...rows.map(([label, value]) => `${label}: ${value}`),
-    "",
-    "The Mirori team will review your enquiry and respond.",
-    "Reply to this email if you need to add anything.",
-    "",
-    "— Mirori",
-  ].join("\n");
-
-  const htmlRows = rows
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:8px 12px;border-bottom:1px solid #e8e2d6;color:#5c564c;font-size:13px;width:140px;">${escapeHtml(label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e8e2d6;color:#0b1c2c;font-size:14px;white-space:pre-wrap;">${escapeHtml(value)}</td></tr>`,
-    )
-    .join("");
-
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<body style="margin:0;padding:0;background:#f7f3ea;font-family:Georgia,'Times New Roman',serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f3ea;padding:32px 16px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e2d6;">
-          <tr>
-            <td style="background:#0b1c2c;padding:24px 28px;">
-              <p style="margin:0;color:#40e0d0;letter-spacing:0.18em;font-size:12px;text-transform:uppercase;">Mirori</p>
-              <h1 style="margin:8px 0 0;color:#f7f3ea;font-size:22px;font-weight:600;">Enquiry received</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:28px 16px;color:#0b1c2c;font-size:15px;line-height:1.6;">
-              <p style="margin:0 12px;">Hi ${escapeHtml(enquiry.name)},</p>
-              <p style="margin:16px 12px 0;">Thank you for contacting Mirori. We have received your enquiry.</p>
-              <p style="margin:16px 12px;"><strong>Your reference:</strong> ${escapeHtml(reference)}</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${htmlRows}</table>
-              <p style="margin:16px 12px 0;">The Mirori team will review your enquiry and respond. Reply to this email if you need to add anything.</p>
-              <p style="margin:24px 12px 0;color:#5c564c;font-size:13px;">— Mirori</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+  const rows = fieldRows(enquiry);
+  const greeting = `Hi ${enquiry.name},`;
+  const thanks = "Thank you for contacting Mirori. We have received your enquiry.";
+  const next =
+    "The Mirori team will review your enquiry and respond. Reply to this email if you need to add anything.";
 
   return {
     subject: `We received your Mirori enquiry (${reference})`,
-    text,
-    html,
+    text: [
+      greeting,
+      "",
+      thanks,
+      "",
+      `Your reference: ${reference}`,
+      "",
+      ...textRows(rows),
+      "",
+      next,
+      "",
+      "Mirori",
+    ].join("\n"),
+    html: emailLayout({
+      heading: "Enquiry received",
+      reference,
+      bodyHtml: `<p style="margin:0 12px;">${escapeHtml(greeting)}</p><p style="margin:12px 12px 16px;">${thanks}</p>${htmlTable(rows)}<p style="margin:20px 12px 0;">${next}</p><p style="margin:20px 12px 0;">Mirori</p>`,
+    }),
   };
 }

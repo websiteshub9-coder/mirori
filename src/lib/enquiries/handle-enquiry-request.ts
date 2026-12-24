@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { jsonError, jsonOk } from "@/lib/api/responses";
-import { enquiryFingerprint, findRecentEnquiry, rememberEnquiry } from "@/lib/enquiries/dedupe";
+import {
+  enquiryFingerprint,
+  findRecentEnquiry,
+  rememberEnquiry,
+  shareInFlight,
+} from "@/lib/enquiries/dedupe";
 import { deliverEnquiry } from "@/lib/enquiries/deliver";
 import {
   DEFAULT_BUDGET_RANGES,
@@ -93,18 +98,22 @@ export async function handleEnquiryRequest(
 
   const raw = body as Record<string, unknown>;
   if (typeof raw.website === "string" && raw.website.length > 0) {
-    // Honeypot tripped — acknowledge without delivering.
-    return jsonOk({
-      reference: "MIR-INVALID",
-      message: "Thank you. Your enquiry has been received.",
-    });
+    // Honeypot tripped. Never report success: autofill can fill this field for a real visitor.
+    return jsonError(
+      400,
+      "submission_rejected",
+      "We could not accept this submission. Please contact Mirori by phone or email instead.",
+    );
   }
 
-  if (typeof raw.formStartedAt === "number" && Date.now() - raw.formStartedAt < 1_500) {
-    return jsonOk({
-      reference: "MIR-INVALID",
-      message: "Thank you. Your enquiry has been received.",
-    });
+  // The start time comes from the visitor's clock. A negative gap means that clock runs ahead.
+  const elapsed = typeof raw.formStartedAt === "number" ? Date.now() - raw.formStartedAt : null;
+  if (elapsed !== null && elapsed >= 0 && elapsed < 1_500) {
+    return jsonError(
+      400,
+      "submitted_too_quickly",
+      "That was sent very quickly. Please check your details and send it again.",
+    );
   }
 
   const allowlists = await resolveEnquiryAllowlists();
@@ -155,7 +164,14 @@ export async function handleEnquiryRequest(
   void _variant;
   void _started;
 
-  const fingerprint = enquiryFingerprint(enquiryFields);
+  const enquiry = {
+    ...enquiryFields,
+    turnstileToken: undefined,
+    website: undefined,
+    formVariant: undefined,
+    formStartedAt: undefined,
+  };
+  const fingerprint = enquiryFingerprint(enquiry);
   const recent = findRecentEnquiry(fingerprint);
   if (recent) {
     return jsonOk({
@@ -166,13 +182,9 @@ export async function handleEnquiryRequest(
     });
   }
 
-  const delivery = await deliverEnquiry({
-    ...enquiryFields,
-    turnstileToken: undefined,
-    website: undefined,
-    formVariant: undefined,
-    formStartedAt: undefined,
-  });
+  const { result: delivery, shared } = await shareInFlight(fingerprint, () =>
+    deliverEnquiry(enquiry),
+  );
   if (!delivery.ok) {
     const status = delivery.code === "email_not_configured" ? 503 : 502;
     return jsonError(status, delivery.code, delivery.message);
@@ -185,7 +197,7 @@ export async function handleEnquiryRequest(
 
   return jsonOk({
     reference: delivery.reference,
-    duplicate: false,
+    duplicate: shared,
     acknowledgementSent: delivery.acknowledgementSent,
     message: delivery.acknowledgementSent
       ? "Thank you. Your enquiry has been received."

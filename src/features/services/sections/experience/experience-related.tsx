@@ -28,7 +28,7 @@ export function ExperienceRelated({ service }: Props) {
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <h2
           id="experience-related-heading"
-          className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
+          className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
         >
           {related.heading}
         </h2>
@@ -67,7 +67,7 @@ export function ExperienceRelated({ service }: Props) {
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/25 to-transparent"
                   />
                   <span className="absolute inset-x-0 bottom-0 flex flex-col p-4 text-white lg:p-6">
-                    <span className="font-serif text-xl leading-tight font-medium lg:text-2xl">{title}</span>
+                    <span className="font-heading text-xl leading-tight font-medium lg:text-2xl">{title}</span>
                     {description ? (
                       <span
                         className={cn(

@@ -1,4 +1,5 @@
 import {
+  getEmailConfigProblems,
   getEnquiryFromEmail,
   getEnquiryReplyToEmail,
   getEnquiryToEmail,
@@ -35,6 +36,7 @@ export async function deliverEnquiry(
   enquiry: EnquiryInput,
 ): Promise<DeliverEnquiryResult> {
   if (!isEmailConfigured()) {
+    console.error("[enquiry-email] not configured", { problems: getEmailConfigProblems() });
     return {
       ok: false,
       code: "email_not_configured",

@@ -78,7 +78,7 @@ export function GalleryFeatured({ eyebrow, heading, description, cta, items }: P
             <h2
               id="gallery-featured-heading"
               className={cn(
-                "font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl",
+                "font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl",
                 eyebrow && "mt-3",
               )}
             >
@@ -181,7 +181,7 @@ function FeaturedTile({
         ) : null}
         <span
           className={cn(
-            "mt-1 block font-serif leading-snug text-white",
+            "mt-1 block font-heading leading-snug text-white",
             lead ? "text-xl sm:text-2xl" : "text-base sm:text-lg",
           )}
         >

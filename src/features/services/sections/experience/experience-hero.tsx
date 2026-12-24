@@ -73,7 +73,7 @@ export function ExperienceHero({ service }: Props) {
           ) : null}
           <h1
             className={cn(
-              "mt-5 font-serif leading-[1.05] font-medium tracking-tight text-navy-text",
+              "mt-5 font-heading leading-[1.05] font-medium tracking-tight text-navy-text",
               stegaClean(hero.heading).length > LONG_HEADING_CHARS
                 ? "text-[2.3rem] sm:text-[3.25rem] lg:text-[3.6rem]"
                 : "text-[2.6rem] sm:text-6xl lg:text-[4.25rem]",

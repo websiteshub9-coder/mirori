@@ -23,7 +23,7 @@ export function HeroSectionView({ section }: HeroSectionProps) {
             </p>
           ) : null}
           {section.heading ? (
-            <h1 className="mt-5 font-serif text-4xl leading-[1.05] font-medium text-navy-text sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-heading text-4xl leading-[1.05] font-medium text-navy-text sm:text-5xl lg:text-6xl">
               {renderHeadline(section.heading)}
             </h1>
           ) : null}
@@ -93,7 +93,7 @@ function renderHeadline(heading: string) {
   return (
     <>
       {match[1]}{" "}
-      <span className="font-serif italic text-turquoise">{match[2]}</span>
+      <span className="font-heading italic text-turquoise">{match[2]}</span>
     </>
   );
 }

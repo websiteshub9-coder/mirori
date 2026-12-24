@@ -72,7 +72,7 @@ export function GalleryCard({
               {category}
             </span>
           ) : null}
-          <span className="mt-0.5 block font-serif text-[0.95rem] leading-snug text-white sm:text-base">
+          <span className="mt-0.5 block font-heading text-[0.95rem] leading-snug text-white sm:text-base">
             {title}
           </span>
         </span>

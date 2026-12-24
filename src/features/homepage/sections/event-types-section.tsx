@@ -19,7 +19,7 @@ export function EventTypesSectionView({ section, items }: Props) {
               key={item.title}
               className="rounded-[1rem] border border-subtle-border bg-white px-5 py-6 shadow-[var(--shadow-soft)]"
             >
-              <h3 className="font-serif text-2xl text-navy-900">{item.title}</h3>
+              <h3 className="font-heading text-2xl text-navy-900">{item.title}</h3>
               {item.description ? (
                 <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
               ) : null}

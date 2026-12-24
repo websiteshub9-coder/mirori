@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { focusFirstInvalidField, revealConfirmation } from "@/features/contact/lib/form-focus";
 import type { ContactEquipmentRef } from "@/features/contact/load-contact";
 import {
   CANONICAL_SERVICE_SLUGS,
@@ -23,6 +24,9 @@ const clientEnquirySchema = z.object({
   guestCount: z.string().trim().optional(),
   message: z.string().trim().min(10, "Please share a few details about your event."),
 });
+
+/** Longer than the slowest server path, so a slow success is not shown as a failure. */
+const SUBMIT_TIMEOUT_MS = 60_000;
 
 type FieldErrors = Partial<
   Record<keyof z.infer<typeof clientEnquirySchema> | "turnstileToken" | "form", string>
@@ -84,6 +88,9 @@ export function EnquiryForm({
   const [honeypot, setHoneypot] = useState("");
   const formStartedAt = useState(() => Date.now())[0];
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
+  /** Blocks a second submit before React has re-rendered the disabled button. */
+  const submittingRef = useRef(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
 
@@ -101,9 +108,16 @@ export function EnquiryForm({
     setTurnstileToken("");
   }, []);
 
+  /** Tokens are single use, so a failed attempt needs a fresh challenge before a retry. */
+  function resetTurnstile() {
+    setTurnstileToken("");
+    setTurnstileAttempt((attempt) => attempt + 1);
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitState.status === "submitting") return;
+    if (submittingRef.current) return;
+    const form = event.currentTarget;
 
     setSubmitState({ status: "idle" });
 
@@ -127,6 +141,7 @@ export function EnquiryForm({
         }
       }
       setErrors(fieldErrors);
+      focusFirstInvalidField(form, fieldErrors);
       return;
     }
 
@@ -137,6 +152,7 @@ export function EnquiryForm({
 
     setErrors({});
     setSubmitState({ status: "submitting" });
+    submittingRef.current = true;
 
     try {
       const response = await fetch(apiRoutes.enquiries, {
@@ -152,6 +168,7 @@ export function EnquiryForm({
           formStartedAt,
           source: "website",
         }),
+        signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
       });
 
       const payload = (await response.json().catch(() => null)) as {
@@ -167,7 +184,9 @@ export function EnquiryForm({
       if (!response.ok || !payload?.ok) {
         if (payload?.error?.fields) {
           setErrors(payload.error.fields as FieldErrors);
+          focusFirstInvalidField(form, payload.error.fields);
         }
+        resetTurnstile();
         setSubmitState({
           status: "error",
           message:
@@ -184,10 +203,13 @@ export function EnquiryForm({
       });
       setSubmitState({ status: "success", reference });
     } catch {
+      resetTurnstile();
       setSubmitState({
         status: "error",
         message: "Network error. Please check your connection and try again.",
       });
+    } finally {
+      submittingRef.current = false;
     }
   }
 
@@ -201,11 +223,17 @@ export function EnquiryForm({
 
   if (submitState.status === "success") {
     return (
-      <div className={cardClass} role="status" aria-live="polite">
+      <div
+        ref={revealConfirmation}
+        tabIndex={-1}
+        className={`${cardClass} outline-none`}
+        role="status"
+        aria-live="polite"
+      >
         <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
           Enquiry received
         </p>
-        <h3 className="mt-3 font-serif text-2xl text-navy-text sm:text-3xl">Thank you</h3>
+        <h3 className="mt-3 font-heading text-2xl text-navy-text sm:text-3xl">Thank you</h3>
         <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text sm:text-base">
           Your enquiry has been sent. We will respond as soon as we can.
         </p>
@@ -226,7 +254,7 @@ export function EnquiryForm({
           <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
             Quick enquiry
           </p>
-          <h3 className="mt-2 font-serif text-2xl text-navy-text sm:text-[1.75rem]">
+          <h3 className="mt-2 font-heading text-2xl text-navy-text sm:text-[1.75rem]">
             Tell us a little about your plans.
           </h3>
           <p className="mt-2 font-sans text-sm leading-relaxed text-secondary-text">
@@ -376,6 +404,7 @@ export function EnquiryForm({
         {turnstileSiteKey ? (
           <div>
             <TurnstileWidget
+              key={turnstileAttempt}
               siteKey={turnstileSiteKey}
               onToken={onTurnstileToken}
               onExpire={onTurnstileExpire}

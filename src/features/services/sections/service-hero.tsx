@@ -60,7 +60,7 @@ export function ServiceHero({ service }: Props) {
               {service.eyebrow}
             </p>
           ) : null}
-          <h1 className="mt-4 font-serif text-4xl leading-tight font-medium text-navy-text sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 font-heading text-4xl leading-tight font-medium text-navy-text sm:text-5xl lg:text-6xl">
             {service.title}
           </h1>
           {intro ? (

@@ -55,7 +55,7 @@ export function BlogCard({ post, featured = false }: Props) {
           {dateLabel ? <time dateTime={post.publishedAt ?? undefined}>{dateLabel}</time> : null}
           {minutes ? <span>{minutes} min read</span> : null}
         </div>
-        <h2 className={cn("mt-3 font-serif leading-tight text-navy-text", featured ? "text-3xl sm:text-4xl" : "text-2xl")}>
+        <h2 className={cn("mt-3 font-heading leading-tight text-navy-text", featured ? "text-3xl sm:text-4xl" : "text-2xl")}>
           <Link
             href={href}
             className="hover:text-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"

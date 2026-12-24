@@ -36,9 +36,9 @@ export function BrandIntroSectionView({ section }: Props) {
 
         {/* Visible static heading when JavaScript is unavailable */}
         <noscript>
-          <p className="font-serif text-4xl leading-[1.15] font-medium text-navy-900 sm:text-5xl lg:text-[3.25rem]">
+          <p className="font-heading text-4xl leading-[1.15] font-medium text-navy-900 sm:text-5xl lg:text-[3.25rem]">
             {heading}
-            <span className="relative mt-1 block font-serif font-medium text-brand-gradient italic">
+            <span className="relative mt-1 block font-heading font-medium text-brand-gradient italic">
               {highlight}
             </span>
           </p>

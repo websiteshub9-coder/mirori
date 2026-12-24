@@ -11,7 +11,7 @@ export function ServiceRelated({ services }: Props) {
   return (
     <section className="bg-soft-white py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
-        <h2 className="font-serif text-3xl text-navy-900 sm:text-4xl">
+        <h2 className="font-heading text-3xl text-navy-900 sm:text-4xl">
           More Mirori experiences
         </h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

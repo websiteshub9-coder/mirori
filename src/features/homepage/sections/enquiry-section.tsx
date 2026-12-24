@@ -35,10 +35,10 @@ export function EnquirySectionView({
           <p className="font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
             Get a quote
           </p>
-          <h2 className="mt-4 max-w-xl font-serif text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl">
+          <h2 className="mt-4 max-w-xl font-heading text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl">
             {lead}{" "}
             {emphasis ? (
-              <span className="font-serif font-medium text-brand-gradient italic">
+              <span className="font-heading font-medium text-brand-gradient italic">
                 {emphasis}
               </span>
             ) : null}

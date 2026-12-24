@@ -42,7 +42,7 @@ export function ExperienceBenefitsStrip({ heading, items }: Props) {
                 <ExperienceIcon iconKey={item.iconKey} className="h-6 w-6" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-serif text-[1.08rem] leading-snug font-semibold text-navy-text">
+                <h3 className="font-heading text-[1.08rem] leading-snug font-semibold text-navy-text">
                   {item.title}
                 </h3>
                 {item.description ? (

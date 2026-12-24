@@ -125,7 +125,7 @@ export function ExperienceOrbitSectionView({ section }: Props) {
             <span aria-hidden className="inline-block h-px w-8 bg-gradient-to-r from-turquoise to-vivid-sky" />
             {eyebrow}
           </p>
-          <h2 className="mt-5 font-serif text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.15rem]">
+          <h2 className="mt-5 font-heading text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.15rem]">
             {heading}
           </h2>
           <p className="mt-5 max-w-prose font-sans text-base leading-relaxed text-secondary-text sm:text-lg">

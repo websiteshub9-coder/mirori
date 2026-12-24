@@ -83,7 +83,7 @@ describe("enquiry APIs", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("ENQUIRY_TO_EMAIL", "team@example.com");
-    vi.stubEnv("ENQUIRY_FROM_EMAIL", "noreply@example.com");
+    vi.stubEnv("ENQUIRY_FROM_EMAIL", "noreply@mirori.co.uk");
     delete process.env.TURNSTILE_SECRET_KEY;
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -284,6 +284,60 @@ describe("enquiry APIs", () => {
     );
     expect(response.status).toBe(422);
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends once when identical requests arrive together", async () => {
+    sendEmail.mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve({ sent: true, providerId: "e" }), 20)),
+    );
+    const responses = await Promise.all(
+      [1, 2, 3].map(() => postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody))),
+    );
+    const bodies = await Promise.all(responses.map((response) => response.json()));
+    expect(new Set(bodies.map((body) => body.data.reference)).size).toBe(1);
+    // One enquiry email and one acknowledgement.
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("delivers a resend that corrects the phone number", async () => {
+    const url = "http://localhost/api/enquiries";
+    await postEnquiry(jsonRequest(url, { ...validBody, phone: "07700 900123" }));
+    const corrected = await postEnquiry(jsonRequest(url, { ...validBody, phone: "07700 900124" }));
+    expect((await corrected.json()).data.duplicate).toBe(false);
+    expect(sendEmail).toHaveBeenCalledTimes(4);
+  });
+
+  it("lets the visitor retry after a failed send", async () => {
+    sendEmail.mockResolvedValueOnce({ sent: false, code: "provider_error", reason: "boom" });
+    const url = "http://localhost/api/enquiries";
+    expect((await postEnquiry(jsonRequest(url, validBody))).status).toBe(502);
+    const retry = await postEnquiry(jsonRequest(url, validBody));
+    expect(retry.status).toBe(200);
+    expect((await retry.json()).data.duplicate).toBe(false);
+  });
+
+  it.each([
+    ["a filled honeypot", { website: "spam" }],
+    ["an instant submission", { formStartedAt: 0 }],
+  ])("never reports success for %s", async (_label, extra) => {
+    if ("formStartedAt" in extra) extra.formStartedAt = Date.now();
+    const response = await postEnquiry(
+      jsonRequest("http://localhost/api/enquiries", { ...validBody, ...extra }),
+    );
+    expect(response.status).toBe(400);
+    expect((await response.json()).ok).toBe(false);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("delivers when the visitor's clock runs ahead of the server", async () => {
+    const response = await postEnquiry(
+      jsonRequest("http://localhost/api/enquiries", {
+        ...validBody,
+        formStartedAt: Date.now() + 5 * 60 * 1000,
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(sendEmail).toHaveBeenCalled();
   });
 
   it("accepts a valid integration API key", async () => {

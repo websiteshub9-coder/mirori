@@ -43,7 +43,7 @@ export function ExperienceEquipment({ service }: Props) {
           <div className="max-w-2xl">
             <h2
               id="experience-equipment-heading"
-              className="font-serif text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
+              className="font-heading text-3xl leading-tight font-medium text-navy-text sm:text-4xl"
             >
               {showcase.heading}
             </h2>
@@ -93,7 +93,7 @@ export function ExperienceEquipment({ service }: Props) {
                     ) : null}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-serif text-xl leading-snug font-medium text-navy-text">
+                    <h3 className="font-heading text-xl leading-snug font-medium text-navy-text">
                       <Link
                         href={equipmentPathFromSlug(item.slug)}
                         className="after:absolute after:inset-0 after:rounded-[1.25rem] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-neon"

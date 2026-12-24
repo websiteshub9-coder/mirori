@@ -45,7 +45,7 @@ export function SectionHeading({
         {heading ? (
           <h2
             className={cn(
-              "mt-2 font-serif text-3xl leading-tight sm:text-4xl lg:text-5xl",
+              "mt-2 font-heading text-3xl leading-tight sm:text-4xl lg:text-5xl",
               tone === "dark" ? "text-white" : "text-navy-900",
             )}
           >

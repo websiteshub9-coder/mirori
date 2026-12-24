@@ -20,7 +20,7 @@ export function GalleryIntro({ page }: Props) {
         ) : null}
         <h2
           id="gallery-intro-heading"
-          className="mx-auto mt-4 max-w-3xl font-serif text-[2rem] leading-tight font-medium tracking-tight text-navy-text sm:text-[2.6rem] lg:text-5xl"
+          className="mx-auto mt-4 max-w-3xl font-heading text-[2rem] leading-tight font-medium tracking-tight text-navy-text sm:text-[2.6rem] lg:text-5xl"
         >
           {intro.headingAccent ? (
             <>

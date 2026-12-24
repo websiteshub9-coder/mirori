@@ -32,7 +32,7 @@ export function HowItWorksSectionView({ section, steps }: Props) {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-turquoise/40 bg-white font-serif text-2xl text-neon shadow-[var(--shadow-soft)]">
                 {step.stepNumber ?? index + 1}
               </div>
-              <h3 className="mt-5 font-serif text-2xl text-navy-900">{step.title}</h3>
+              <h3 className="mt-5 font-heading text-2xl text-navy-900">{step.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">{step.description}</p>
             </li>
           ))}

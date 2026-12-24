@@ -38,12 +38,12 @@ export function FeaturedGallerySectionView({ section, items }: Props) {
             {eyebrow}
           </p>
 
-          <h2 className="mt-4 font-serif text-[2.15rem] leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
+          <h2 className="mt-4 font-heading text-[2.15rem] leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
             {firstLine}
             {secondLine ? (
               <>
                 <br />
-                <span className="font-serif font-medium text-brand-gradient italic">
+                <span className="font-heading font-medium text-brand-gradient italic">
                   {secondLine}
                 </span>
               </>
@@ -84,7 +84,7 @@ function EmptyGalleryState() {
   return (
     <div className="relative mx-auto flex aspect-[5/4] w-full max-w-md items-center justify-center rounded-[1.5rem] border border-turquoise/15 bg-white/70 px-6 text-center shadow-[0_18px_40px_rgba(16,38,75,0.06)] backdrop-blur-sm">
       <div>
-        <p className="font-serif text-2xl text-navy-text">Gallery coming soon</p>
+        <p className="font-heading text-2xl text-navy-text">Gallery coming soon</p>
         <p className="mt-2 font-sans text-sm text-secondary-text">
           Approved event photographs will appear here automatically once published in the Gallery.
         </p>
