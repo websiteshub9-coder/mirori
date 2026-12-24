@@ -55,7 +55,7 @@ export function WhyChooseSectionView({ section, items }: Props) {
       <div className="relative mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         {heading ? (
           <Reveal>
-            <p className="mb-8 text-center font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase sm:mb-10">
+            <p className="mb-8 text-center font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise-deep uppercase sm:mb-10">
               {heading}
             </p>
           </Reveal>

@@ -52,7 +52,7 @@ export function ServicesMarquee({ services, eyebrow }: Props) {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_50%,rgba(64,224,208,0.14),transparent_55%),radial-gradient(70%_120%_at_100%_50%,rgba(70,101,240,0.1),transparent_55%)]"
         />
 
-        <p className="relative z-[1] shrink-0 py-4 pl-4 font-sans text-[0.65rem] font-semibold tracking-[0.2em] text-turquoise uppercase sm:pl-5 sm:text-[0.7rem]">
+        <p className="relative z-[1] shrink-0 py-4 pl-4 font-sans text-[0.65rem] font-semibold tracking-[0.2em] text-turquoise-deep uppercase sm:pl-5 sm:text-[0.7rem]">
           {label}
         </p>
 

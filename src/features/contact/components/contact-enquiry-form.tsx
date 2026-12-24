@@ -301,7 +301,7 @@ export function ContactEnquiryForm({
         role="status"
         aria-live="polite"
       >
-        <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+        <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise-deep uppercase">
           Enquiry received
         </p>
         <h3 className="mt-3 font-heading text-3xl leading-tight text-navy-text">
@@ -320,7 +320,7 @@ export function ContactEnquiryForm({
         </p>
         <Link
           href={proposedRoutes.home}
-          className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-cta-gradient px-7 font-sans text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+          className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-cta-gradient px-7 font-sans text-sm font-semibold tracking-wide text-navy-950 shadow-[0_12px_28px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
         >
           Back to homepage
         </Link>
@@ -330,7 +330,7 @@ export function ContactEnquiryForm({
 
   return (
     <div className="rounded-[1.35rem] border border-white/80 bg-white p-6 shadow-[0_18px_48px_rgba(16,38,75,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] sm:p-8 lg:p-9">
-      <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+      <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise-deep uppercase">
         {page.formHeading?.trim() || "EVENT ENQUIRY"}
       </p>
       <h2 className="mt-2 font-heading text-2xl text-navy-text sm:text-[1.75rem]">
@@ -611,7 +611,7 @@ export function ContactEnquiryForm({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-[0.08em] text-white uppercase shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-[0.08em] text-navy-950 uppercase shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {busy ? "Sending…" : page.submitLabel?.trim() || "SEND MY ENQUIRY"}
           </button>

@@ -33,7 +33,7 @@ export function FeaturedGallerySectionView({ section, items }: Props) {
 
       <div className="relative z-[1] mx-auto grid w-full max-w-[var(--width-wide)] items-center gap-10 px-5 sm:gap-12 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.2fr)] lg:gap-10 lg:px-10 xl:gap-14">
         <Reveal className="mx-auto max-w-md text-center sm:max-w-lg lg:mx-0 lg:max-w-lg lg:py-6 lg:text-left">
-          <p className="flex items-center justify-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase lg:justify-start">
+          <p className="flex items-center justify-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise-deep uppercase lg:justify-start">
             <span aria-hidden className="inline-block h-px w-8 bg-gradient-to-r from-turquoise to-vivid-sky" />
             {eyebrow}
           </p>

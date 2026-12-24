@@ -45,7 +45,7 @@ export function FilterChips({ label, options, selected, onSelect, countNoun = "i
               "transition-[background-color,color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] motion-reduce:transition-none",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
               isSelected
-                ? "bg-cta-gradient text-white shadow-[0_10px_24px_rgba(70,101,240,0.24)]"
+                ? "bg-cta-gradient text-navy-950 shadow-[0_10px_24px_rgba(70,101,240,0.24)]"
                 : "border border-subtle-border bg-white text-navy-text hover:border-turquoise/70 hover:text-neon",
             )}
           >

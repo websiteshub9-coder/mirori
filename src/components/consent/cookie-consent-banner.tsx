@@ -139,7 +139,7 @@ export function CookieConsentBanner({ copy }: Props) {
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
-                className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-text shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+                className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-950 shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                 onClick={() => persist(draft)}
               >
                 {text(copy?.saveLabel, "Save preferences")}
@@ -157,7 +157,7 @@ export function CookieConsentBanner({ copy }: Props) {
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-text shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+              className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-950 shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => persist(acceptAllConsent().categories)}
             >
               {acceptLabel}
@@ -171,7 +171,7 @@ export function CookieConsentBanner({ copy }: Props) {
             </button>
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-full px-3 font-sans text-sm font-medium text-turquoise underline-offset-2 transition hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+              className="inline-flex h-10 items-center rounded-full px-3 font-sans text-sm font-medium text-turquoise-deep underline-offset-2 transition hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
               onClick={() => {
                 setDraft(consent?.categories ?? DEFAULT_CONSENT);
                 setManageOpen(true);

@@ -47,7 +47,7 @@ export function ServiceHero({ service }: Props) {
               </Link>
             </li>
             <li aria-hidden>/</li>
-            <li className="text-turquoise">{service.title}</li>
+            <li className="text-turquoise-deep">{service.title}</li>
           </ol>
         </nav>
         <BackNav fallbackHref={proposedRoutes.home} label="Back" />
@@ -56,7 +56,7 @@ export function ServiceHero({ service }: Props) {
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14 lg:px-10 lg:py-16">
         <div className="max-w-xl">
           {service.eyebrow ? (
-            <p className="font-sans text-xs font-semibold tracking-[0.22em] text-turquoise uppercase">
+            <p className="font-sans text-xs font-semibold tracking-[0.22em] text-turquoise-deep uppercase">
               {service.eyebrow}
             </p>
           ) : null}

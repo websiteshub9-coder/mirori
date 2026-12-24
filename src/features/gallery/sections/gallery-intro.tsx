@@ -14,7 +14,7 @@ export function GalleryIntro({ page }: Props) {
     <section aria-labelledby="gallery-intro-heading" className="bg-soft-white pt-6 pb-4 sm:pt-8">
       <Reveal className="mx-auto w-full max-w-[var(--width-wide)] px-6 text-center lg:px-10">
         {intro.eyebrow ? (
-          <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise uppercase">
+          <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise-deep uppercase">
             {intro.eyebrow}
           </p>
         ) : null}

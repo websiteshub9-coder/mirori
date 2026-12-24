@@ -51,7 +51,7 @@ export function EquipmentCard({
       <div className="relative">
         <Link
           href={href}
-          aria-label={`View details for ${item.title}`}
+          aria-label={`${item.mainImage ? "" : "Image coming soon. "}View details for ${item.title}`}
           className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
         >
           <div className="relative aspect-[4/3] bg-navy-800">

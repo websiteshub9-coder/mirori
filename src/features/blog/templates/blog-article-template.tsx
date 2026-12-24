@@ -98,16 +98,16 @@ export function BlogArticleTemplate({ post }: Props) {
             </ul>
           ) : null}
           <div className="flex flex-wrap gap-4 font-sans text-sm font-semibold">
-            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${shareText}`}>
+            <a className="text-neon hover:text-turquoise-deep" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${shareText}`}>
               Share on X
             </a>
-            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}>
+            <a className="text-neon hover:text-turquoise-deep" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}>
               Share on Facebook
             </a>
-            <a className="text-neon hover:text-turquoise" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}>
+            <a className="text-neon hover:text-turquoise-deep" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}>
               Share on LinkedIn
             </a>
-            <a className="text-neon hover:text-turquoise" href={`mailto:?subject=${shareText}&body=${encodedUrl}`}>
+            <a className="text-neon hover:text-turquoise-deep" href={`mailto:?subject=${shareText}&body=${encodedUrl}`}>
               Email this article
             </a>
           </div>

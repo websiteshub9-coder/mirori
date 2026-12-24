@@ -51,7 +51,7 @@ export function TestimonialCard({
         <p className="mt-1 text-xs tracking-wide text-muted uppercase">{testimonial.eventType}</p>
       ) : null}
       {externalUrl ? (
-        <p className="mt-4 text-sm font-medium text-turquoise">{ctaLabel} →</p>
+        <p className="mt-4 text-sm font-medium text-turquoise-deep">{ctaLabel} →</p>
       ) : null}
     </>
   );

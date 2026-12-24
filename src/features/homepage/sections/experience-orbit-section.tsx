@@ -121,7 +121,7 @@ export function ExperienceOrbitSectionView({ section }: Props) {
 
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] items-center gap-12 px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-10 xl:gap-14">
         <Reveal className="max-w-xl lg:max-w-md xl:max-w-lg">
-          <p className="flex items-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
+          <p className="flex items-center gap-3 font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise-deep uppercase">
             <span aria-hidden className="inline-block h-px w-8 bg-gradient-to-r from-turquoise to-vivid-sky" />
             {eyebrow}
           </p>

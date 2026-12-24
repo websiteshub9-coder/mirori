@@ -46,7 +46,7 @@ export function PageHero({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-turquoise">{crumb.label}</span>
+                  <span className="text-turquoise-deep">{crumb.label}</span>
                 )}
               </li>
             ))}
@@ -60,7 +60,7 @@ export function PageHero({
       >
         <div className="max-w-xl">
           {eyebrow ? (
-            <p className="font-sans text-xs font-semibold tracking-[0.22em] text-turquoise uppercase">
+            <p className="font-sans text-xs font-semibold tracking-[0.22em] text-turquoise-deep uppercase">
               {eyebrow}
             </p>
           ) : null}

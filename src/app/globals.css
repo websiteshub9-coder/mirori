@@ -10,6 +10,9 @@
   --color-vivid-sky: #59d2fe;
   --color-chefchaouen: #4a8fe7;
   --color-neon: #4665f0;
+  /* The same hues, dark enough to read as small text on white and pale blue (4.5:1). */
+  --color-turquoise-deep: #0b7a75;
+  --color-neon-deep: #4463ee;
 
   --color-white: #ffffff;
   --color-soft-white: #fafcfe;
@@ -128,6 +131,8 @@
   --color-vivid-sky: var(--color-vivid-sky);
   --color-chefchaouen: var(--color-chefchaouen);
   --color-neon: var(--color-neon);
+  --color-turquoise-deep: var(--color-turquoise-deep);
+  --color-neon-deep: var(--color-neon-deep);
   --color-soft-white: var(--color-soft-white);
   --color-pale-blue: var(--color-pale-blue);
   --color-navy-text: var(--color-navy-text);

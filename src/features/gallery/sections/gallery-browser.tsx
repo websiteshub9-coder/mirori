@@ -71,7 +71,7 @@ export function GalleryBrowser({ items, categories, copy, anchorId }: Props) {
       <div className="mx-auto w-full max-w-[var(--width-wide)] px-6 lg:px-10">
         <div className="max-w-2xl">
           {copy.eyebrow ? (
-            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise uppercase">
+            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise-deep uppercase">
               {copy.eyebrow}
             </p>
           ) : null}

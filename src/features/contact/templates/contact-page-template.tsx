@@ -87,7 +87,7 @@ export function ContactPageTemplate({
       <section className="relative py-14 sm:py-16 lg:py-20">
         <div className="mx-auto grid w-full max-w-[var(--width-wide)] gap-12 px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-14 lg:px-10">
           <Reveal>
-            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
+            <p className="font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise-deep uppercase">
               {eyebrow}
             </p>
             <h1 className="mt-4 max-w-xl font-heading text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl lg:text-[3.25rem]">
@@ -103,7 +103,7 @@ export function ContactPageTemplate({
             <ol className="mt-10 space-y-5">
               {reassurance.slice(0, 3).map((item, index) => (
                 <li key={`${item.title}-${index}`} className="flex gap-4">
-                  <span className="mt-0.5 font-sans text-sm font-semibold tracking-[0.12em] text-turquoise">
+                  <span className="mt-0.5 font-sans text-sm font-semibold tracking-[0.12em] text-turquoise-deep">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>

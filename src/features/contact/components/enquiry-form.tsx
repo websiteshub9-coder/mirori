@@ -262,7 +262,7 @@ export function EnquiryForm({
         role="status"
         aria-live="polite"
       >
-        <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+        <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise-deep uppercase">
           Enquiry received
         </p>
         <h3 className="mt-3 font-heading text-2xl text-navy-text sm:text-3xl">Thank you</h3>
@@ -283,7 +283,7 @@ export function EnquiryForm({
     <div className={cardClass}>
       {premium ? (
         <>
-          <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
+          <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise-deep uppercase">
             {formText?.eyebrow?.trim() || "Quick enquiry"}
           </p>
           <h3 className="mt-2 font-heading text-2xl text-navy-text sm:text-[1.75rem]">
@@ -468,8 +468,8 @@ export function EnquiryForm({
             disabled={busy}
             className={
               premium
-                ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-[0.08em] text-white uppercase shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                : "inline-flex h-12 min-w-[12rem] items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-wide text-white shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60"
+                ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-[0.08em] text-navy-950 uppercase shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                : "inline-flex h-12 min-w-[12rem] items-center justify-center rounded-full bg-cta-gradient px-8 font-sans text-sm font-semibold tracking-wide text-navy-950 shadow-[0_12px_28px_rgba(70,101,240,0.25)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-60"
             }
           >
             {busy ? "Sending…" : submitLabel?.trim() || "Submit enquiry"}

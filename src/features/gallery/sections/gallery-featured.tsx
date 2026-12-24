@@ -71,7 +71,7 @@ export function GalleryFeatured({ eyebrow, heading, description, cta, items }: P
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             {eyebrow ? (
-              <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise uppercase">
+              <p className="font-sans text-[0.7rem] font-semibold tracking-[0.24em] text-turquoise-deep uppercase">
                 {eyebrow}
               </p>
             ) : null}

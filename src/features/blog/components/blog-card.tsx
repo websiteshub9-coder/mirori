@@ -31,7 +31,7 @@ export function BlogCard({ post, featured = false }: Props) {
     >
       <Link
         href={href}
-        aria-label={`Read ${post.title}`}
+        aria-label={`${post.featuredImage ? "" : "Image coming soon. "}Read ${post.title}`}
         className={cn(
           "flex items-center justify-center overflow-hidden bg-pale-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon",
           featured ? "h-52 sm:h-64" : "h-44 sm:h-48",
@@ -67,7 +67,7 @@ export function BlogCard({ post, featured = false }: Props) {
           <p className="mt-3 flex-1 font-sans text-sm leading-relaxed text-secondary-text">{post.excerpt}</p>
         ) : null}
         {post.authorName ? <p className="mt-3 font-sans text-sm text-navy-text">{post.authorName}</p> : null}
-        <Link href={href} className="mt-5 font-sans text-sm font-semibold text-neon hover:text-turquoise">
+        <Link href={href} className="mt-5 font-sans text-sm font-semibold text-neon hover:text-turquoise-deep">
           Read article →
         </Link>
       </div>

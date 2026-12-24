@@ -69,7 +69,7 @@ export function ExperienceSteps({ heading, description, steps }: Props) {
                     stacked && "lg:flex-col lg:gap-5",
                   )}
                 >
-                  <span className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cta-gradient font-sans text-base font-semibold text-white shadow-[0_8px_18px_rgba(70,101,240,0.25)]">
+                  <span className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cta-gradient font-sans text-base font-semibold text-navy-950 shadow-[0_8px_18px_rgba(70,101,240,0.25)]">
                     <span aria-hidden>{number}</span>
                     {step.iconKey ? (
                       <span className="absolute -right-1.5 -bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-neon ring-1 ring-turquoise/30">

@@ -17,7 +17,7 @@ export function HeroSectionView({ section }: HeroSectionProps) {
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-10 lg:py-24 xl:gap-16">
         <div className="max-w-xl">
           {section.eyebrow ? (
-            <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-turquoise uppercase">
+            <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-turquoise-deep uppercase">
               <span className="hidden h-px w-8 bg-turquoise sm:block" aria-hidden />
               {section.eyebrow}
             </p>
@@ -93,7 +93,7 @@ function renderHeadline(heading: string) {
   return (
     <>
       {match[1]}{" "}
-      <span className="font-heading italic text-turquoise">{match[2]}</span>
+      <span className="font-heading italic text-turquoise-deep">{match[2]}</span>
     </>
   );
 }
