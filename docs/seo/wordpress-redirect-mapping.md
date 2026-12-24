@@ -6,9 +6,9 @@ Source: the sitemap of the current website (`mirori.co.uk/wp-sitemap-posts-page-
 | --- | --- | --- |
 | `/` | `/` | Same address |
 | `/gallery/` | `/gallery` | Same page; only the final slash is removed |
-| `/about-us/` | `/about` | Permanent redirect, tested locally |
-| `/contact-us/` | `/contact` | Permanent redirect, tested locally |
-| `/our-booths/` | `/#experiences` | Permanent redirect, tested locally |
+| `/about-us/` | `/about` | Permanent redirect, tested live |
+| `/contact-us/` | `/contact` | Permanent redirect, tested live |
+| `/our-booths/` | `/#experiences` | Permanent redirect, tested live |
 
 **`/our-booths/`** was read on 24 December 2026. It lists the 360 Video Booth, AI Photo Booth, Wedding Photography, Magic Mirror Booth, Enclosed Booth, Vintage Studio Booth and Branded Corporate Booth, without prices. `/#experiences` is the matching overview on the new site, so the destination is relevant.
 
@@ -17,7 +17,7 @@ Source: the sitemap of the current website (`mirori.co.uk/wp-sitemap-posts-page-
 ## How they work
 
 - `next.config.ts` holds the mapping. Query values such as `?utm_source=` are kept.
-- `vercel.json` repeats the three with the final slash. Without it Next.js first removes the slash and then redirects, which makes two steps. **Whether Vercel does it in one step must be checked after deployment.** Both ways reach the right page, without a loop.
+- **Checked live on 24 December 2026:** without a final slash each takes one step. With it, as WordPress wrote them, each takes two: the slash is removed first. Both reach the right page, without a loop, and search engines follow two steps. The setting that would avoid it stops the site cleaning its own links, so it is not used.
 
 ## Still to check before launch
 
@@ -35,4 +35,4 @@ Images under `/wp-content/uploads/` are not redirected. They stop working when W
 curl -sI https://mirori.co.uk/about-us/
 ```
 
-Expect one `308` with `location: /about`. Repeat for each row, then watch **Search Console → Pages → Not found (404)** for a month.
+Expect a `308` to `/about-us`, and from there a `308` to `/about`. Repeat for each row, then watch **Search Console → Pages → Not found (404)** for a month.

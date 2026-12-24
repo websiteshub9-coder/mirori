@@ -1,28 +1,21 @@
 # Ownership and access
 
-## Accounts requiring client / stakeholder authorization
+Every account should belong to the client, with two-step sign-in and a second owner. Fill in the empty column during the handover call. **Never write passwords or keys in this file.**
 
-| System | Who must authorize | When |
-| --- | --- | --- |
-| Sanity project | Mirori / agency admin | Before Studio content work |
-| Cloudflare (R2 + media domain) | Mirori Cloudflare admin | Dedicated media phase |
-| GitHub private repository | Repo owner | Before team collaboration / Vercel |
-| Vercel project | Deploy owner | Before preview/production hosting |
-| Google Analytics / Search Console | Mirori marketing owner | Analytics phase |
-| Email provider | Mirori ops owner | Enquiry phase |
-| DNS (`mirori.co.uk`, `media.mirori.co.uk`) | Domain admin | Migration / media domain phases only |
+| System | What it does | Owner should be | Confirmed owner |
+| --- | --- | --- | --- |
+| Domain and DNS (`mirori.co.uk`) | The web address and email | Client | |
+| Vercel | Runs the website | Client, developer as member | |
+| GitHub | Holds the code | Client or developer, as agreed | |
+| Sanity (`cvubs1pr`) | Holds the content | Client as administrator | |
+| Resend | Sends enquiry emails | Client | |
+| Cloudflare Turnstile | Spam check | Client | |
+| Google Analytics, Search Console | Statistics and Google search | Client | |
+| WordPress hosting | The current website | Client; keep until the new site has replaced it | |
 
-## Access principles
+## Rules
 
-- Least privilege tokens
-- Separate preview vs production secrets where practical
-- Editors use Sanity roles; developers use GitHub/Vercel
-- No shared personal API keys in chat or commits
-
-## Handover artefacts (growing)
-
-- This repository + docs
-- `.env.example` (names only)
-- OpenAPI skeleton
-- Content model plan
-- Media architecture plan
+- Give each person their own account. Remove access as soon as someone leaves.
+- Editors need Sanity only. Vercel and GitHub are for developers.
+- Keys live in Vercel, never in chat, email, code or Sanity.
+- If a key may have been seen by someone else, replace it at its source, update Vercel and redeploy.

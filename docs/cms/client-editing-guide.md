@@ -17,7 +17,7 @@ The menu on the left is grouped by what you want to change.
 | Links and text at the bottom | Website → **Footer** |
 | A service page | Services → **All services** |
 | Photos | Content → **Gallery** |
-| Equipment, articles, reviews, questions | Content → **Equipment / Blog / Reviews / FAQs** |
+| Equipment, articles, offers, reviews, questions | Content → **Equipment / Blog / Offers / Reviews / FAQs** |
 | About page, London / Manchester / UK pages | Company → **About Mirori / Locations** |
 | Contact page, enquiry form choices | Enquiries and policies → **Contact page and enquiry form** |
 | Privacy and cookie policies | Enquiries and policies → **Privacy and cookie policies** |
@@ -92,14 +92,54 @@ A photo appears only when it is both **Approved** and **Published**. **Photos no
 4. Check the **publication date**. An article without a date stays hidden.
 5. Click **Publish**.
 
-The **Search engine settings** tab is optional. It controls how the article looks in Google.
+The **Search engine settings** tab is optional. It controls how the article looks in Google. To take an article down, open the menu beside **Publish** and choose **Unpublish**.
 
-## 9. Everything else
+**No articles yet?** Hide the Blog link until you have one: open **Top menu**, click **Blog**, switch **Visible** off and publish. Do the same in **Footer** by removing the link from its column.
 
-- **Equipment:** set availability to **Unavailable** to hide an item.
-- **Reviews:** use genuine client reviews only. Like photos, they need **Approved** and **Publish**.
-- **FAQs:** one entry per question. Lower display order numbers come first.
-- **About Mirori** and **Locations:** edit the text and pictures, then publish.
+## 9. Reviews, FAQs, equipment, offers and company pages
+
+### Reviews
+
+Use genuine client reviews only, with the client’s permission.
+
+1. Go to **Reviews → All reviews** and click **+**.
+2. Enter the client’s name and the review text. The star rating, photo and link to the original are optional.
+3. Set approval to **Approved: show on the website** and click **Publish**.
+
+To remove a review, choose **Rejected** and publish. If no review is approved, the homepage section disappears by itself. The heading and introduction of the page are in **Reviews page text**.
+
+### FAQs
+
+One entry per question. Click **+** under **All questions**, write the question and answer, choose a category and publish. Lower **display order** numbers come first.
+
+### Equipment
+
+1. Go to **Equipment → All equipment** and click **+**.
+2. Enter the name and click **Generate** next to the page address.
+3. Add a category, a short description, the main image and, if you like, key features and specifications.
+4. Set the price in the **Pricing** tab. It works as described for services.
+5. Publish.
+
+Set availability to **Unavailable** to hide an item.
+
+### Offers
+
+Offers appear at your address followed by `/offers`.
+
+1. Go to **Offers** and click **+**.
+2. Enter the title, click **Generate**, and describe the offer. Always add the **terms**.
+3. Choose the **first day** and **last day** if the offer is limited. It appears and disappears by itself, around midnight.
+4. Publish.
+
+Nothing links to the page until you want it to: add `/offers/` in **Top menu** or **Footer**. With no running offer, the page says so and stays out of Google.
+
+### About Mirori and Locations
+
+Edit the text and pictures, then publish. A new location needs a **page address**; add a link to it in **Footer**.
+
+### Contact page and enquiry form
+
+Go to **Enquiries and policies → Contact page and enquiry form**. You can change the headings, the choices in each list (event types, services, budgets and so on), the consent sentence, and the messages shown after sending. The fields themselves, the spam check and the address that receives enquiries are set by your developer.
 
 ## 10. Privacy Policy, Cookie Policy and other policies
 
@@ -152,6 +192,7 @@ Which roles you can choose depends on your Sanity plan. Remove people as soon as
 | A red mark or message | Click it. It takes you to the field and says what to add. A yellow message is only advice. |
 | A photo is missing from the gallery | Check that it is **Approved** and **Published**. |
 | An article is missing | Check that it has a publication date and is **Published**. |
+| An offer is missing | Check that it is **Published** and that today is between its first and last day. |
 | My change is not on the website | Check for a yellow “Draft” dot, and publish. Then reload the page. If it is still old after five minutes, contact your developer. |
 | “Could not be refreshed yet” | Click **Try again**. Your content is not lost. |
 | I cannot sign in | Use the account that received the invitation. Ask the project owner to invite you again if needed. |
