@@ -16,6 +16,7 @@ import { HomepageSectionRenderer } from "@/features/homepage/section-renderer";
 import type { ResolvedHomepageSection } from "@/features/homepage/resolve-section-data";
 import type { ContactPageContent } from "@/types/content";
 import nextConfig from "../../next.config";
+import vercelConfig from "../../vercel.json";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -134,8 +135,23 @@ it("keeps the WhatsApp welcome back until the cookie banner is answered", () => 
 });
 
 it("redirects every page of the previous website", async () => {
-  const sources = (await nextConfig.redirects!()) as { source: string }[];
-  expect(sources.map((rule) => rule.source)).toEqual(["/about-us", "/contact-us", "/our-booths"]);
+  const rules = await nextConfig.redirects!();
+  const target = (path: string) => rules.find((rule) => rule.source === path)?.destination;
+  for (const [path, destination] of [
+    ["/about-us", "/about"],
+    ["/contact-us", "/contact"],
+    ["/our-booths", "/#experiences"],
+  ] as const) {
+    expect(target(path)).toBe(destination);
+    // Vercel handles the original address, which ends in a slash, in one step.
+    expect(vercelConfig.redirects).toContainEqual({
+      source: `${path}/`,
+      destination,
+      permanent: true,
+    });
+  }
+  // Destinations are final: none of them is redirected again.
+  expect(rules.filter((rule) => rules.some((other) => other.source === rule.destination))).toEqual([]);
 });
 
 it("sends basic security headers and hides the framework name", async () => {

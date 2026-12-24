@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { stegaClean } from "next-sanity";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { PortableTextBody } from "@/components/content/portable-text-body";
 import { CmsImage } from "@/components/media/cms-image";
 import { HeroBreadcrumbs } from "@/components/hero/editorial-page-hero";
@@ -40,7 +41,7 @@ export function BlogArticleTemplate({ post }: Props) {
   return (
     <main>
       {jsonLd.map((entry) => (
-        <script key={String(entry["@type"])} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }} />
+        <JsonLd key={String(entry["@type"])} data={entry} />
       ))}
 
       <article>

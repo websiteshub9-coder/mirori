@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 
 import { CmsImage } from "@/components/media/cms-image";
+import { trackEvent } from "@/lib/analytics/events";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import {
   galleryAltText,
@@ -56,6 +57,7 @@ export function GalleryLightbox({
     (delta: number) => {
       if (index === null || items.length <= 1) return;
       const next = (index + delta + items.length) % items.length;
+      trackEvent("gallery_navigation", { direction: delta > 0 ? "next" : "previous" });
       onChangeIndex(next);
     },
     [index, items.length, onChangeIndex],
@@ -104,6 +106,20 @@ export function GalleryLightbox({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, go, onClose]);
+
+  const itemId = item?._id;
+  const viewed = useRef(new Set<string>());
+  useEffect(() => {
+    if (!open || !itemId) {
+      viewed.current.clear();
+      return;
+    }
+    // "Open" is the photo the visitor picked; "view" is each photo seen before closing.
+    if (viewed.current.size === 0) trackEvent("gallery_item_open", { item_id: itemId });
+    if (viewed.current.has(itemId)) return;
+    viewed.current.add(itemId);
+    trackEvent("gallery_item_view", { item_id: itemId });
+  }, [open, itemId]);
 
   function onDialogClose() {
     onClose();

@@ -29,7 +29,7 @@ describe("service page helpers", () => {
     expect(resolvePriceLabel({ priceLabel: "From £399" })).toBe("From £399");
   });
 
-  it("only includes offers in JSON-LD when a price label exists", () => {
+  it("only includes offers in JSON-LD when a real price is published", () => {
     const withoutPrice: ServiceDetailContent = {
       _id: "1",
       title: "360 Photo Booth Hire",
@@ -43,7 +43,18 @@ describe("service page helpers", () => {
     };
 
     expect(buildServiceJsonLd(withoutPrice).offers).toBeUndefined();
-    expect(buildServiceJsonLd(withPoa).offers).toBeTruthy();
+    expect(buildServiceJsonLd(withPoa).offers).toBeUndefined();
+
+    const fixed = buildServiceJsonLd({ ...withoutPrice, pricing: { price: 450, currency: "GBP" } });
+    expect(fixed.offers).toMatchObject({ "@type": "Offer", price: 450, priceCurrency: "GBP" });
+    expect(fixed.offers).not.toHaveProperty("availability");
+
+    const starting = buildServiceJsonLd({
+      ...withoutPrice,
+      pricing: { price: 450, priceLabel: "From £450" },
+    });
+    expect(starting.offers).not.toHaveProperty("price");
+    expect(starting.offers).toMatchObject({ priceSpecification: { minPrice: 450 } });
   });
 });
 

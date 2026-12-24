@@ -1,3 +1,5 @@
+> Partly out of date. Current: [openapi.yaml](./openapi.yaml), [webhooks.md](../integrations/webhooks.md) and [environment-variables.md](../deployment/environment-variables.md).
+
 # Phase 4 — Functional integrations
 
 ## Enquiry system

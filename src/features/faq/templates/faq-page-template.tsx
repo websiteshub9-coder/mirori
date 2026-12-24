@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/content/page-hero";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -24,10 +25,7 @@ export function FaqPageTemplate({ page, faqs }: Props) {
   return (
     <main>
       {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
       ) : null}
 
       <PageHero

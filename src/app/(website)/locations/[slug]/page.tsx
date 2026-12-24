@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { LocationPageTemplate } from "@/features/locations/templates/location-page-template";
 import { locationPathFromSlug } from "@/features/locations/lib/location-slugs";
 import {
   listLocationSlugsForStaticParams,
   loadLocationPageData,
 } from "@/features/locations/load-location";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/breadcrumb-json-ld";
 import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
@@ -56,6 +58,14 @@ export default async function LocationPage({ params }: PageProps) {
   if (!data) notFound();
 
   return (
-    <LocationPageTemplate location={data.location} usingFixtures={data.usingFixtures} />
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: data.location.title, path: locationPathFromSlug(slug) },
+        ])}
+      />
+      <LocationPageTemplate location={data.location} usingFixtures={data.usingFixtures} />
+    </>
   );
 }

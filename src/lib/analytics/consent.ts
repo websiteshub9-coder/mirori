@@ -1,5 +1,11 @@
 export const CONSENT_STORAGE_KEY = "mirori_cookie_consent_v1";
+/**
+ * Raise this only when the cookies themselves change, so visitors are asked again.
+ * Editing the banner's wording in Sanity must never reset anyone's choice.
+ */
 export const CONSENT_VERSION = 1;
+/** Visitors are asked again after a year. */
+const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
 export type ConsentCategories = {
   necessary: true;
@@ -27,6 +33,8 @@ export function readStoredConsent(): StoredConsent | null {
     const parsed = JSON.parse(raw) as StoredConsent;
     if (parsed.version !== CONSENT_VERSION) return null;
     if (!parsed.categories || parsed.categories.necessary !== true) return null;
+    const age = Date.now() - Date.parse(parsed.updatedAt);
+    if (!(age < MAX_AGE_MS)) return null;
     return parsed;
   } catch {
     return null;
@@ -44,7 +52,11 @@ export function writeStoredConsent(categories: ConsentCategories): StoredConsent
     },
   };
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(payload));
+    try {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Storage is blocked. Nothing is remembered, so optional tracking stays off.
+    }
     window.dispatchEvent(new CustomEvent("mirori:consent-changed", { detail: payload }));
   }
   return payload;

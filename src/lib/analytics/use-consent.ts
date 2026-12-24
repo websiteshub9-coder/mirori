@@ -13,7 +13,12 @@ let cachedConsent: StoredConsent | null = null;
 
 function getClientSnapshot(): StoredConsent | null {
   if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
   if (raw === cachedRaw) {
     return cachedConsent;
   }

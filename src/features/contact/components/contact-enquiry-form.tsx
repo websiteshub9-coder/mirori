@@ -213,6 +213,7 @@ export function ContactEnquiryForm({
     setErrors({});
     setSubmitState({ status: "submitting" });
     submittingRef.current = true;
+    trackEvent("form_submit", { form: "contact" });
 
     const consentAt = new Date().toISOString();
 
@@ -256,11 +257,14 @@ export function ContactEnquiryForm({
         return;
       }
 
-      trackEvent("enquiry_submit_success", {
-        has_service: Boolean(parsed.data.serviceInterest),
-        has_equipment: Boolean(equipmentItem?.slug),
-        form: "contact",
-      });
+      // A repeat of an enquiry that was already received is not a second lead.
+      if (!payload.data?.duplicate) {
+        trackEvent("generate_lead", {
+          form: "contact",
+          service: parsed.data.serviceInterest || undefined,
+          has_equipment: Boolean(equipmentItem?.slug),
+        });
+      }
       setSubmitState({
         status: "success",
         reference: payload.data?.reference || "MIR-UNKNOWN",
@@ -345,7 +349,7 @@ export function ContactEnquiryForm({
         </p>
       ) : null}
 
-      <form className="relative mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+      <form className="relative mt-7 space-y-5" onSubmit={handleSubmit} noValidate data-analytics-form="contact">
         <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden>
           <label htmlFor="contact-website">Website</label>
           <input

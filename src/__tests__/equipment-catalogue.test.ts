@@ -173,7 +173,7 @@ describe("equipment detail helpers", () => {
     expect(buildEquipmentJsonLd(item).offers).toBeUndefined();
   });
 
-  it("describes POA offers without inventing a numeric price", () => {
+  it("gives price-on-request items no offer at all", () => {
     const item: EquipmentDetailContent = {
       _id: "1",
       title: "Guest accessory pack",
@@ -182,9 +182,7 @@ describe("equipment detail helpers", () => {
       availability: "available",
     };
     const jsonLd = buildEquipmentJsonLd(item);
-    const offers = jsonLd.offers as Record<string, unknown>;
-    expect(offers.price).toBeUndefined();
-    expect(offers.description).toBe("Price on request");
+    expect(jsonLd.offers).toBeUndefined();
   });
 
   it("includes numeric price only for fixed pricing", () => {

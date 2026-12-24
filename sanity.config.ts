@@ -5,6 +5,7 @@ import { structureTool } from "sanity/structure";
 
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { isSingletonType } from "./src/sanity/lib/singletons";
+import { aiDraftPlugin, isAiDraftingEnabled } from "./src/sanity/plugins/ai-draft";
 import { publishRevalidatePlugin } from "./src/sanity/plugins/publish-revalidate";
 import { presentationConfig } from "./src/sanity/presentation";
 import { schemaTypes } from "./src/sanity/schemas";
@@ -51,5 +52,6 @@ export default defineConfig({
       ? [visionTool({ defaultApiVersion: apiVersion })]
       : []),
     publishRevalidatePlugin(),
+    ...(isAiDraftingEnabled() ? [aiDraftPlugin()] : []),
   ],
 });

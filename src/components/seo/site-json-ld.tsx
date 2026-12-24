@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/organization-json-ld";
 import type { SiteSettingsContent } from "@/types/content";
 
@@ -11,14 +12,8 @@ export function SiteJsonLd({ siteSettings }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }}
-      />
+      <JsonLd data={organization} />
+      <JsonLd data={website} />
     </>
   );
 }

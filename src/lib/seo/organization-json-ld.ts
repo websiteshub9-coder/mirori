@@ -1,6 +1,12 @@
 import { getSiteUrl, siteConfig } from "@/config/site";
 import { resolveContactLinks } from "@/lib/contact/contact-links";
+import { resolveMediaRef } from "@/sanity/lib/media";
 import type { SiteSettingsContent } from "@/types/content";
+
+/** One identifier for the business, so every page refers to the same organisation. */
+export function organizationId(): string {
+  return `${getSiteUrl().replace(/\/$/, "")}/#organization`;
+}
 
 /**
  * Organization / LocalBusiness JSON-LD from approved site settings only.
@@ -24,6 +30,7 @@ export function buildOrganizationJsonLd(
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": organizationId(),
     name,
     url: siteUrl,
     ...(description ? { description } : {}),
@@ -31,6 +38,9 @@ export function buildOrganizationJsonLd(
     ...(links.phoneDisplay ? { telephone: links.phoneDisplay } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
+
+  const logo = resolveMediaRef(siteSettings?.logo)?.url;
+  if (logo) jsonLd.logo = logo;
 
   const address = siteSettings?.address;
   const hasAddress = Boolean(
@@ -69,5 +79,6 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
     "@type": "WebSite",
     name: siteConfig.name,
     url: siteUrl,
+    publisher: { "@id": organizationId() },
   };
 }

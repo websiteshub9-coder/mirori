@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { HashScroll } from "@/components/navigation/hash-scroll";
 import { NavigationProgress } from "@/components/navigation/navigation-progress";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
+import { resolveGaMeasurementId } from "@/lib/analytics";
 import { Ga4ConsentLoader } from "@/lib/analytics/ga4";
 import { resolveContactLinks } from "@/lib/contact/contact-links";
 import { loadSiteChrome } from "@/features/site-chrome/load-chrome";
@@ -34,6 +35,8 @@ export default async function WebsiteLayout({
 }) {
   const chrome = await loadSiteChrome();
   const contact = resolveContactLinks(chrome.siteSettings);
+  // Without the banner nobody can agree or change their mind, so analytics stays off as well.
+  const cookieBannerEnabled = chrome.siteSettings?.cookieConsent?.enabled !== false;
 
   return (
     <>
@@ -50,13 +53,12 @@ export default async function WebsiteLayout({
       {contact.whatsappHref ? (
         <WhatsAppFloat
           href={contact.whatsappHref}
-          waitForConsent={chrome.siteSettings?.cookieConsent?.enabled !== false}
+          popup={chrome.siteSettings?.whatsappPopup}
+          waitForConsent={cookieBannerEnabled}
         />
       ) : null}
       <CookieConsentBanner copy={chrome.siteSettings?.cookieConsent} />
-      <Suspense fallback={null}>
-        <Ga4ConsentLoader />
-      </Suspense>
+      <Ga4ConsentLoader measurementId={cookieBannerEnabled ? resolveGaMeasurementId() : null} />
     </>
   );
 }

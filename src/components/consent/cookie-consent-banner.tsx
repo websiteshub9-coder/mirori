@@ -20,7 +20,20 @@ export type CookieConsentCopy = {
   message?: string | null;
   acceptLabel?: string | null;
   declineLabel?: string | null;
+  manageLabel?: string | null;
+  policyLink?: { label?: string | null } | null;
+  privacyLinkLabel?: string | null;
+  preferencesTitle?: string | null;
+  necessaryDescription?: string | null;
+  analyticsDescription?: string | null;
+  marketingDescription?: string | null;
+  saveLabel?: string | null;
 };
+
+/** Text from Sanity, or the built-in wording when a field is empty. */
+function text(value: string | null | undefined, fallback: string): string {
+  return value?.trim() || fallback;
+}
 
 type Props = {
   copy?: CookieConsentCopy | null;
@@ -51,12 +64,19 @@ export function CookieConsentBanner({ copy }: Props) {
   const showBanner = !consent || manageOpen;
   if (!showBanner) return null;
 
-  const title = copy?.title?.trim() || "Cookies & privacy";
-  const message =
-    copy?.message?.trim() ||
-    "We use necessary cookies to run the site. Optional analytics cookies help us improve Mirori — only with your consent.";
-  const acceptLabel = copy?.acceptLabel?.trim() || "Accept all";
-  const declineLabel = copy?.declineLabel?.trim() || "Reject non-essential";
+  const title = manageOpen
+    ? text(copy?.preferencesTitle, "Cookie preferences")
+    : text(copy?.title, "Cookies & privacy");
+  const message = text(
+    copy?.message,
+    "We use necessary cookies to run the site. Optional analytics cookies help us improve Mirori — only with your consent.",
+  );
+  const acceptLabel = text(copy?.acceptLabel, "Accept all");
+  const declineLabel = text(copy?.declineLabel, "Reject non-essential");
+  const policyLinks = [
+    { href: proposedRoutes.cookies, label: text(copy?.policyLink?.label, "Cookie Policy") },
+    { href: proposedRoutes.privacy, label: text(copy?.privacyLinkLabel, "Privacy Policy") },
+  ];
 
   function persist(next: ConsentCategories) {
     writeStoredConsent(next);
@@ -75,34 +95,44 @@ export function CookieConsentBanner({ copy }: Props) {
           {title}
         </h2>
         <p className="mt-3 font-sans text-sm leading-relaxed text-secondary-text">{message}</p>
-        <p className="mt-2 font-sans text-xs text-secondary-text">
-          Read our{" "}
-          <Link
-            className="font-medium text-turquoise underline-offset-2 hover:text-neon hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
-            href={proposedRoutes.cookies}
-          >
-            cookie policy
-          </Link>
-          .
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs">
+          {policyLinks.map((link) => (
+            <Link
+              key={link.href}
+              className="font-medium text-neon underline underline-offset-2 hover:text-navy-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+              href={link.href}
+            >
+              {link.label}
+            </Link>
+          ))}
         </p>
 
         {manageOpen ? (
           <div className="mt-5 space-y-3 rounded-lg border border-subtle-border bg-pale-blue/70 p-4">
             <PreferenceRow
               label="Necessary"
-              description="Required for security, form delivery, and basic site function."
+              description={text(
+                copy?.necessaryDescription,
+                "Required for security, form delivery, and basic site function.",
+              )}
               checked
               disabled
             />
             <PreferenceRow
               label="Analytics"
-              description="Anonymous usage measurement (GA4) after you opt in."
+              description={text(
+                copy?.analyticsDescription,
+                "Google Analytics, so we can see which pages are useful. Off unless you turn it on.",
+              )}
               checked={draft.analytics}
               onChange={(analytics) => setDraft((prev) => ({ ...prev, analytics }))}
             />
             <PreferenceRow
               label="Marketing"
-              description="Optional marketing tags — currently unused unless enabled later."
+              description={text(
+                copy?.marketingDescription,
+                "Advertising measurement. Mirori does not use any marketing cookies at the moment.",
+              )}
               checked={draft.marketing}
               onChange={(marketing) => setDraft((prev) => ({ ...prev, marketing }))}
             />
@@ -112,7 +142,7 @@ export function CookieConsentBanner({ copy }: Props) {
                 className="inline-flex h-10 items-center rounded-full bg-cta-gradient px-5 font-sans text-sm font-semibold text-navy-text shadow-[0_10px_24px_rgba(70,101,240,0.22)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
                 onClick={() => persist(draft)}
               >
-                Save preferences
+                {text(copy?.saveLabel, "Save preferences")}
               </button>
               <button
                 type="button"
@@ -147,7 +177,7 @@ export function CookieConsentBanner({ copy }: Props) {
                 setManageOpen(true);
               }}
             >
-              Manage preferences
+              {text(copy?.manageLabel, "Manage preferences")}
             </button>
           </div>
         )}

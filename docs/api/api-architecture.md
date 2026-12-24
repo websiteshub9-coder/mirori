@@ -1,3 +1,5 @@
+> The current list of endpoints is in [openapi.yaml](./openapi.yaml).
+
 # API architecture
 
 ## Status (Phase 4)

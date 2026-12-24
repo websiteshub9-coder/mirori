@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { readTextWithLimit } from "@/lib/api/read-body";
 import { jsonError, jsonOk } from "@/lib/api/responses";
 import {
   enquiryFingerprint,
@@ -29,6 +30,8 @@ import {
 import { getContactPage } from "@/sanity/lib/content";
 import { CANONICAL_SERVICE_SLUGS } from "@/features/services/lib/service-slugs";
 
+const MAX_BODY_BYTES = 32_768;
+
 export type EnquiryRequestOptions = {
   /** When true, require Turnstile verification (website form). */
   requireTurnstile: boolean;
@@ -50,25 +53,19 @@ export async function handleEnquiryRequest(
     return jsonError(415, "unsupported_media_type", "Send the enquiry as JSON.");
   }
 
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (Number.isFinite(contentLength) && contentLength > 32_768) {
-    return jsonError(413, "payload_too_large", "The enquiry is too large.");
-  }
+  const text = await readTextWithLimit(request, MAX_BODY_BYTES);
+  if (text === null) return jsonError(413, "payload_too_large", "The enquiry is too large.");
 
   const ip = getClientIp(request);
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return jsonError(400, "invalid_json", "Request body must be valid JSON.");
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return jsonError(400, "invalid_body", "Request body must be a JSON object.");
-  }
-
-  if (JSON.stringify(body).length > 32_768) {
-    return jsonError(413, "payload_too_large", "The enquiry is too large.");
   }
 
   const raw = body as Record<string, unknown>;
@@ -193,7 +190,6 @@ export async function handleEnquiryRequest(
     message: delivery.acknowledgementSent
       ? "Thank you. Your enquiry has been received."
       : "Thank you. Your enquiry has been received. A confirmation email could not be sent just now.",
-    webhookDelivered: delivery.webhook.delivered,
   });
 }
 

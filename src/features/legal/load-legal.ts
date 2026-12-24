@@ -1,6 +1,7 @@
 import { draftMode } from "next/headers";
 
-import { getLegalPageBySlug } from "@/sanity/lib/content";
+import { hasDedicatedLegalPage } from "@/features/legal/legal-paths";
+import { getLegalPageBySlug, getLegalPages } from "@/sanity/lib/content";
 import { isSanityConfigured } from "@/sanity/env";
 import {
   getDevLegalBySlug,
@@ -37,4 +38,10 @@ export async function loadLegalPageData(slug: string): Promise<LegalPageData | n
     page,
     usingFixtures: usingFixtures && !isSanityConfigured(),
   };
+}
+
+/** Published policies that use the shared /legal/ page. */
+export async function listLegalSlugs(): Promise<string[]> {
+  const pages = (await getLegalPages({ preview: false }).catch(() => null)) ?? [];
+  return pages.map((page) => page.slug).filter((slug) => slug && !hasDedicatedLegalPage(slug));
 }

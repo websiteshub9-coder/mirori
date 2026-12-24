@@ -477,7 +477,7 @@ describe("Equipment detail page", () => {
     const jsonLd = jsonLdBlocks(container);
     expect(jsonLd.map((entry) => entry["@type"])).toEqual(["Product", "BreadcrumbList"]);
     expect(jsonLd[0]).not.toHaveProperty("aggregateRating");
-    expect((jsonLd[0]!.offers as Record<string, unknown>).price).toBeUndefined();
+    expect(jsonLd[0]).not.toHaveProperty("offers");
   });
 
   it("uses the CMS alt text and steps through gallery images", async () => {

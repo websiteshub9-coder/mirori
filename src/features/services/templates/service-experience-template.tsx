@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   resolveExperienceGallery,
   resolveGalleryCta,
@@ -30,10 +31,7 @@ export function ServiceExperienceTemplate({ service }: Props) {
 
   return (
     <main className="bg-soft-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <ExperienceHero service={service} />
       <ExperienceBenefitsStrip heading={service.benefitsHeading} items={service.benefits ?? []} />
       <ExperienceIntro service={service} />

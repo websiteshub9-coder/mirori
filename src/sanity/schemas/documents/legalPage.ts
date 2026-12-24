@@ -28,19 +28,10 @@ export const legalPage = defineType({
       title: "Page address",
       type: "slug",
       description:
-        "Must be privacy-policy or cookie-policy. The website only has pages for these two; ask your developer to add another.",
+        "Use privacy-policy and cookie-policy for those two pages. Any other policy, e.g. terms-and-conditions, appears at /legal/ followed by this address. Add a link to it in Footer.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => [
-        rule.required().error("Click “Generate” to create the page address."),
-        rule
-          .custom((value) =>
-            !value?.current || ["privacy-policy", "cookie-policy"].includes(value.current)
-              ? true
-              : "The website has no page at this address, so this policy will not be visible.",
-          )
-          .warning(),
-      ],
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
     }),
     defineField({
       name: "pageType",
@@ -56,11 +47,21 @@ export const legalPage = defineType({
       },
     }),
     defineField({
+      name: "introduction",
+      title: "Introduction",
+      type: "text",
+      rows: 3,
+      group: "content",
+      description: "Optional. A short summary shown above the policy.",
+      validation: (rule) => rule.max(600),
+    }),
+    defineField({
       name: "body",
       title: "Page content",
       type: "richText",
       group: "content",
-      description: "Do not invent legal claims. Mark drafts clearly until counsel reviews.",
+      description:
+        "Use “Large heading” for sections and “Medium heading” for subsections. Click Publish to update the website; until then only your team sees the draft. Policies should be checked by a legal professional.",
     }),
     defineField({
       name: "bodyPlain",

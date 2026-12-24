@@ -408,6 +408,7 @@ export type SectionBaseContent = {
 export type HomepageSectionContent = SectionBaseContent & {
   eyebrow?: string | null;
   formIntro?: string | null;
+  formEyebrow?: string | null;
   supportingText?: string | null;
   media?: MediaRefContent | null;
   polaroids?: PolaroidFrameContent[] | null;
@@ -440,6 +441,12 @@ export type SiteSettingsContent = {
   whatsappNumber?: string | null;
   whatsappUrl?: string | null;
   whatsappDefaultMessage?: string | null;
+  whatsappPopup?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    message?: string | null;
+    buttonLabel?: string | null;
+  } | null;
   address?: BusinessAddressContent | null;
   openingHours?: OpeningHoursContent[] | null;
   serviceAreas?: string[] | null;
@@ -460,6 +467,12 @@ export type SiteSettingsContent = {
     declineLabel?: string | null;
     manageLabel?: string | null;
     policyLink?: LinkContent | null;
+    privacyLinkLabel?: string | null;
+    preferencesTitle?: string | null;
+    necessaryDescription?: string | null;
+    analyticsDescription?: string | null;
+    marketingDescription?: string | null;
+    saveLabel?: string | null;
   } | null;
   globalCta?: CtaContent | null;
 };
@@ -654,6 +667,7 @@ export type LegalPageContent = {
   title: string;
   slug: string;
   pageType?: string | null;
+  introduction?: string | null;
   body?: unknown;
   bodyPlain?: string | null;
   effectiveDate?: string | null;

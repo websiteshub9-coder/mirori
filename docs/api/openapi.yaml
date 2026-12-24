@@ -1,0 +1,1399 @@
+# Source: docs/api/openapi.yaml. The copy in openapi/ is served at /api/openapi; a test keeps both the same.
+openapi: 3.1.0
+info:
+  title: Mirori Website API
+  version: 1.0.0
+  description: 'Public, read-only business content and the enquiry endpoints of the Mirori website.
+
+
+    Public endpoints return published content only and need no key. Private maintenance endpoints are
+    not described here.'
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+- url: https://mirori.co.uk
+  description: Production, after the domain change
+- url: https://mirori-kappa.vercel.app
+  description: Client preview
+security: []
+tags:
+- name: Public content
+  description: Read-only. No key.
+- name: Enquiries
+- name: Integrations
+  description: Approved systems only, server to server.
+- name: Outgoing webhooks
+  description: Sent by the website to an address the client configures.
+- name: Older endpoints
+- name: Service
+paths:
+  /api/public/v1/services:
+    get:
+      tags:
+      - Public content
+      summary: List services
+      operationId: listServices
+      parameters:
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+        description: Only featured, or only other, items.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ListEnvelope'
+                - type: object
+                  required:
+                  - data
+                  properties:
+                    data:
+                      type: object
+                      required:
+                      - items
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/Service'
+              example:
+                ok: true
+                data:
+                  version: '1'
+                  items:
+                  - id: service-1
+                    title: 360 Photo Booth Hire
+                    slug: 360-photo-booth-hire
+                    summary: Fun 360° videos to remember your event.
+                    featured: true
+                    sortOrder: 1
+                    pricing:
+                      available: true
+                      priceOnRequest: true
+                      label: Price on request
+                      amount: null
+                      currency: null
+                      explanation: null
+                    url: https://mirori.co.uk/experiences/360-photo-booth-hire
+                  pagination:
+                    total: 1
+                    limit: 50
+                    offset: 0
+                    count: 1
+        '400':
+          $ref: '#/components/responses/InvalidParameter'
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/public/v1/equipment:
+    get:
+      tags:
+      - Public content
+      summary: List equipment and supplies
+      operationId: listEquipment
+      parameters:
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        description: Category slug, e.g. lighting.
+      - name: availability
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        description: e.g. available or limited.
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+        description: Only featured, or only other, items.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ListEnvelope'
+                - type: object
+                  required:
+                  - data
+                  properties:
+                    data:
+                      type: object
+                      required:
+                      - items
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/Equipment'
+              example:
+                ok: true
+                data:
+                  version: '1'
+                  items:
+                  - id: equipment-1
+                    title: Event lighting kit
+                    slug: event-lighting-kit
+                    summary: Atmospheric lighting for celebrations.
+                    featured: true
+                    pricing:
+                      available: true
+                      priceOnRequest: true
+                      label: Price on request
+                      amount: null
+                      currency: null
+                      explanation: null
+                    url: https://mirori.co.uk/equipment/event-lighting-kit
+                    category:
+                      title: Lighting
+                      slug: lighting
+                    availability: available
+                    unit: null
+                  pagination:
+                    total: 1
+                    limit: 50
+                    offset: 0
+                    count: 1
+        '400':
+          $ref: '#/components/responses/InvalidParameter'
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/public/v1/locations:
+    get:
+      tags:
+      - Public content
+      summary: List areas covered
+      operationId: listLocations
+      parameters:
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ListEnvelope'
+                - type: object
+                  required:
+                  - data
+                  properties:
+                    data:
+                      type: object
+                      required:
+                      - items
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/Location'
+              example:
+                ok: true
+                data:
+                  version: '1'
+                  items:
+                  - id: location-london
+                    title: London
+                    slug: london
+                    summary: Photo booth hire in London.
+                    impliesPhysicalOffice: false
+                    url: https://mirori.co.uk/locations/london
+                  pagination:
+                    total: 1
+                    limit: 50
+                    offset: 0
+                    count: 1
+        '400':
+          $ref: '#/components/responses/InvalidParameter'
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+      description: Areas Mirori covers. They are not offices.
+  /api/public/v1/faqs:
+    get:
+      tags:
+      - Public content
+      summary: List questions and answers
+      operationId: listFaqs
+      parameters:
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        description: e.g. booking or travel.
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+        description: Only featured, or only other, items.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ListEnvelope'
+                - type: object
+                  required:
+                  - data
+                  properties:
+                    data:
+                      type: object
+                      required:
+                      - items
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/Faq'
+              example:
+                ok: true
+                data:
+                  version: '1'
+                  items:
+                  - id: faq-1
+                    question: Do you travel across the UK?
+                    answer: Yes.
+                    category: travel
+                    featured: true
+                  pagination:
+                    total: 1
+                    limit: 50
+                    offset: 0
+                    count: 1
+        '400':
+          $ref: '#/components/responses/InvalidParameter'
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/public/v1/business:
+    get:
+      tags:
+      - Public content
+      summary: Business details shown on the website
+      operationId: getBusiness
+      description: Details that have not been published are null or empty, never guessed.
+      responses:
+        '200':
+          description: Business details.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - data
+                properties:
+                  ok:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Business'
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/enquiries:
+    post:
+      tags:
+      - Enquiries
+      summary: Send an enquiry from the website form
+      operationId: createWebsiteEnquiry
+      description: For Mirori's own form. Every request needs a fresh Cloudflare Turnstile token. A hidden
+        trap field, a minimum time and a 30-second pause also apply. Other systems must use /api/integrations/enquiries.
+      requestBody:
+        required: true
+        description: JSON, at most 32 KB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnquiryRequest'
+            example:
+              name: Alex Example
+              email: alex@example.com
+              phone: +44 7700 900123
+              serviceInterest: 360-photo-booth-hire
+              eventDate: '2027-08-15'
+              eventLocation: London
+              guestCount: 120
+              message: Looking for a 360 booth for a wedding reception.
+              turnstileToken: token-from-the-widget
+      responses:
+        '200':
+          description: Received and emailed to Mirori.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnquirySuccess'
+              example:
+                ok: true
+                data:
+                  reference: MIR-20270101-ABC123
+                  duplicate: false
+                  acknowledgementSent: true
+                  message: Thank you. Your enquiry has been received.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: The spam check is missing or did not pass.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: missing_token
+                  message: Please complete the spam protection check, then send your enquiry again.
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/WrongType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The email could not be sent. Nothing was saved; try again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: email_failed
+                  message: Unable to deliver your enquiry right now.
+        '503':
+          description: Email or the spam check is not available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /api/integrations/enquiries:
+    post:
+      tags:
+      - Integrations
+      summary: Send an enquiry from an approved system
+      operationId: createIntegrationEnquiry
+      description: Server to server only. At most 30 enquiries in 15 minutes. Closed (503) until both
+        a key and a shared rate limiter are configured.
+      requestBody:
+        required: true
+        description: JSON, at most 32 KB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnquiryRequest'
+            example:
+              name: Alex Example
+              email: alex@example.com
+              phone: +44 7700 900123
+              serviceInterest: 360-photo-booth-hire
+              eventDate: '2027-08-15'
+              eventLocation: London
+              guestCount: 120
+              message: Looking for a 360 booth for a wedding reception.
+      responses:
+        '200':
+          description: Received and emailed to Mirori.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnquirySuccess'
+              example:
+                ok: true
+                data:
+                  reference: MIR-20270101-ABC123
+                  duplicate: false
+                  acknowledgementSent: true
+                  message: Thank you. Your enquiry has been received.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: The key is missing or wrong.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: unauthorized
+                  message: Valid API key required.
+        '403':
+          description: The call came from a web browser.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: browser_not_allowed
+                  message: Call this endpoint from a server only.
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/WrongType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The email could not be sent. Nothing was saved; try again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: email_failed
+                  message: Unable to deliver your enquiry right now.
+        '503':
+          description: Not configured, or the rate limiter did not answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                ok: false
+                error:
+                  code: integration_not_configured
+                  message: External enquiry API is not configured.
+      security:
+      - integrationKey: []
+  /api/health:
+    get:
+      tags:
+      - Service
+      summary: Which integrations are configured
+      operationId: getHealth
+      description: Shows names and states only, never values.
+      responses:
+        '200':
+          description: Running.
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/openapi:
+    get:
+      tags:
+      - Service
+      summary: This document
+      operationId: getOpenApi
+      responses:
+        '200':
+          description: OpenAPI 3.1.
+          content:
+            application/yaml:
+              schema:
+                type: string
+        '404':
+          description: Not available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/content/equipment:
+    get:
+      tags:
+      - Older endpoints
+      summary: Older version of equipment
+      deprecated: true
+      operationId: listOldEquipment
+      description: Still works. New integrations should use /api/public/v1.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                type: object
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/content/faqs:
+    get:
+      tags:
+      - Older endpoints
+      summary: Older version of faqs
+      deprecated: true
+      operationId: listOldFaqs
+      description: Still works. New integrations should use /api/public/v1.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                type: object
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/content/pricing:
+    get:
+      tags:
+      - Older endpoints
+      summary: Older version of pricing
+      deprecated: true
+      operationId: listOldPricing
+      description: Still works. New integrations should use /api/public/v1.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                type: object
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/content/service-areas:
+    get:
+      tags:
+      - Older endpoints
+      summary: Older version of service areas
+      deprecated: true
+      operationId: listOldServiceAreas
+      description: Still works. New integrations should use /api/public/v1.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                type: object
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+  /api/content/services:
+    get:
+      tags:
+      - Older endpoints
+      summary: Older version of services
+      deprecated: true
+      operationId: listOldServices
+      description: Still works. New integrations should use /api/public/v1.
+      responses:
+        '200':
+          description: Published content.
+          content:
+            application/json:
+              schema:
+                type: object
+        '502':
+          $ref: '#/components/responses/ContentError'
+        '503':
+          $ref: '#/components/responses/ContentError'
+webhooks:
+  enquiryCreated:
+    post:
+      tags:
+      - Outgoing webhooks
+      summary: A visitor sent an enquiry
+      operationId: enquiry_created
+      security: []
+      parameters:
+      - name: X-Mirori-Event-Id
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Same as `id`.
+      - name: X-Mirori-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Seconds since 1970. Refuse anything older than five minutes.
+      - name: X-Mirori-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+        description: '`sha256=` and the hex HMAC-SHA256 of `timestamp + "." + raw body`, keyed with MIRORI_WEBHOOK_SECRET.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - id
+              - type
+              - version
+              - occurredAt
+              - data
+              properties:
+                id:
+                  type: string
+                  description: The same for every delivery of the same event. Ignore repeats.
+                type:
+                  const: enquiry.created
+                version:
+                  const: '1'
+                occurredAt:
+                  type: string
+                  format: date-time
+                data:
+                  $ref: '#/components/schemas/EnquiryCreated'
+      responses:
+        2XX:
+          description: Accepted. A 5xx, 429 or timeout is retried once.
+  blogPublished:
+    post:
+      tags:
+      - Outgoing webhooks
+      summary: An article was published
+      operationId: blog_published
+      security: []
+      parameters:
+      - name: X-Mirori-Event-Id
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Same as `id`.
+      - name: X-Mirori-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Seconds since 1970. Refuse anything older than five minutes.
+      - name: X-Mirori-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+        description: '`sha256=` and the hex HMAC-SHA256 of `timestamp + "." + raw body`, keyed with MIRORI_WEBHOOK_SECRET.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - id
+              - type
+              - version
+              - occurredAt
+              - data
+              properties:
+                id:
+                  type: string
+                  description: The same for every delivery of the same event. Ignore repeats.
+                type:
+                  const: blog.published
+                version:
+                  const: '1'
+                occurredAt:
+                  type: string
+                  format: date-time
+                data:
+                  $ref: '#/components/schemas/ContentPublished'
+      responses:
+        2XX:
+          description: Accepted. A 5xx, 429 or timeout is retried once.
+  galleryPublished:
+    post:
+      tags:
+      - Outgoing webhooks
+      summary: A photo was published and approved
+      operationId: gallery_published
+      security: []
+      parameters:
+      - name: X-Mirori-Event-Id
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Same as `id`.
+      - name: X-Mirori-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Seconds since 1970. Refuse anything older than five minutes.
+      - name: X-Mirori-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+        description: '`sha256=` and the hex HMAC-SHA256 of `timestamp + "." + raw body`, keyed with MIRORI_WEBHOOK_SECRET.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - id
+              - type
+              - version
+              - occurredAt
+              - data
+              properties:
+                id:
+                  type: string
+                  description: The same for every delivery of the same event. Ignore repeats.
+                type:
+                  const: gallery.published
+                version:
+                  const: '1'
+                occurredAt:
+                  type: string
+                  format: date-time
+                data:
+                  $ref: '#/components/schemas/ContentPublished'
+      responses:
+        2XX:
+          description: Accepted. A 5xx, 429 or timeout is retried once.
+components:
+  securitySchemes:
+    integrationKey:
+      type: http
+      scheme: bearer
+      description: MIRORI_INTEGRATION_API_KEY, at least 32 characters. Keep it on a server.
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+      description: Items per page.
+    offset:
+      name: offset
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+      description: Items to skip.
+  responses:
+    InvalidParameter:
+      description: Unknown or invalid query parameter.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: invalid_parameter
+              message: '"limit" must be a whole number from 1 to 100.'
+    ContentError:
+      description: Published content is not available right now.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: content_unavailable
+              message: Published content is temporarily unavailable.
+    BadRequest:
+      description: Not valid JSON, or refused as spam.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: invalid_json
+              message: Request body must be valid JSON.
+    TooLarge:
+      description: Larger than 32 KB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: payload_too_large
+              message: The enquiry is too large.
+    WrongType:
+      description: Not sent as application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: unsupported_media_type
+              message: Send the enquiry as JSON.
+    ValidationError:
+      description: One or more fields need correcting.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+          example:
+            ok: false
+            error:
+              code: validation_error
+              message: Please correct the highlighted fields.
+              fields:
+                email: Please enter a valid email address.
+    RateLimited:
+      description: Too many requests. Wait for the number of seconds in Retry-After.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            ok: false
+            error:
+              code: rate_limited
+              message: Too many enquiries. Please try again later.
+  schemas:
+    Error:
+      type: object
+      required:
+      - ok
+      - error
+      properties:
+        ok:
+          const: false
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    ValidationError:
+      type: object
+      required:
+      - ok
+      - error
+      properties:
+        ok:
+          const: false
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - fields
+          properties:
+            code:
+              const: validation_error
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+    ListEnvelope:
+      type: object
+      required:
+      - ok
+      - data
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          required:
+          - version
+          - pagination
+          properties:
+            version:
+              const: '1'
+            pagination:
+              type: object
+              required:
+              - total
+              - limit
+              - offset
+              - count
+              properties:
+                total:
+                  type: integer
+                limit:
+                  type: integer
+                offset:
+                  type: integer
+                count:
+                  type: integer
+            note:
+              type: string
+    Pricing:
+      type: object
+      required:
+      - available
+      - priceOnRequest
+      - label
+      - amount
+      - currency
+      properties:
+        available:
+          type: boolean
+        priceOnRequest:
+          type: boolean
+          description: True when no fixed price is published.
+        label:
+          type:
+          - string
+          - 'null'
+          description: The wording shown on the website.
+        amount:
+          type:
+          - number
+          - 'null'
+          description: Null unless a price is published. Never zero for a missing price.
+        currency:
+          type:
+          - string
+          - 'null'
+        explanation:
+          type:
+          - string
+          - 'null'
+    Service:
+      type: object
+      required:
+      - id
+      - title
+      - slug
+      - summary
+      - featured
+      - sortOrder
+      - pricing
+      - url
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        summary:
+          type:
+          - string
+          - 'null'
+        featured:
+          type: boolean
+        sortOrder:
+          type:
+          - number
+          - 'null'
+        pricing:
+          $ref: '#/components/schemas/Pricing'
+        url:
+          type: string
+          format: uri
+    Equipment:
+      type: object
+      required:
+      - id
+      - title
+      - slug
+      - summary
+      - category
+      - availability
+      - unit
+      - featured
+      - pricing
+      - url
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        summary:
+          type:
+          - string
+          - 'null'
+        category:
+          type:
+          - object
+          - 'null'
+          properties:
+            title:
+              type: string
+            slug:
+              type:
+              - string
+              - 'null'
+        availability:
+          type:
+          - string
+          - 'null'
+        unit:
+          type:
+          - string
+          - 'null'
+        featured:
+          type: boolean
+        pricing:
+          $ref: '#/components/schemas/Pricing'
+        url:
+          type: string
+          format: uri
+    Location:
+      type: object
+      required:
+      - id
+      - title
+      - slug
+      - summary
+      - impliesPhysicalOffice
+      - url
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        summary:
+          type:
+          - string
+          - 'null'
+        impliesPhysicalOffice:
+          const: false
+        url:
+          type: string
+          format: uri
+    Faq:
+      type: object
+      required:
+      - id
+      - question
+      - answer
+      - category
+      - featured
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        answer:
+          type:
+          - string
+          - 'null'
+        category:
+          type:
+          - string
+          - 'null'
+        featured:
+          type: boolean
+    Business:
+      type: object
+      required:
+      - version
+      - name
+      - legalName
+      - tagline
+      - description
+      - website
+      - enquiryUrl
+      - email
+      - telephone
+      - whatsapp
+      - address
+      - openingHours
+      - serviceAreas
+      - socialLinks
+      properties:
+        version:
+          const: '1'
+        name:
+          type: string
+        legalName:
+          type:
+          - string
+          - 'null'
+        tagline:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        website:
+          type: string
+          format: uri
+        enquiryUrl:
+          type: string
+          format: uri
+        email:
+          type:
+          - string
+          - 'null'
+        telephone:
+          type:
+          - string
+          - 'null'
+        whatsapp:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - object
+          - 'null'
+          properties:
+            line1:
+              type:
+              - string
+              - 'null'
+            city:
+              type:
+              - string
+              - 'null'
+            region:
+              type:
+              - string
+              - 'null'
+            postalCode:
+              type:
+              - string
+              - 'null'
+            country:
+              type:
+              - string
+              - 'null'
+        openingHours:
+          type: array
+          items:
+            type: object
+            required:
+            - day
+            - closed
+            - opensAt
+            - closesAt
+            properties:
+              day:
+                type:
+                - string
+                - 'null'
+              closed:
+                type: boolean
+              opensAt:
+                type:
+                - string
+                - 'null'
+              closesAt:
+                type:
+                - string
+                - 'null'
+        serviceAreas:
+          type: array
+          items:
+            type: string
+        socialLinks:
+          type: array
+          items:
+            type: object
+            required:
+            - platform
+            - url
+            properties:
+              platform:
+                type:
+                - string
+                - 'null'
+              url:
+                type: string
+                format: uri
+    EnquiryRequest:
+      type: object
+      required:
+      - name
+      - email
+      - message
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        phone:
+          type: string
+          maxLength: 40
+        serviceInterest:
+          type: string
+          description: A service slug from /api/public/v1/services.
+        equipmentSlug:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        eventType:
+          type: string
+        eventLocation:
+          type: string
+          maxLength: 200
+        venueName:
+          type: string
+          maxLength: 160
+        guestCount:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        hireDuration:
+          type: string
+        budgetRange:
+          type: string
+        discoverySource:
+          type: string
+        turnstileToken:
+          type: string
+          description: Website form only.
+    EnquirySuccess:
+      type: object
+      required:
+      - ok
+      - data
+      properties:
+        ok:
+          const: true
+        data:
+          type: object
+          required:
+          - reference
+          - duplicate
+          - acknowledgementSent
+          - message
+          properties:
+            reference:
+              type: string
+            duplicate:
+              type: boolean
+              description: True when the same enquiry had already arrived. No second email is sent.
+            acknowledgementSent:
+              type: boolean
+            message:
+              type: string
+    EnquiryCreated:
+      type: object
+      required:
+      - reference
+      - source
+      - enquiry
+      properties:
+        reference:
+          type: string
+        source:
+          type: string
+          enum:
+          - website
+          - api
+          - whatsapp
+        enquiry:
+          type: object
+          description: Name, email, phone, service, date and event type when given. Other fields only
+            when listed in MIRORI_ENQUIRY_WEBHOOK_FIELDS.
+          additionalProperties: true
+    ContentPublished:
+      type: object
+      required:
+      - contentId
+      - contentType
+      - title
+      - slug
+      - url
+      - image
+      properties:
+        contentId:
+          type: string
+        contentType:
+          type: string
+          enum:
+          - blogPost
+          - galleryItem
+        title:
+          type: string
+        slug:
+          type:
+          - string
+          - 'null'
+        url:
+          type: string
+          format: uri
+        image:
+          type:
+          - object
+          - 'null'
+          properties:
+            url:
+              type: string
+              format: uri
+            alt:
+              type:
+              - string
+              - 'null'

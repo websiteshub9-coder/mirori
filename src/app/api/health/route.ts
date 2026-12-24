@@ -1,11 +1,12 @@
 import { jsonOk } from "@/lib/api/responses";
 import { isEmailConfigured } from "@/lib/email";
-import { isAnalyticsEnabled } from "@/lib/analytics";
+import { getGaMeasurementId, isAnalyticsEnabled } from "@/lib/analytics";
 import { isR2Configured } from "@/lib/media/r2-env";
 import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
 import { isIntegrationApiKeyConfigured } from "@/lib/security/integration-key";
 import { isTurnstileConfigured } from "@/lib/security/turnstile";
 import { isEnquiryWebhookConfigured } from "@/lib/webhooks/dispatch";
+import { isContentWebhookConfigured } from "@/lib/webhooks/content-published";
 import { isSanityConfigured } from "@/sanity/env";
 import { shouldUseDevFixtures } from "@/sanity/fixtures/development";
 
@@ -22,8 +23,14 @@ export async function GET() {
       r2: isR2Configured() ? "configured" : "pending",
       email: isEmailConfigured() ? "configured" : "pending",
       turnstile: isTurnstileConfigured() ? "configured" : "pending",
-      analytics: isAnalyticsEnabled() ? "configured" : "pending",
+      // "off-in-preview": the ID is valid, but this deployment is not the live site yet.
+      analytics: isAnalyticsEnabled()
+        ? "configured"
+        : getGaMeasurementId()
+          ? "off-in-preview"
+          : "pending",
       enquiryWebhook: isEnquiryWebhookConfigured() ? "configured" : "pending",
+      contentWebhook: isContentWebhookConfigured() ? "configured" : "pending",
       integrationApi: isIntegrationApiKeyConfigured() ? "configured" : "pending",
     },
   });

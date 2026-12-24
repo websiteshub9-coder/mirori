@@ -42,6 +42,7 @@ import { specificationItem } from "./objects/specificationItem";
 import { stepItem } from "./objects/stepItem";
 import { teamMember } from "./objects/teamMember";
 import { valueItem } from "./objects/valueItem";
+import { whatsappPopup } from "./objects/whatsappPopup";
 import { sectionTypes } from "./sections";
 
 export const schemaTypes = [
@@ -67,6 +68,7 @@ export const schemaTypes = [
   richText,
   richTextSimple,
   cookieConsent,
+  whatsappPopup,
   analyticsConfig,
   footerNavGroup,
   // sections

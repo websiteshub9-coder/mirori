@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import type { Metadata } from "next";
 import { stegaClean } from "next-sanity";
 
@@ -69,14 +70,8 @@ export default async function EquipmentCataloguePage() {
 
   return (
     <main className="bg-soft-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
 
       <CatalogueHero page={data.page} />
       {highlights ? <ExperienceBenefitsStrip heading={highlights.heading} items={highlights.items} /> : null}

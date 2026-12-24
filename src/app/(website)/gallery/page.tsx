@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import type { Metadata } from "next";
 
 import { ClosingCtaBanner } from "@/components/sections/closing-cta-banner";
@@ -48,14 +49,8 @@ export default async function GalleryPage() {
 
   return (
     <main className="bg-soft-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={collectionJsonLd} />
 
       <GalleryHero page={data.page} />
       <GalleryIntro page={data.page} />

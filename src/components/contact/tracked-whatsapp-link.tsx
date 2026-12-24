@@ -1,8 +1,4 @@
-"use client";
-
 import type { ReactNode } from "react";
-
-import { trackEvent } from "@/lib/analytics/events";
 
 type Props = {
   href: string;
@@ -11,6 +7,7 @@ type Props = {
   location?: string;
 };
 
+/** Clicks are counted by the site-wide listener in `lib/analytics/interactions.ts`. */
 export function TrackedWhatsAppLink({
   href,
   className,
@@ -23,7 +20,7 @@ export function TrackedWhatsAppLink({
       className={className}
       rel="noopener noreferrer"
       target="_blank"
-      onClick={() => trackEvent("whatsapp_click", { location })}
+      data-analytics-area={location}
     >
       {children}
     </a>

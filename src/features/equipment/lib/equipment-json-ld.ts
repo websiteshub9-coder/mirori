@@ -1,7 +1,8 @@
 import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { equipmentPathFromSlug } from "@/lib/content/service-paths";
 import { portableTextToParagraphs } from "@/lib/content/portable-text";
-import { resolveMediaRef, resolvePriceLabel } from "@/sanity/lib/media";
+import { buildOfferJsonLd } from "@/lib/seo/offer-json-ld";
+import { resolveMediaRef } from "@/sanity/lib/media";
 import type { EquipmentDetailContent } from "@/types/content";
 
 import { equipmentCategoryLabel } from "./category-label";
@@ -9,13 +10,12 @@ import { equipmentCategoryLabel } from "./category-label";
 /**
  * Product structured data only when CMS fields support it.
  * Never fabricates numeric prices, ratings, or availability claims.
- * Price-on-request is described textually — not converted to a price.
+ * Items priced on request carry no offer.
  */
 export function buildEquipmentJsonLd(item: EquipmentDetailContent) {
   const path = equipmentPathFromSlug(item.slug);
   const url = absoluteUrl(path);
   const image = resolveMediaRef(item.mainImage)?.url;
-  const priceLabel = resolvePriceLabel(item.pricing);
   const description =
     item.shortDescription?.trim() ||
     item.summary?.trim() ||
@@ -40,32 +40,8 @@ export function buildEquipmentJsonLd(item: EquipmentDetailContent) {
   if (image) data.image = image;
   if (category) data.category = category;
 
-  // Only emit Offer when a CMS price label exists (including POA).
-  // Numeric `price` only when a real fixed number is present.
-  if (priceLabel) {
-    const offer: Record<string, unknown> = {
-      "@type": "Offer",
-      url,
-      priceCurrency: item.pricing?.currency || "GBP",
-    };
-
-    if (typeof item.pricing?.price === "number" && !item.pricing.priceOnRequest) {
-      offer.price = item.pricing.price;
-    } else {
-      offer.description = priceLabel;
-    }
-
-    if (item.availability === "unavailable") {
-      offer.availability = "https://schema.org/OutOfStock";
-    } else if (item.availability === "coming-soon") {
-      offer.availability = "https://schema.org/PreOrder";
-    } else if (item.availability === "available" || item.availability === "limited") {
-      // Enquiry-led catalogue — use LimitedAvailability rather than InStock store semantics.
-      offer.availability = "https://schema.org/LimitedAvailability";
-    }
-
-    data.offers = offer;
-  }
+  const offer = buildOfferJsonLd(item.pricing, url);
+  if (offer) data.offers = offer;
 
   return data;
 }

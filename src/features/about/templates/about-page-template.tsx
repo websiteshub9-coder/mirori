@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -71,11 +72,7 @@ export function AboutPageTemplate({ page }: Props) {
   return (
     <main className="bg-soft-white">
       {jsonLd.map((entry) => (
-        <script
-          key={entry["@type"] as string}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
-        />
+        <JsonLd key={entry["@type"] as string} data={entry} />
       ))}
 
       <EditorialPageHero

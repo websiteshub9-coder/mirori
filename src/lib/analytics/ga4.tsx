@@ -1,85 +1,56 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 
+import { startAnalytics, stopAnalytics, trackPageView } from "@/lib/analytics/events";
+import { listenForInteractions, listenForScrollDepth } from "@/lib/analytics/interactions";
 import { useStoredConsent } from "@/lib/analytics/use-consent";
-import { trackPageView } from "@/lib/analytics/events";
-import { getGaMeasurementId } from "@/lib/analytics/index";
 
-/**
- * Loads GA4 only after analytics consent. Handles App Router navigations
- * without duplicate initial page_view events.
- */
-export function Ga4ConsentLoader() {
-  const measurementId = getGaMeasurementId();
+/** Lets Next.js put the new page's title in place before it is read. */
+const TITLE_SETTLE_MS = 100;
+
+type Props = {
+  /** From `resolveGaMeasurementId()`. Null keeps analytics off. */
+  measurementId: string | null;
+};
+
+/** Runs GA4 only while the visitor accepts analytics, and stops it when they change their mind. */
+export function Ga4ConsentLoader({ measurementId }: Props) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const consent = useStoredConsent();
-  const scriptReadyRef = useRef(false);
-  const lastTrackedPath = useRef<string | null>(null);
-  const analyticsAllowed = Boolean(consent?.categories.analytics && measurementId);
+  const analytics = Boolean(measurementId && consent?.categories.analytics);
+  const marketing = Boolean(consent?.categories.marketing);
+  const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!analyticsAllowed || !measurementId) {
-      scriptReadyRef.current = false;
-      return;
-    }
-
-    if (typeof window.gtag === "function") {
-      scriptReadyRef.current = true;
-      return;
-    }
-
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", measurementId, {
-      send_page_view: false,
-      anonymize_ip: true,
-    });
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[data-mirori-ga4="${measurementId}"]`,
-    );
-    if (existing) {
-      scriptReadyRef.current = true;
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.dataset.miroriGa4 = measurementId;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-    script.onload = () => {
-      scriptReadyRef.current = true;
-    };
-    document.head.appendChild(script);
-  }, [analyticsAllowed, measurementId]);
+    if (!measurementId || !analytics) return;
+    startAnalytics(measurementId, { necessary: true, analytics: true, marketing });
+  }, [analytics, marketing, measurementId]);
 
   useEffect(() => {
-    if (!analyticsAllowed || !measurementId) return;
+    if (!measurementId || !analytics) return;
+    const stopListening = listenForInteractions();
+    return () => {
+      stopListening();
+      stopAnalytics(measurementId);
+      lastPath.current = null;
+    };
+  }, [analytics, measurementId]);
 
-    const qs = searchParams?.toString();
-    const path = qs ? `${pathname}?${qs}` : pathname;
-    if (lastTrackedPath.current === path) return;
-
-    // Wait briefly for script readiness without forcing re-renders.
-    let attempts = 0;
-    const timer = window.setInterval(() => {
-      attempts += 1;
-      if (typeof window.gtag !== "function" && attempts < 20) return;
-      window.clearInterval(timer);
-      if (typeof window.gtag !== "function") return;
-      if (lastTrackedPath.current === path) return;
-      lastTrackedPath.current = path;
-      trackPageView(path);
-    }, 50);
-
-    return () => window.clearInterval(timer);
-  }, [analyticsAllowed, measurementId, pathname, searchParams]);
+  useEffect(() => {
+    if (!analytics) return;
+    const timer = window.setTimeout(() => {
+      if (lastPath.current === pathname) return;
+      lastPath.current = pathname;
+      trackPageView(pathname);
+    }, TITLE_SETTLE_MS);
+    const stopScroll = listenForScrollDepth(pathname);
+    return () => {
+      window.clearTimeout(timer);
+      stopScroll();
+    };
+  }, [analytics, pathname]);
 
   return null;
 }

@@ -34,6 +34,7 @@ const sectionProjection = /* groq */ `
   cta{${ctaFields}},
   eyebrow,
   formIntro,
+  formEyebrow,
   supportingText,
   media{${mediaRefFields}},
   polaroids[]{
@@ -94,6 +95,7 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings" && _id =
   whatsappNumber,
   whatsappUrl,
   whatsappDefaultMessage,
+  whatsappPopup{ enabled, title, message, buttonLabel },
   address,
   openingHours[]{ day, closed, opensAt, closesAt, note },
   serviceAreas,
@@ -108,7 +110,13 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings" && _id =
     acceptLabel,
     declineLabel,
     manageLabel,
-    policyLink{${linkFields}}
+    policyLink{${linkFields}},
+    privacyLinkLabel,
+    preferencesTitle,
+    necessaryDescription,
+    analyticsDescription,
+    marketingDescription,
+    saveLabel
   },
   globalCta{${ctaFields}}
 }`);
@@ -531,6 +539,7 @@ export const legalPageBySlugQuery = defineQuery(`*[_type == "legalPage" && slug.
   title,
   "slug": slug.current,
   pageType,
+  introduction,
   body,
   bodyPlain,
   effectiveDate,

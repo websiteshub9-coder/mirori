@@ -201,7 +201,9 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
               </li>
             ))}
             <li>
-              <CookiePreferencesButton className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+              <CookiePreferencesButton
+                label={siteSettings?.cookieConsent?.manageLabel?.trim() || undefined}
+                className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
             </li>
           </ul>
         </div>

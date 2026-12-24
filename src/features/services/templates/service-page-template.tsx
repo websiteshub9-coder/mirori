@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceBenefits } from "@/features/services/sections/service-benefits";
 import { ServiceEnquiryCta } from "@/features/services/sections/service-enquiry-cta";
 import { ServiceEquipment } from "@/features/services/sections/service-equipment";
@@ -10,7 +11,7 @@ import { ServiceIntro } from "@/features/services/sections/service-intro";
 import { ServicePricing } from "@/features/services/sections/service-pricing";
 import { ServiceRelated } from "@/features/services/sections/service-related";
 import { ServiceTestimonials } from "@/features/services/sections/service-testimonials";
-import { buildServiceJsonLd } from "@/features/services/lib/service-json-ld";
+import { buildServiceBreadcrumbJsonLd, buildServiceJsonLd } from "@/features/services/lib/service-json-ld";
 import type { ServiceCardContent, ServiceDetailContent } from "@/types/content";
 
 type Props = {
@@ -40,10 +41,8 @@ export function ServicePageTemplate({
 
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={buildServiceBreadcrumbJsonLd(service)} />
 
       <ServiceHero service={service} />
       <ServiceIntro service={service} />

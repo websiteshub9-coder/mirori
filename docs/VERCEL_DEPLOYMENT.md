@@ -129,7 +129,7 @@ Cookie consent UI works without GA; analytics scripts stay gated.
 | `TURNSTILE_SECRET_KEY` | Server verification | No | **Yes** | Cloudflare Turnstile | When enabling live forms |
 | `MIRORI_INTEGRATION_API_KEY` | External enquiry API Bearer key | No | **Yes** | Generate securely | If external API used |
 | `MIRORI_ENQUIRY_WEBHOOK_URL` | Outbound enquiry webhook | No | No* | Client/integration URL | Optional |
-| `MIRORI_WEBHOOK_SECRET` | Webhook HMAC secret | No | **Yes** | Generate securely | Optional |
+| `MIRORI_WEBHOOK_SECRET` | Webhook HMAC secret; nothing is sent without it | No | **Yes** | Generate securely | Optional |
 
 ---
 

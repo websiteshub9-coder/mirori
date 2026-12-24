@@ -112,6 +112,21 @@ In [Sanity Manage → API → Webhooks](https://www.sanity.io/manage/project/cvu
 
 Typing the same value into the webhook’s own **Secret** field also works, because the endpoint checks Sanity’s signature too.
 
+If new photos and articles should also be announced to an automation tool, use the longer projection in `docs/integrations/webhooks.md`. Do not create a second webhook.
+
+### Test procedure for the live site
+
+Run this only with the client’s approval. It publishes one clearly labelled article for a few minutes.
+
+1. In Studio, create an article titled **TEST – please ignore**, with the address `test-please-ignore`, today’s date and one sentence. Under **Search engine settings**, switch on **Hide this page from Google**.
+2. Click **Publish**. Studio should say **“Website refreshed”**.
+3. Open `/blog/test-please-ignore` and `/blog`. The article must be visible.
+4. In Sanity Manage, open the webhook’s **attempts log**. The newest attempt must show **200**. This proves the webhook itself, because Studio also refreshes the site on its own.
+5. Change the sentence, publish and check again.
+6. Clean up: choose **Unpublish**, check that the article has gone from `/blog`, then delete the draft.
+
+If step 4 shows 401, the secret in Sanity differs from `SANITY_REVALIDATE_SECRET` in Vercel.
+
 ### Diagnosing a webhook
 
 Compare the webhook’s attempts log in Sanity with the Vercel log lines starting `[sanity-webhook]`:

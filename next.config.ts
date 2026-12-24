@@ -22,14 +22,35 @@ const securityHeaders = [
   },
 ];
 
+/** Pages of the previous WordPress site. See docs/seo/wordpress-redirect-mapping.md. */
+const WORDPRESS_REDIRECTS = [
+  ["/about-us", "/about"],
+  ["/contact-us", "/contact"],
+  ["/our-booths", "/#experiences"],
+] as const;
+
+/** These two policies have their own address, so they never appear twice. */
+const POLICY_REDIRECTS = [
+  ["/legal/privacy-policy", "/privacy-policy"],
+  ["/legal/cookie-policy", "/cookie-policy"],
+] as const;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  /** Pages of the previous WordPress site, so old links and search results keep working. */
-  redirects: async () => [
-    { source: "/about-us", destination: "/about", permanent: true },
-    { source: "/contact-us", destination: "/contact", permanent: true },
-    { source: "/our-booths", destination: "/#experiences", permanent: true },
-  ],
+  // Next.js removes a trailing slash before it looks at these, which makes two steps for the
+  // old addresses. vercel.json repeats them with the slash, so that Vercel can do it in one.
+  redirects: async () =>
+    [...WORDPRESS_REDIRECTS, ...POLICY_REDIRECTS].map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    })),
+  // Ahead of public/llms.txt, so crawlers get the version built from published content.
+  rewrites: async () => ({
+    beforeFiles: [{ source: "/llms.txt", destination: "/api/public/llms" }],
+    afterFiles: [],
+    fallback: [],
+  }),
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   cacheComponents: true,
   partialPrefetching: true,

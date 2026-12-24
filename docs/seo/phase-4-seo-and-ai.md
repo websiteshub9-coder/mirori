@@ -1,3 +1,5 @@
+> Replaced by [seo-and-ai-readiness.md](./seo-and-ai-readiness.md). Kept for history.
+
 # Phase 4 — Technical SEO & AI readiness
 
 ## Metadata

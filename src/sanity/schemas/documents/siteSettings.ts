@@ -128,6 +128,12 @@ export const siteSettings = defineType({
       validation: (rule) => rule.max(300),
     }),
     defineField({
+      name: "whatsappPopup",
+      title: "WhatsApp message box",
+      type: "whatsappPopup",
+      group: "contact",
+    }),
+    defineField({
       name: "address",
       title: "Business address",
       type: "businessAddress",

@@ -1,7 +1,9 @@
 import { absoluteUrl, getSiteUrl, siteConfig } from "@/config/site";
 import { resolveBreadcrumbLabel } from "@/features/services/lib/experience-page";
+import { organizationId } from "@/lib/seo/organization-json-ld";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
-import { resolveMediaRef, resolvePriceLabel } from "@/sanity/lib/media";
+import { buildOfferJsonLd } from "@/lib/seo/offer-json-ld";
+import { resolveMediaRef } from "@/sanity/lib/media";
 import type { ServiceDetailContent } from "@/types/content";
 
 /**
@@ -12,7 +14,6 @@ export function buildServiceJsonLd(service: ServiceDetailContent) {
   const path = servicePathFromSlug(service.slug);
   const url = absoluteUrl(path);
   const image = resolveMediaRef(service.heroMedia)?.url;
-  const priceLabel = resolvePriceLabel(service.pricing);
   const description =
     service.shortDescription?.trim() ||
     service.summary?.trim() ||
@@ -26,6 +27,7 @@ export function buildServiceJsonLd(service: ServiceDetailContent) {
     url,
     provider: {
       "@type": "Organization",
+      "@id": organizationId(),
       name: siteConfig.name,
       url: getSiteUrl(),
     },
@@ -34,18 +36,8 @@ export function buildServiceJsonLd(service: ServiceDetailContent) {
   if (description) data.description = description;
   if (image) data.image = image;
 
-  // Only expose offers when a CMS price label exists (including POA).
-  if (priceLabel) {
-    data.offers = {
-      "@type": "Offer",
-      url,
-      priceCurrency: service.pricing?.currency || "GBP",
-      availability: "https://schema.org/InStock",
-      ...(typeof service.pricing?.price === "number"
-        ? { price: service.pricing.price }
-        : { description: priceLabel }),
-    };
-  }
+  const offer = buildOfferJsonLd(service.pricing, url);
+  if (offer) data.offers = offer;
 
   return data;
 }

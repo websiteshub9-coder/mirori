@@ -53,6 +53,9 @@ function verdict(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
 }
 
+/** Long enough to be accepted; shorter keys count as not configured. */
+const INTEGRATION_KEY = "test-only-integration-key-0123456789abcdef";
+
 const validBody = {
   name: "Alex Example",
   email: "alex@example.com",
@@ -220,8 +223,8 @@ describe("enquiry APIs", () => {
     });
     const response = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
     expect(response.status).toBe(200);
-    const json = await response.json();
-    expect(json.data.webhookDelivered).toBe(false);
+    expect((await response.json()).data).not.toHaveProperty("webhookDelivered");
+    expect(dispatchEnquiryCreatedWebhook).toHaveBeenCalledOnce();
   });
 
   it("asks for a short pause before a different enquiry, then accepts it", async () => {
@@ -245,7 +248,7 @@ describe("enquiry APIs", () => {
   });
 
   it("rejects integration calls without API key", async () => {
-    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", "integration-secret");
+    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", INTEGRATION_KEY);
     const response = await postIntegrationEnquiry(
       jsonRequest("http://localhost/api/integrations/enquiries", validBody),
     );
@@ -253,7 +256,7 @@ describe("enquiry APIs", () => {
   });
 
   it("rejects invalid integration API key", async () => {
-    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", "integration-secret");
+    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", INTEGRATION_KEY);
     const response = await postIntegrationEnquiry(
       jsonRequest("http://localhost/api/integrations/enquiries", validBody, {
         authorization: "Bearer wrong",
@@ -372,10 +375,10 @@ describe("enquiry APIs", () => {
   });
 
   it("accepts a valid integration API key", async () => {
-    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", "integration-secret");
+    vi.stubEnv("MIRORI_INTEGRATION_API_KEY", INTEGRATION_KEY);
     const response = await postIntegrationEnquiry(
       jsonRequest("http://localhost/api/integrations/enquiries", validBody, {
-        authorization: "Bearer integration-secret",
+        authorization: `Bearer ${INTEGRATION_KEY}`,
       }),
     );
     expect(response.status).toBe(200);

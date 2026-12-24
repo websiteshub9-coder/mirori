@@ -21,6 +21,7 @@ export function EnquirySectionView({
     section.description?.trim() ||
     "Tell us about your event and we'll get back to you with a quote.";
   const [lead, emphasis] = splitMiroriHeading(heading);
+  const reassurance = section.trustItems?.length ? section.trustItems : HOMEPAGE_REASSURANCE;
   const submitLabel = section.cta?.label?.trim() || "Get a Quote →";
 
   return (
@@ -33,7 +34,7 @@ export function EnquirySectionView({
       <div className="relative mx-auto grid w-full max-w-[var(--width-wide)] gap-10 px-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start lg:gap-14 lg:px-10">
         <Reveal className="lg:pt-2">
           <p className="font-sans text-[0.7rem] font-semibold tracking-[0.22em] text-turquoise uppercase">
-            Get a quote
+            {section.eyebrow?.trim() || "Get a quote"}
           </p>
           <h2 className="mt-4 max-w-xl font-heading text-4xl leading-[1.12] font-medium text-navy-text sm:text-5xl">
             {lead}{" "}
@@ -48,7 +49,7 @@ export function EnquirySectionView({
           </p>
 
           <ul className="mt-8 space-y-4">
-            {HOMEPAGE_REASSURANCE.map((item, index) => (
+            {reassurance.map((item, index) => (
               <li key={item.title} className="flex gap-3.5">
                 <span className="mt-0.5 font-sans text-sm font-semibold tracking-[0.12em] text-turquoise">
                   {String(index + 1).padStart(2, "0")}
@@ -84,6 +85,11 @@ export function EnquirySectionView({
             turnstileSiteKey={turnstileSiteKey}
             submitLabel={submitLabel}
             variant="homepage"
+            formText={{
+              eyebrow: section.formEyebrow,
+              title: section.formIntro,
+              description: section.supportingText,
+            }}
           />
         </Reveal>
       </div>

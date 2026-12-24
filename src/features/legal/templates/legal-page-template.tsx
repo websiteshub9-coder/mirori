@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PortableTextBody } from "@/components/content/portable-text-body";
 import { RichTextBlocks } from "@/components/content/rich-text-blocks";
 import { portableTextToParagraphs } from "@/lib/content/portable-text";
 import { proposedRoutes } from "@/config/routes";
@@ -57,11 +58,22 @@ export function LegalPageTemplate({ page, usingFixtures = false }: Props) {
           </p>
         ) : null}
 
-        <RichTextBlocks
-          value={page.body ?? page.bodyPlain}
-          className="mt-10 max-w-3xl"
-          paragraphClassName="text-base leading-relaxed text-navy-900/90"
-        />
+        {page.introduction?.trim() ? (
+          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-navy-900/90">
+            {page.introduction.trim()}
+          </p>
+        ) : null}
+
+        {/* Headings, lists and links from Sanity. Older plain-text policies still work. */}
+        {Array.isArray(page.body) && page.body.length > 0 ? (
+          <PortableTextBody value={page.body} headings="article" className="mt-10 max-w-3xl" />
+        ) : (
+          <RichTextBlocks
+            value={page.body ?? page.bodyPlain}
+            className="mt-10 max-w-3xl"
+            paragraphClassName="text-base leading-relaxed text-navy-900/90"
+          />
+        )}
       </div>
     </main>
   );

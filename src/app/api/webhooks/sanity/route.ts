@@ -5,11 +5,16 @@ import { jsonError, jsonOk } from "@/lib/api/responses";
 import { applyRevalidation } from "@/lib/sanity/revalidate";
 import { isWebsiteContentType, planRevalidation } from "@/lib/sanity/revalidate-map";
 import { isValidApiKey } from "@/lib/security/api-key";
+import { runAfterResponse } from "@/lib/webhooks/after-response";
+import { dispatchContentPublished, isFirstPublication } from "@/lib/webhooks/content-published";
+import { dataset } from "@/sanity/env";
 
 type WebhookBody = {
   _type?: unknown;
   _id?: unknown;
   slug?: string | { current?: string } | null;
+  /** Optional projection field; see docs/integrations/webhooks.md. */
+  becamePublic?: unknown;
 };
 
 /** Names of the credentials that were sent, for diagnosing a rejected call. Never values. */
@@ -72,6 +77,12 @@ export async function POST(request: NextRequest) {
     return jsonError(400, "missing_type", "Webhook projection must include _type.");
   }
 
+  const sourceDataset = request.headers.get("sanity-dataset");
+  if (sourceDataset && sourceDataset !== dataset) {
+    console.warn("[sanity-webhook] ignored: sent from another dataset");
+    return jsonOk({ received: true, ignored: true, type });
+  }
+
   const operation = request.headers.get("sanity-operation");
   const id = typeof body._id === "string" ? body._id : "";
   if (!isWebsiteContentType(type) || /^(drafts|versions)\./.test(id)) {
@@ -80,6 +91,10 @@ export async function POST(request: NextRequest) {
 
   const plan = planRevalidation({ _type: type, slug: body.slug ?? undefined });
   applyRevalidation(plan);
+  const isShareable = type === "blogPost" || type === "galleryItem";
+  if (id && isShareable && isFirstPublication(operation, body.becamePublic)) {
+    runAfterResponse(() => dispatchContentPublished(id));
+  }
   console.info("[sanity-webhook] refreshed", { type, operation, tags: plan.tags });
   return jsonOk({ received: true, type, tags: plan.tags, paths: plan.paths });
 }

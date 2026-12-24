@@ -25,12 +25,18 @@ const miroriScript = Caveat({
   display: "swap",
 });
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Mirori",
-  description:
-    "Mirori — UK event experiences, photo booth hire, photography, video and event equipment.",
-  path: "/",
-});
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
+export const metadata: Metadata = {
+  ...buildPageMetadata({
+    title: "Mirori",
+    description:
+      "Mirori — UK event experiences, photo booth hire, photography, video and event equipment.",
+    path: "/",
+  }),
+  // The token from Google Search Console, "HTML tag" method. Public, not a secret.
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
+};
 
 export default function RootLayout({
   children,

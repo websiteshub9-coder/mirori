@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { stegaClean } from "next-sanity";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { PortableTextBody } from "@/components/content/portable-text-body";
 import { HeroBreadcrumbs } from "@/components/hero/editorial-page-hero";
 import { Reveal } from "@/components/motion/reveal";
@@ -55,14 +56,8 @@ export function EquipmentDetailTemplate({ item }: Props) {
 
   return (
     <main className="bg-soft-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={productJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
 
       <section className="relative overflow-hidden bg-soft-white text-navy-text">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-hero-glow" />

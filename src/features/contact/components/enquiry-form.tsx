@@ -47,6 +47,8 @@ type Props = {
   submitLabel?: string | null;
   /** Visual treatment — homepage matches the premium contact card. */
   variant?: "default" | "homepage";
+  /** Wording above the homepage form. Empty fields use the standard text. */
+  formText?: { eyebrow?: string | null; title?: string | null; description?: string | null };
 };
 
 type SubmitState =
@@ -63,8 +65,10 @@ export function EnquiryForm({
   turnstileSiteKey = null,
   submitLabel = null,
   variant = "default",
+  formText,
 }: Props) {
   const premium = variant === "homepage";
+  const formName = premium ? "homepage" : "enquiry";
   const safeInitialService = useMemo(() => {
     if (initialServiceSlug && isCanonicalServiceSlug(initialServiceSlug)) {
       return initialServiceSlug;
@@ -176,6 +180,7 @@ export function EnquiryForm({
     setErrors({});
     setSubmitState({ status: "submitting" });
     submittingRef.current = true;
+    trackEvent("form_submit", { form: formName });
 
     try {
       const response = await fetch(apiRoutes.enquiries, {
@@ -196,7 +201,7 @@ export function EnquiryForm({
 
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
-        data?: { reference?: string; message?: string };
+        data?: { reference?: string; duplicate?: boolean; message?: string };
         error?: {
           code?: string;
           message?: string;
@@ -220,10 +225,14 @@ export function EnquiryForm({
       }
 
       const reference = payload.data?.reference || "MIR-UNKNOWN";
-      trackEvent("enquiry_submit_success", {
-        has_service: Boolean(parsed.data.serviceInterest),
-        has_equipment: Boolean(equipmentItem?.slug),
-      });
+      // A repeat of an enquiry that was already received is not a second lead.
+      if (!payload.data?.duplicate) {
+        trackEvent("generate_lead", {
+          form: formName,
+          service: parsed.data.serviceInterest || undefined,
+          has_equipment: Boolean(equipmentItem?.slug),
+        });
+      }
       setSubmitState({ status: "success", reference });
     } catch {
       resetTurnstile();
@@ -275,13 +284,14 @@ export function EnquiryForm({
       {premium ? (
         <>
           <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-turquoise uppercase">
-            Quick enquiry
+            {formText?.eyebrow?.trim() || "Quick enquiry"}
           </p>
           <h3 className="mt-2 font-heading text-2xl text-navy-text sm:text-[1.75rem]">
-            Tell us a little about your plans.
+            {formText?.title?.trim() || "Tell us a little about your plans."}
           </h3>
           <p className="mt-2 font-sans text-sm leading-relaxed text-secondary-text">
-            The more details you share, the better we can tailor your quote.
+            {formText?.description?.trim() ||
+              "The more details you share, the better we can tailor your quote."}
           </p>
         </>
       ) : null}
@@ -301,6 +311,7 @@ export function EnquiryForm({
         className={`relative space-y-5 ${premium || intro || equipmentItem ? "mt-7" : "mt-6"}`}
         onSubmit={handleSubmit}
         noValidate
+        data-analytics-form={formName}
       >
         <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
           <label htmlFor="enquiry-website">Website</label>

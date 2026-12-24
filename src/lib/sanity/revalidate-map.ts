@@ -1,6 +1,7 @@
 import { contentTags } from "@/sanity/queries";
 import { proposedRoutes } from "@/config/routes";
 import { equipmentPathFromSlug, servicePathFromSlug } from "@/lib/content/service-paths";
+import { legalPathFromSlug } from "@/features/legal/legal-paths";
 import { locationPathFromSlug } from "@/features/locations/lib/location-slugs";
 
 export type RevalidationPlan = {
@@ -126,7 +127,7 @@ export function planRevalidation(input: {
     paths.push(locationPathFromSlug(slug));
   }
   if (type === "legalPage" && slug) {
-    paths.push(`/${slug}/`);
+    paths.push(legalPathFromSlug(slug));
   }
 
   if (tags.length === 0) {

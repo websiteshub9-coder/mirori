@@ -3,11 +3,13 @@
 import { useEffect, useId, useState } from "react";
 
 import { readStoredConsent } from "@/lib/analytics/consent";
-import { trackEvent } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils/cn";
+import type { SiteSettingsContent } from "@/types/content";
 
 type Props = {
   href: string;
+  /** Wording from Website settings. Empty fields use the standard text. */
+  popup?: SiteSettingsContent["whatsappPopup"];
   label?: string;
   /** Hold the welcome popup back until the cookie banner has been answered. */
   waitForConsent?: boolean;
@@ -20,11 +22,14 @@ const POPUP_DELAY_MS = 2800;
  * Floating WhatsApp shortcut with a dismissible welcome popup.
  * Only render when an approved href is available from site settings.
  */
-export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent = false }: Props) {
+export function WhatsAppFloat({ href, popup, label = "Chat on WhatsApp", waitForConsent = false }: Props) {
   const titleId = useId();
   const [popupOpen, setPopupOpen] = useState(false);
 
+  const popupEnabled = popup?.enabled !== false;
+
   useEffect(() => {
+    if (!popupEnabled) return;
     let dismissed = false;
     try {
       dismissed = window.sessionStorage.getItem(STORAGE_KEY) === "1";
@@ -45,7 +50,7 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent
       window.clearTimeout(timer);
       window.removeEventListener("mirori:consent-changed", schedule);
     };
-  }, [waitForConsent]);
+  }, [popupEnabled, waitForConsent]);
 
   function dismissPopup() {
     setPopupOpen(false);
@@ -54,10 +59,6 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent
     } catch {
       /* ignore */
     }
-  }
-
-  function openChat(location: "float" | "popup") {
-    trackEvent("whatsapp_click", { location });
   }
 
   return (
@@ -75,11 +76,11 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent
             </span>
             <div className="min-w-0 flex-1">
               <p id={titleId} className="font-heading text-lg leading-snug text-navy-text">
-                Planning an event? Let&apos;s make it memorable.
+                {popup?.title?.trim() || "Planning an event? Let's make it memorable."}
               </p>
               <p className="mt-1.5 font-sans text-sm leading-relaxed text-secondary-text">
-                Chat with the Mirori team about our photo booths, photography and event
-                equipment.
+                {popup?.message?.trim() ||
+                  "Chat with the Mirori team about our photo booths, photography and event equipment."}
               </p>
             </div>
             <button
@@ -97,14 +98,12 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => {
-              openChat("popup");
-              dismissPopup();
-            }}
+            data-analytics-area="popup"
+            onClick={dismissPopup}
             className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 font-sans text-sm font-semibold text-white shadow-[0_10px_24px_rgba(37,211,102,0.35)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
           >
             <WhatsAppIcon className="h-4 w-4" />
-            Chat with us on WhatsApp
+            {popup?.buttonLabel?.trim() || "Chat with us on WhatsApp"}
           </a>
         </div>
       ) : null}
@@ -114,7 +113,7 @@ export function WhatsAppFloat({ href, label = "Chat on WhatsApp", waitForConsent
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
-        onClick={() => openChat("float")}
+        data-analytics-area="float"
         className={cn(
           "mirori-whatsapp-fab pointer-events-auto relative inline-flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-full sm:h-16 sm:w-16",
           "bg-[#25D366] text-white",

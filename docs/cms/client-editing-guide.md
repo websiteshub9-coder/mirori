@@ -44,17 +44,34 @@ Items have a “Used on…” box at the top. Click it to jump to the page that 
 
 - **Business and logo:** the main logo, a light logo for the footer and the browser tab icon. Leave them empty to keep the built-in MIRORI design.
 - **Contact:** email, phone and WhatsApp. Include the country code, for example +44.
-- **Social sharing:** the picture shown when someone shares a page that has none of its own.
+- **Social sharing:** the picture shown when someone shares a page that has none of its own. Until you add one, a plain Mirori card is used.
+- **WhatsApp message box:** the small box above the WhatsApp button. You can change its text or switch it off.
+
+### Cookie banner
+
+Open **Website settings → Cookie consent**. You can change the title, message, buttons, link names and the explanation of each kind of cookie. An empty field uses the standard wording.
+
+- Changing the text does **not** ask visitors again. Their earlier choice stays.
+- Keep the banner switched on. If you switch it off, Google Analytics stops too.
+- The wording must match your Cookie Policy. Please have both checked by a legal adviser.
 
 ## 5. Homepage
 
 Click a section to change its heading, text, pictures and buttons. Turn **Show on website** off to hide a section without deleting it. The sections always appear in the same order on the website.
 
+The enquiry form’s title, text and the points beside it are in the **Enquiry / quote form** section.
+
 The four large panels at the top use each service’s own name and photo. Change those under **All services**, in the **Homepage panel** tab.
 
 ## 6. Services
 
-Open a service and use the tabs: **Top of the page** for the heading and main image, **Introduction**, **Benefits & steps**, **Gallery** and **Pricing**. Please do not change the **Page address** of a live service, because existing links would stop working.
+Open a service and use the tabs: **Top of the page** for the heading and main image, **Introduction**, **Benefits & steps**, **Gallery** and **Pricing**.
+
+**Prices:** switch **Price on request** off and enter the amount. Then change the price label too, because it still says “Price on request” and is shown instead of the amount: clear it, or write “From £…” for a starting price. Until you publish a price, the website, Google and AI assistants are told “Price on request”.
+
+**Homepage video:** a service’s panel can show a short video instead of a photo. Upload it in the **Homepage panel** tab with a still picture for phones that do not play it.
+
+Please do not change the **Page address** of a live service, because existing links would stop working.
 
 ## 7. Gallery photos
 
@@ -83,9 +100,51 @@ The **Search engine settings** tab is optional. It controls how the article look
 - **Reviews:** use genuine client reviews only. Like photos, they need **Approved** and **Publish**.
 - **FAQs:** one entry per question. Lower display order numbers come first.
 - **About Mirori** and **Locations:** edit the text and pictures, then publish.
-- **Policies:** ask a legal adviser to approve the wording. The website has pages for the privacy policy and the cookie policy only.
 
-## 10. If something looks wrong
+## 10. Privacy Policy, Cookie Policy and other policies
+
+1. Go to **Enquiries and policies → Privacy and cookie policies** and open the policy.
+2. Add a short **Introduction** if you like, then edit the text. Use **Large heading** for sections and **Medium heading** for subsections. Lists and links work too.
+3. Set **Last updated** to today.
+4. Click **Publish**. Until then only your team sees the change.
+
+To add another policy, such as terms and conditions, click **+**, enter a title and click **Generate**. It appears at your address followed by `/legal/terms-and-conditions`. Then add a link to it in **Footer**.
+
+Always ask a legal adviser to approve the wording. The website cannot check it for you.
+
+## 11. Menu and footer
+
+- **Top menu:** drag to change the order, or hide a link without deleting it.
+- **Footer:** the text, the link groups and the policy links.
+- Links to your own pages begin with `/`, for example `/gallery/`. Links to other websites begin with `https://`.
+
+## 12. Google and social media
+
+Most pages have a **Search engine settings** tab:
+
+- **Title in Google:** up to about 60 characters.
+- **Description in Google:** one or two sentences, up to about 155 characters.
+- **Image for social media:** landscape, at least 1200 × 630.
+
+All are optional. Google can take days or weeks to show a change.
+
+## 13. Write with AI (only if switched on)
+
+Open the menu beside **Publish** and choose **Write with AI**. Write a few notes, check and edit the suggestion, and add it to your draft. Nothing appears on the website until you click **Publish**.
+
+AI makes mistakes. Check every fact, never enter customers’ details, and remember that it cannot see your photos.
+
+## 14. Who can do what
+
+The project owner invites people at [sanity.io/manage](https://www.sanity.io/manage) under **Members**.
+
+- **Administrator:** everything, including people and settings. Keep this to one or two people.
+- **Editor:** edits and publishes content. Right for most of the team.
+- **Viewer:** can look, but not change anything.
+
+Which roles you can choose depends on your Sanity plan. Remove people as soon as they leave.
+
+## 15. If something looks wrong
 
 | What you see | What to do |
 | --- | --- |
@@ -97,5 +156,7 @@ The **Search engine settings** tab is optional. It controls how the article look
 | “Could not be refreshed yet” | Click **Try again**. Your content is not lost. |
 | I cannot sign in | Use the account that received the invitation. Ask the project owner to invite you again if needed. |
 | The CMS does not open | Check your internet connection and click **Try again**. |
+
+## 16. Undo a published change
 
 You can undo a published change: open the item, click the clock or **⋯** menu, choose **History**, pick an earlier version and restore it.

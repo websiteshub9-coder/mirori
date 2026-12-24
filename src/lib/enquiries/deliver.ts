@@ -12,13 +12,13 @@ import {
 } from "@/lib/email/templates";
 import { createEnquiryReference } from "@/lib/enquiries/reference";
 import type { EnquiryInput } from "@/lib/validation/enquiry";
+import { runAfterResponse } from "@/lib/webhooks/after-response";
 import { dispatchEnquiryCreatedWebhook } from "@/lib/webhooks/dispatch";
 
 export type DeliverEnquiryResult =
   | {
       ok: true;
       reference: string;
-      webhook: { attempted: boolean; delivered: boolean; reason?: string };
       /** True only when Resend accepted the customer acknowledgement. */
       acknowledgementSent: boolean;
     }
@@ -30,7 +30,7 @@ export type DeliverEnquiryResult =
 
 /**
  * Deliver an enquiry: business notification email (required), optional customer
- * confirmation, optional outbound webhook. Webhook failure does not fail the enquiry.
+ * confirmation, then an optional outbound webhook after the visitor has their answer.
  */
 export async function deliverEnquiry(
   enquiry: EnquiryInput,
@@ -80,48 +80,9 @@ export async function deliverEnquiry(
   });
   const acknowledgementSent = confirmResult.sent;
 
-  const webhookResult = await dispatchEnquiryCreatedWebhook({
-    reference,
-    occurredAt: receivedAt,
-    enquiry: {
-      name: enquiry.name,
-      firstName: enquiry.firstName,
-      lastName: enquiry.lastName,
-      email: enquiry.email,
-      phone: enquiry.phone,
-      eventDate: enquiry.eventDate,
-      eventType: enquiry.eventType,
-      eventLocation: enquiry.eventLocation,
-      venueName: enquiry.venueName,
-      guestCount: enquiry.guestCount,
-      serviceInterest: enquiry.serviceInterest,
-      hireDuration: enquiry.hireDuration,
-      budgetRange: enquiry.budgetRange,
-      discoverySource: enquiry.discoverySource,
-      equipmentSlug: enquiry.equipmentSlug,
-      message: enquiry.message,
-      privacyConsent: enquiry.privacyConsent,
-      privacyConsentAt: enquiry.privacyConsentAt,
-      source: enquiry.source,
-    },
-  });
+  runAfterResponse(() =>
+    dispatchEnquiryCreatedWebhook({ reference, occurredAt: receivedAt, enquiry }),
+  );
 
-  const webhookAttempted =
-    webhookResult.delivered ||
-    ("code" in webhookResult && webhookResult.code !== "not_configured");
-
-  return {
-    ok: true,
-    reference,
-    webhook: {
-      attempted: webhookAttempted,
-      delivered: webhookResult.delivered,
-      reason: webhookResult.delivered
-        ? undefined
-        : "reason" in webhookResult
-          ? webhookResult.reason
-          : undefined,
-    },
-    acknowledgementSent,
-  };
+  return { ok: true, reference, acknowledgementSent };
 }
