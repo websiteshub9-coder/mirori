@@ -79,6 +79,16 @@ export function cleanPageLocation(href: string): string {
   return url.toString();
 }
 
+/**
+ * The previous page, which Google otherwise reads in full from `document.referrer`.
+ * For another website only its name is kept: its paths can hold names or reset links too.
+ */
+export function cleanReferrer(referrer: string): string {
+  const url = new URL(referrer);
+  if (url.origin === window.location.origin) return cleanPageLocation(referrer);
+  return `${url.protocol}//${url.host}/`;
+}
+
 function consentSignals(categories: ConsentCategories) {
   const marketing = categories.marketing ? "granted" : "denied";
   return {
@@ -113,6 +123,11 @@ export function startAnalytics(id: string, categories: ConsentCategories): void 
     });
     window.gtag("consent", "update", consentSignals(categories));
     window.gtag("js", new Date());
+    // Before any event: scrolling or a click can come ahead of the first page view.
+    window.gtag("set", {
+      page_location: cleanPageLocation(window.location.href),
+      ...(document.referrer ? { page_referrer: cleanReferrer(document.referrer) } : {}),
+    });
     window.gtag("config", id, { send_page_view: false });
   } else {
     window.gtag("consent", "update", consentSignals(categories));

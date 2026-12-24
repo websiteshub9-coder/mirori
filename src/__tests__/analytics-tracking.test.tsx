@@ -141,6 +141,50 @@ describe("GA4 on the website", () => {
     expect(steps).toEqual([25, 50, 75, 90]);
   });
 
+  it("cleans the page address before an event can be sent, even ahead of the first page view", () => {
+    window.history.replaceState(null, "", "/?email=alex@example.com&utm_source=news");
+    acceptAllConsent();
+    const { getByText } = render(<Page />);
+    fireEvent.click(getByText("Call"));
+    window.history.replaceState(null, "", "/");
+    const commands = (window.dataLayer ?? []).map((entry) => Array.from(entry as IArguments));
+    const cleaned = commands.findIndex(([command]) => command === "set");
+    const firstEvent = commands.findIndex(([command]) => command === "event");
+    expect(cleaned).toBeGreaterThan(-1);
+    expect(firstEvent).toBeGreaterThan(cleaned);
+    expect(commands[cleaned]![1]).toEqual({
+      page_location: expect.stringMatching(/\/\?utm_source=news$/),
+    });
+  });
+
+  it.each([
+    ["a direct visit", "", undefined],
+    [
+      "a page of this website",
+      `${window.location.origin}/contact?email=alex@example.com&token=SECRET&utm_source=news#SECRET`,
+      `${window.location.origin}/contact?utm_source=news`,
+    ],
+    [
+      "another website",
+      "https://mail.example/people/alex@example.com?token=SECRET&utm_content=SECRET#SECRET",
+      "https://mail.example/",
+    ],
+    ["an Android app", "android-app://com.google.android.gm/", "android-app://com.google.android.gm/"],
+  ])("cleans the previous page's address before any event: %s", (_, referrer, expected) => {
+    const spy = vi.spyOn(document, "referrer", "get").mockReturnValue(referrer);
+    acceptAllConsent();
+    const { getByText } = render(<Page />);
+    fireEvent.click(getByText("Call"));
+    settle();
+    spy.mockRestore();
+    const commands = (window.dataLayer ?? []).map((entry) => Array.from(entry as IArguments));
+    const first = commands.findIndex(([command]) => command === "set");
+    expect(first).toBeLessThan(commands.findIndex(([command]) => command === "event"));
+    expect((commands[first]![1] as Record<string, unknown>).page_referrer).toBe(expected);
+    expect("page_referrer" in (commands[first]![1] as object)).toBe(expected !== undefined);
+    expect(JSON.stringify(commands)).not.toMatch(/alex|SECRET/);
+  });
+
   it("stops when consent is withdrawn and resumes when it is given again", () => {
     acceptAllConsent();
     const { getByText, rerender } = render(<Page />);
