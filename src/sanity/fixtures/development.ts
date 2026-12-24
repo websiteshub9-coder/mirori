@@ -13,6 +13,7 @@
 import { proposedRoutes } from "@/config/routes";
 import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
 import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
+import { isSanityConfigured } from "@/sanity/env";
 import { localFixtureMedia } from "@/sanity/lib/media";
 import type {
   AboutPageContent,
@@ -43,10 +44,12 @@ export const DEV_FIXTURES_FLAG = "MIRORI_USE_DEV_FIXTURES";
 
 /**
  * Whether loaders may serve demonstration fixtures.
- * Production stays on Sanity unless MIRORI_PREVIEW_MODE is explicitly true.
+ * Production uses them only with MIRORI_PREVIEW_MODE=true and no Sanity project.
  */
 export function shouldUseDevFixtures(): boolean {
-  if (isMiroriPreviewMode()) {
+  // With a real project connected, preview mode only blocks search engines. Demo content
+  // must never fill in for something the client has unpublished or deleted.
+  if (isMiroriPreviewMode() && !isSanityConfigured()) {
     return true;
   }
 

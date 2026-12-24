@@ -7,22 +7,23 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const galleryCategory = defineType({
   name: "galleryCategory",
-  title: "Gallery Category",
+  title: "Gallery category",
   type: "document",
   fields: [
     defineField({
       name: "title",
       title: "Name",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(80)],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
-      description: "Generated from the name. Changing it does not affect which photos are assigned.",
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
+      description:
+        "Generated from the name. Changing it does not affect which photos are assigned.",
     }),
     defineField({
       name: "description",
@@ -66,13 +67,13 @@ export const galleryCategory = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
     }),
   ],
   orderings: [
     {
-      title: "Sort order",
+      title: "Display order",
       name: "sortOrderAsc",
       by: [
         { field: "sortOrder", direction: "asc" },

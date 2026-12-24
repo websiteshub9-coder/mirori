@@ -16,7 +16,7 @@ import {
 } from "@/features/gallery/lib/gallery-page";
 import { loadGalleryPageData } from "@/features/gallery/load-gallery";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 export const instant = false;
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImage =
     page.seo?.ogImage?.publicUrl || resolveMediaRef(page.heroMedia)?.url || null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.heading?.trim() || "Gallery",
     fallbackDescription:

@@ -4,13 +4,13 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const richTextSection = defineType({
   name: "richTextSection",
-  title: "Rich text",
+  title: "Text section",
   type: "object",
   fields: [
     ...sectionBaseFields,
     defineField({
       name: "body",
-      title: "Body",
+      title: "Page content",
       type: "richText",
     }),
   ],

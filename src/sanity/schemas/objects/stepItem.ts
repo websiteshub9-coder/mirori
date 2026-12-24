@@ -11,14 +11,17 @@ export const stepItem = defineType({
       name: "title",
       title: "Title",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(80)],
     }),
     defineField({
       name: "description",
       title: "Description",
       type: "text",
       rows: 3,
-      validation: (rule) => rule.required().max(400),
+      validation: (rule) => [
+        rule.required().error("Describe this step in a sentence."),
+        rule.max(400),
+      ],
     }),
     defineField({
       name: "stepNumber",

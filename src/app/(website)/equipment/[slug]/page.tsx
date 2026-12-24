@@ -8,7 +8,7 @@ import {
 } from "@/features/equipment/load-equipment";
 import { EquipmentDetailTemplate } from "@/features/equipment/templates/equipment-detail-template";
 import { equipmentPathFromSlug } from "@/lib/content/service-paths";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 type PageProps = {
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const data = await loadEquipmentDetailData(slug);
   if (!data) {
-    return buildMetadataFromSeo({
+    return buildSiteMetadata({
       fallbackTitle: "Equipment not found",
       fallbackDescription: "The requested Mirori equipment item could not be found.",
       path: equipmentPathFromSlug(slug),
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImage =
     item.seo?.ogImage?.publicUrl || resolveMediaRef(item.mainImage)?.url || null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: item.seo,
     fallbackTitle: item.title,
     fallbackDescription:

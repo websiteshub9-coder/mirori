@@ -1,39 +1,34 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  __resetMemoryRateLimitStoreForTests,
-  checkRateLimit,
+  __resetCooldownsForTests,
+  releaseCooldown,
+  startCooldown,
 } from "@/lib/security/rate-limit";
 
-describe("checkRateLimit", () => {
+describe("submission cooldown", () => {
+  const options = { key: "test:a", limit: 2, windowMs: 60_000 };
+
   afterEach(() => {
-    __resetMemoryRateLimitStoreForTests();
-    vi.unstubAllEnvs();
+    __resetCooldownsForTests();
+    vi.useRealTimers();
   });
 
-  it("allows requests under the limit in development memory mode", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const first = await checkRateLimit({ key: "test:a", limit: 2, windowMs: 60_000 });
-    const second = await checkRateLimit({ key: "test:a", limit: 2, windowMs: 60_000 });
-    const third = await checkRateLimit({ key: "test:a", limit: 2, windowMs: 60_000 });
+  it("allows submissions up to the limit, then asks for a pause", () => {
+    vi.useFakeTimers();
+    expect(startCooldown(options).allowed).toBe(true);
+    expect(startCooldown(options).allowed).toBe(true);
+    expect(startCooldown(options)).toEqual({ allowed: false, retryAfterSeconds: 60 });
+    expect(startCooldown({ ...options, key: "test:b" }).allowed).toBe(true);
 
-    expect(first.success).toBe(true);
-    expect(second.success).toBe(true);
-    expect(third.success).toBe(false);
+    vi.advanceTimersByTime(60_000);
+    expect(startCooldown(options).allowed).toBe(true);
   });
 
-  it("fails closed in production without Upstash", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    delete process.env.UPSTASH_REDIS_REST_URL;
-    delete process.env.UPSTASH_REDIS_REST_TOKEN;
-
-    const result = await checkRateLimit({
-      key: "test:prod",
-      limit: 10,
-      windowMs: 60_000,
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.unavailable).toBe(true);
+  it("gives a failed submission back", () => {
+    const single = { ...options, limit: 1 };
+    startCooldown(single);
+    releaseCooldown(single.key);
+    expect(startCooldown(single).allowed).toBe(true);
   });
 });

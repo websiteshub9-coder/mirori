@@ -2,14 +2,14 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const footerNavGroup = defineType({
   name: "footerNavGroup",
-  title: "Footer navigation group",
+  title: "Link column",
   type: "object",
   fields: [
     defineField({
       name: "title",
       title: "Group title",
       type: "string",
-      validation: (rule) => rule.required().max(40),
+      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(40)],
     }),
     defineField({
       name: "links",

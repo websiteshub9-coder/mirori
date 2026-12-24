@@ -1,71 +1,128 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { definePlugin, useClient } from "sanity";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { definePlugin, useClient, useCurrentUser } from "sanity";
+
+import { isWebsiteContentType } from "@/lib/sanity/revalidate-map";
+
+import styles from "./publish-revalidate.module.css";
+
+type Change = { id: string; type: string };
+type Status =
+  | { state: "idle" }
+  | { state: "working" }
+  | { state: "done" }
+  | { state: "failed"; changes: Change[] };
+
+/** Groups the documents of one publish (a release can hold several). */
+const SETTLE_MS = 600;
+const DONE_VISIBLE_MS = 7_000;
+
+async function refreshWebsite(change: Change): Promise<boolean> {
+  try {
+    const response = await fetch("/api/studio/revalidate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(change),
+      signal: AbortSignal.timeout(20_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * After Studio mutations settle, ask Next.js to revalidate matching tags.
- * Development no longer needs a public webhook tunnel for publish → refresh.
+ * Watches for this editor's own publish, unpublish and delete actions, refreshes the website
+ * and says plainly whether that worked. Drafts are ignored.
  */
-function PublishRevalidateListener() {
+export function PublishStatus() {
   const client = useClient({ apiVersion: "2025-01-01" });
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userId = useCurrentUser()?.id;
+  const [status, setStatus] = useState<Status>({ state: "idle" });
+  const queue = useRef(new Map<string, Change>());
+  const latestRun = useRef(0);
+
+  const refresh = useCallback(async (changes: Change[]) => {
+    const run = ++latestRun.current;
+    setStatus({ state: "working" });
+    const results = await Promise.all(changes.map(refreshWebsite));
+    const failed = changes.filter((_, index) => !results[index]);
+    if (failed.length) console.error("[mirori] website refresh failed", failed);
+    if (run !== latestRun.current) return;
+    setStatus(failed.length ? { state: "failed", changes: failed } : { state: "done" });
+  }, []);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const pending = queue.current;
     const subscription = client
-      .listen("*", {}, { events: ["mutation"], includeResult: false })
-      .subscribe((event) => {
-        if (event.type !== "mutation") return;
-
-        if (pending.current) clearTimeout(pending.current);
-        pending.current = setTimeout(() => {
-          const type = inferTypeFromDocumentId(event.documentId);
-          void fetch("/api/studio/revalidate", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ _type: type ?? "homepage" }),
-          }).catch(() => {
-            // Keep Studio usable if revalidation fails.
-          });
-        }, 800);
+      .listen(
+        `*[!(_id in path("drafts.**")) && !(_id in path("versions.**"))]`,
+        {},
+        {
+          events: ["mutation"],
+          includeResult: true,
+          includePreviousRevision: true,
+          visibility: "query",
+        },
+      )
+      .subscribe({
+        next: (event) => {
+          if (event.type !== "mutation" || !userId || event.identity !== userId) return;
+          const type = event.result?._type ?? event.previous?._type;
+          if (!isWebsiteContentType(type)) return;
+          pending.set(event.documentId, { id: event.documentId, type });
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const changes = [...pending.values()];
+            pending.clear();
+            void refresh(changes);
+          }, SETTLE_MS);
+        },
+        error: (error) => console.error("[mirori] publish listener stopped", error),
       });
 
     return () => {
       subscription.unsubscribe();
-      if (pending.current) clearTimeout(pending.current);
+      clearTimeout(timer);
     };
-  }, [client]);
+  }, [client, refresh, userId]);
 
-  return null;
-}
+  useEffect(() => {
+    if (status.state !== "done") return;
+    const timer = setTimeout(() => setStatus({ state: "idle" }), DONE_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
-function inferTypeFromDocumentId(documentId?: string): string | undefined {
-  const id = documentId?.replace(/^drafts\./, "") ?? "";
-  if (!id) return undefined;
-  if (id === "homepage") return "homepage";
-  if (id === "navigation") return "navigation";
-  if (id === "footer") return "footer";
-  if (id === "siteSettings") return "siteSettings";
-  if (id === "aboutPage") return "aboutPage";
-  if (id === "contactPage") return "contactPage";
-  if (id === "galleryPage") return "galleryPage";
-  if (id === "reviewsPage") return "reviewsPage";
-  if (id === "faqPage") return "faqPage";
-  if (id === "blogIndexPage") return "blogIndexPage";
-  if (id === "equipmentCataloguePage") return "equipmentCataloguePage";
-  if (id.startsWith("service-")) return "service";
-  if (id.startsWith("gallery-item-")) return "galleryItem";
-  if (id.startsWith("gallery-category-")) return "galleryCategory";
-  if (id.startsWith("equipment-item-")) return "equipmentItem";
-  if (id.startsWith("equipment-category-")) return "equipmentCategory";
-  if (id.startsWith("blog-post-") || id.startsWith("drafts.blog-post-")) return "blogPost";
-  if (id.startsWith("location-")) return "locationPage";
-  if (id.startsWith("legal-")) return "legalPage";
-  if (id.startsWith("testimonial") || id.startsWith("drafts.testimonial")) {
-    return "testimonial";
-  }
-  if (id.startsWith("faq-")) return "faq";
-  return undefined;
+  return (
+    <div className={styles.region} role="status" aria-live="polite">
+      {status.state === "working" ? (
+        <p className={styles.card}>Published. Refreshing the website…</p>
+      ) : null}
+      {status.state === "done" ? (
+        <p className={`${styles.card} ${styles.done}`}>
+          Website refreshed. Visitors now see the published version.
+        </p>
+      ) : null}
+      {status.state === "failed" ? (
+        <div className={`${styles.card} ${styles.failed}`}>
+          <p>
+            <strong>Your change is published, but the website could not be refreshed yet.</strong>{" "}
+            Your content is safe. Try again, or check the page in a few minutes.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" onClick={() => void refresh(status.changes)}>
+              Try again
+            </button>
+            <button type="button" onClick={() => setStatus({ state: "idle" })}>
+              Close
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export const publishRevalidatePlugin = definePlugin({
@@ -74,8 +131,8 @@ export const publishRevalidatePlugin = definePlugin({
     components: {
       layout: (props) => (
         <>
-          <PublishRevalidateListener />
           {props.renderDefault(props)}
+          <PublishStatus />
         </>
       ),
     },

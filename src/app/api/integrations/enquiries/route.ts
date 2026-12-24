@@ -26,9 +26,7 @@ export async function POST(request: NextRequest) {
 
   return handleEnquiryRequest(request, {
     requireTurnstile: false,
-    rateLimitPrefix: "enquiry:api",
+    cooldown: { prefix: "enquiry:api", limit: 30, windowMs: 15 * 60 * 1000 },
     defaultSource: "api",
-    rateLimit: 30,
-    rateWindowMs: 15 * 60 * 1000,
   });
 }

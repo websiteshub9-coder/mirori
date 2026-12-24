@@ -3,24 +3,26 @@ import { defineField, defineType } from "sanity";
 /** Blog listing page singleton — chrome for /blog/. */
 export const blogIndexPage = defineType({
   name: "blogIndexPage",
-  title: "Blog Index Page",
+  title: "Blog page text",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       initialValue: "Blog",
       group: "content",
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "content",
       validation: (rule) => rule.max(80),
     }),
@@ -33,7 +35,7 @@ export const blogIndexPage = defineType({
     }),
     defineField({
       name: "headingAccent",
-      title: "Highlighted phrase",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "content",
       description: "A phrase from the heading, shown in the brand gradient.",
@@ -41,7 +43,7 @@ export const blogIndexPage = defineType({
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero image",
+      title: "Main image",
       type: "mediaRef",
       group: "content",
       description: "Optional. The featured article image is used when this is empty.",
@@ -56,13 +58,13 @@ export const blogIndexPage = defineType({
     }),
     defineField({
       name: "cta",
-      title: "Optional CTA",
+      title: "Button (optional)",
       type: "cta",
       group: "content",
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

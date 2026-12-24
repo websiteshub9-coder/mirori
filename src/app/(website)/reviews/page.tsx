@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ReviewsPageTemplate } from "@/features/reviews/templates/reviews-page-template";
 import { loadReviewsPageData } from "@/features/reviews/load-reviews";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 
 export const instant = false;
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = data.page;
   const path = page.seo?.canonicalPath?.trim() || proposedRoutes.reviews;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.heading?.trim() || page.title?.trim() || "Reviews",
     fallbackDescription:

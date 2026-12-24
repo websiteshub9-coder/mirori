@@ -16,16 +16,16 @@ import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-valida
  */
 export const contactPage = defineType({
   name: "contactPage",
-  title: "Contact Page",
+  title: "Contact page and enquiry form",
   type: "document",
   groups: [
     { name: "intro", title: "Page Introduction", default: true },
     { name: "formIntro", title: "Form Introduction" },
-    { name: "options", title: "Select Options" },
-    { name: "messages", title: "Success & Validation" },
+    { name: "options", title: "Form choices" },
+    { name: "messages", title: "Messages" },
     { name: "reassurance", title: "Reassurance Points" },
     { name: "contact", title: "Contact Information" },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -39,15 +39,16 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "intro",
       initialValue: "START YOUR ENQUIRY",
       validation: (rule) => rule.max(80),
     }),
     defineField({
       name: "headingLead",
-      title: "Heading — first line",
+      title: "Heading — first part",
       type: "string",
       group: "intro",
       initialValue: "Tell us about",
@@ -55,7 +56,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "headingAccent",
-      title: "Heading — accent / italic portion",
+      title: "Heading — highlighted second part",
       type: "string",
       group: "intro",
       initialValue: "your event.",
@@ -77,10 +78,8 @@ export const contactPage = defineType({
       title: "Optional decorative image",
       type: "mediaRef",
       group: "intro",
-      description:
-        "Optional. Empty alt is allowed for decorative images. Leave empty if unused.",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+      description: "Optional. Empty alt is allowed for decorative images. Leave empty if unused.",
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "formHeading",
@@ -92,7 +91,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "enquiryFormIntro",
-      title: "Form supporting description",
+      title: "Heading inside the form",
       type: "text",
       rows: 3,
       group: "formIntro",
@@ -101,7 +100,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "formSupportingText",
-      title: "Form hint text",
+      title: "Small hint above the form",
       type: "text",
       rows: 2,
       group: "formIntro",
@@ -118,7 +117,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "submitHint",
-      title: "Submit supporting text",
+      title: "Small text under the send button",
       type: "string",
       group: "formIntro",
       initialValue: "We'll be in touch to discuss your event.",
@@ -136,12 +135,11 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "privacyPolicyUrl",
-      title: "Privacy Policy URL",
+      title: "Privacy Policy link",
       type: "url",
       group: "formIntro",
       initialValue: "https://mirori.co.uk/privacy-policy/",
-      validation: (rule) =>
-        rule.uri({ scheme: ["http", "https"] }),
+      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
     }),
     defineField({
       name: "eventTypeOptions",
@@ -259,20 +257,20 @@ export const contactPage = defineType({
     }),
     defineField({
       name: "mapEmbedUrl",
-      title: "Map embed URL",
+      title: "Map embed link",
       type: "url",
       group: "contact",
       description: "Optional. Only add when Mirori supplies an approved embed URL.",
     }),
     defineField({
       name: "cta",
-      title: "Secondary CTA",
+      title: "Second button",
       type: "cta",
       group: "intro",
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

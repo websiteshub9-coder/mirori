@@ -1,7 +1,7 @@
-import { revalidatePath, revalidateTag } from "next/cache";
 import { type NextRequest } from "next/server";
 
 import { jsonError, jsonOk } from "@/lib/api/responses";
+import { applyRevalidation } from "@/lib/sanity/revalidate";
 import { planRevalidation } from "@/lib/sanity/revalidate-map";
 import { isValidApiKey } from "@/lib/security/api-key";
 
@@ -51,12 +51,7 @@ export async function POST(request: NextRequest) {
   const plan = planRevalidation(body);
   const tags = body.tags?.length ? [...new Set([...plan.tags, ...body.tags])] : plan.tags;
 
-  for (const tag of tags) {
-    revalidateTag(tag, "max");
-  }
-  for (const path of plan.paths) {
-    revalidatePath(path);
-  }
+  applyRevalidation({ tags, paths: plan.paths });
 
   return jsonOk({
     revalidated: true,

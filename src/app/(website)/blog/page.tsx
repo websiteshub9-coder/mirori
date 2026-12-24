@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { BlogIndexTemplate } from "@/features/blog/templates/blog-index-template";
 import { loadBlogIndexData } from "@/features/blog/load-blog";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 
 export const instant = false;
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = data.page;
   const path = page.seo?.canonicalPath?.trim() || proposedRoutes.blog;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.heading?.trim() || page.title?.trim() || "Blog",
     fallbackDescription:

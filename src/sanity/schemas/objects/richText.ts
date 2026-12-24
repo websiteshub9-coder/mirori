@@ -10,10 +10,10 @@ const portableTextBlocks = [
   defineArrayMember({
     type: "block",
     styles: [
-      { title: "Normal", value: "normal" },
-      { title: "H2", value: "h2" },
-      { title: "H3", value: "h3" },
-      { title: "H4", value: "h4" },
+      { title: "Paragraph", value: "normal" },
+      { title: "Large heading", value: "h2" },
+      { title: "Medium heading", value: "h3" },
+      { title: "Small heading", value: "h4" },
       { title: "Quote", value: "blockquote" },
     ],
     lists: [
@@ -22,8 +22,8 @@ const portableTextBlocks = [
     ],
     marks: {
       decorators: [
-        { title: "Strong", value: "strong" },
-        { title: "Emphasis", value: "em" },
+        { title: "Bold", value: "strong" },
+        { title: "Italic", value: "em" },
         { title: "Underline", value: "underline" },
       ],
       annotations: [
@@ -34,13 +34,14 @@ const portableTextBlocks = [
           fields: [
             defineField({
               name: "href",
-              title: "URL or path",
+              title: "Link",
               type: "string",
-              validation: (rule) => rule.required(),
+              validation: (rule) =>
+                rule.required().error("Add a link, e.g. /contact/ or https://…"),
             }),
             defineField({
               name: "openInNewTab",
-              title: "Open in new tab",
+              title: "Open in a new browser tab",
               type: "boolean",
               initialValue: false,
             }),
@@ -51,14 +52,14 @@ const portableTextBlocks = [
   }),
   defineArrayMember({
     type: "mediaRef",
-    title: "Media",
+    title: "Image",
     validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
   }),
 ];
 
 export const richText = defineType({
   name: "richText",
-  title: "Rich text",
+  title: "Text section",
   type: "array",
   of: portableTextBlocks,
 });
@@ -66,14 +67,14 @@ export const richText = defineType({
 /** Slightly lighter body without embedded media (FAQs, short answers). */
 export const richTextSimple = defineType({
   name: "richTextSimple",
-  title: "Rich text (simple)",
+  title: "Text",
   type: "array",
   of: [
     defineArrayMember({
       type: "block",
       styles: [
-        { title: "Normal", value: "normal" },
-        { title: "H3", value: "h3" },
+        { title: "Paragraph", value: "normal" },
+        { title: "Medium heading", value: "h3" },
       ],
       lists: [
         { title: "Bullet", value: "bullet" },
@@ -81,8 +82,8 @@ export const richTextSimple = defineType({
       ],
       marks: {
         decorators: [
-          { title: "Strong", value: "strong" },
-          { title: "Emphasis", value: "em" },
+          { title: "Bold", value: "strong" },
+          { title: "Italic", value: "em" },
         ],
         annotations: [
           {
@@ -92,13 +93,14 @@ export const richTextSimple = defineType({
             fields: [
               defineField({
                 name: "href",
-                title: "URL or path",
+                title: "Link",
                 type: "string",
-                validation: (rule) => rule.required(),
+                validation: (rule) =>
+                  rule.required().error("Add a link, e.g. /contact/ or https://…"),
               }),
               defineField({
                 name: "openInNewTab",
-                title: "Open in new tab",
+                title: "Open in a new browser tab",
                 type: "boolean",
                 initialValue: false,
               }),

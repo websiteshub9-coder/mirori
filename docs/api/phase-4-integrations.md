@@ -4,7 +4,7 @@
 
 | Endpoint | Auth | Purpose |
 | --- | --- | --- |
-| `POST /api/enquiries` | Turnstile (when configured) + rate limit | Website contact form |
+| `POST /api/enquiries` | Turnstile + honeypot | Website contact form |
 | `POST /api/integrations/enquiries` | Bearer `MIRORI_INTEGRATION_API_KEY` | Approved external systems |
 
 Shared validation: `src/lib/validation/enquiry.ts`  
@@ -24,14 +24,20 @@ Missing credentials → HTTP 503. Success is never simulated.
 
 - Widget: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
 - Verify: `TURNSTILE_SECRET_KEY`
-- Local development without keys: verification bypassed
-- Production without secret: website enquiries fail closed (503)
+- Free plan. Every website enquiry is checked with Siteverify; there is no bypass
+- Missing or rejected secret, or Cloudflare unreachable: refused with 503
+- Missing, expired or reused token: refused with 403, and the form loads a fresh check
+- Cloudflare's test keys work in local development and are refused in production
 
-### Rate limiting
+### Honeypot
 
-- Shared: Upstash Redis REST (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)
-- Production without Upstash: fail closed (`rate_limit_unavailable`)
-- Development without Upstash: process-local memory (not production-safe)
+- Hidden `website` field. A filled value is refused with 400 and nothing is sent
+
+### Submission cooldown
+
+- Website: 30 seconds between sent enquiries per IP. Integration API: 30 per 15 minutes
+- Kept in memory by each server instance and lost on restart, so it is a courtesy limit
+  and **not** production-grade rate limiting. Failed sends do not count
 
 ### Webhooks (`enquiry.created`)
 
@@ -75,9 +81,8 @@ Served at: `GET /api/openapi`
 
 1. Resend account + verified from-domain + recipient email
 2. Turnstile site/secret keys
-3. Upstash Redis for production rate limits
-4. GA4 measurement ID
-5. WhatsApp / telephone numbers in Sanity site settings
-6. Optional webhook destination + signing secret
-7. Integration API key policy / rotation
-8. Google Search Console sitemap submission after production URL is live
+3. GA4 measurement ID
+4. WhatsApp / telephone numbers in Sanity site settings
+5. Optional webhook destination + signing secret
+6. Integration API key policy / rotation
+7. Google Search Console sitemap submission after production URL is live

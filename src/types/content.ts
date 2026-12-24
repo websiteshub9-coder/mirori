@@ -18,7 +18,8 @@ export type SeoContent = {
 };
 
 export type R2MediaContent = {
-  objectKey: string;
+  /** Absent for images uploaded in Studio. */
+  objectKey?: string | null;
   publicUrl: string;
   mediaType: "image" | "video";
   originalFilename?: string | null;

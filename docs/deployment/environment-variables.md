@@ -38,8 +38,6 @@ Optional content flags:
 | `ENQUIRY_FROM_EMAIL` | Verified sender address |
 | `MIRORI_INTEGRATION_API_KEY` | External enquiry API (`ENQUIRY_API_KEY` legacy alias) |
 | `TURNSTILE_SECRET_KEY` | Turnstile server verification |
-| `UPSTASH_REDIS_REST_URL` | Shared rate limiting |
-| `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting |
 | `MIRORI_ENQUIRY_WEBHOOK_URL` | Optional enquiry webhook destination |
 | `MIRORI_WEBHOOK_SECRET` | Webhook HMAC secret (`WEBHOOK_SECRET` legacy alias) |
 
@@ -48,8 +46,8 @@ Optional content flags:
 - Never commit `.env.local`
 - Never log secrets or personal enquiry payloads
 - Never prefix private keys with `NEXT_PUBLIC_`
-- Production enquiry endpoints fail closed when email or shared rate limiting is missing
-- Turnstile is bypassed only in non-production when keys are unset
+- Enquiry endpoints fail closed when email is missing; the website form also needs both Turnstile keys
+- Turnstile is never bypassed. Use Cloudflare's test keys for local work without real ones
 
 ## GA4 DebugView
 

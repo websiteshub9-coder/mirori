@@ -16,7 +16,7 @@ export const service = defineType({
   type: "document",
   groups: [
     { name: "content", title: "Overview", default: true },
-    { name: "hero", title: "Hero" },
+    { name: "hero", title: "Top of the page" },
     { name: "intro", title: "Introduction" },
     { name: "details", title: "Benefits & steps" },
     { name: "equipment", title: "Equipment showcase" },
@@ -24,8 +24,8 @@ export const service = defineType({
     { name: "closing", title: "Closing banner" },
     { name: "homepage", title: "Homepage panel" },
     { name: "pricing", title: "Pricing" },
-    { name: "relations", title: "Related" },
-    { name: "seo", title: "SEO" },
+    { name: "relations", title: "Related content" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -33,15 +33,20 @@ export const service = defineType({
       title: "Service name",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(100),
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(100),
+      ],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "The end of the web address, e.g. 360-photo-booth-hire. Please do not change it on a live service: menus and shared links would break.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
     }),
     defineField({
       name: "pageLayout",
@@ -53,7 +58,10 @@ export const service = defineType({
         layout: "radio",
         list: [
           { title: "Standard service page", value: "standard" },
-          { title: "Experience page (editorial hero, benefits strip, steps, gallery)", value: "experience" },
+          {
+            title: "Experience page (editorial hero, benefits strip, steps, gallery)",
+            value: "experience",
+          },
         ],
       },
       description:
@@ -74,7 +82,8 @@ export const service = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      description: "Used on cards, homepage panels and search structured data. Keep it simple and customer-friendly.",
+      description:
+        "Used on cards, homepage panels and search structured data. Keep it simple and customer-friendly.",
       validation: (rule) => rule.max(240),
     }),
     defineField({
@@ -88,7 +97,7 @@ export const service = defineType({
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       group: "hero",
       description: "Small capitalised label above the heading, e.g. THE MIRORI EXPERIENCE.",
@@ -99,12 +108,12 @@ export const service = defineType({
       title: "Heading",
       type: "string",
       group: "hero",
-      description: "Main page heading (the page’s only H1). Falls back to the service name when empty.",
+      description: "The largest heading on the page. Falls back to the service name when empty.",
       validation: (rule) => rule.max(90),
     }),
     defineField({
       name: "heroHeadingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "hero",
       description:
@@ -127,7 +136,7 @@ export const service = defineType({
       type: "cta",
       group: "hero",
       description:
-        "Link to /contact/?service=<slug> to preselect this service on the enquiry form. Defaults to “Enquire Now” with this service preselected.",
+        "Leave empty for “Enquire Now”, which opens the enquiry form with this service already chosen.",
     }),
     defineField({
       name: "secondaryCta",
@@ -139,7 +148,7 @@ export const service = defineType({
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero image",
+      title: "Main image",
       type: "mediaRef",
       group: "hero",
       description:
@@ -148,7 +157,7 @@ export const service = defineType({
     }),
     defineField({
       name: "heroMobileMedia",
-      title: "Hero image (mobile crop, optional)",
+      title: "Main image for phones (optional)",
       type: "mediaRef",
       group: "hero",
       description:
@@ -165,12 +174,13 @@ export const service = defineType({
     }),
     defineField({
       name: "introHeadingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "intro",
       description:
         "Optional words from the heading to show in the brand gradient italic (e.g. unforgettable). Must appear in the heading.",
-      validation: (rule) => rule.max(40).custom(accentWithin("introHeading", "introduction heading")),
+      validation: (rule) =>
+        rule.max(40).custom(accentWithin("introHeading", "introduction heading")),
     }),
     defineField({
       name: "introSubheading",
@@ -182,7 +192,7 @@ export const service = defineType({
     }),
     defineField({
       name: "description",
-      title: "Body",
+      title: "Page content",
       type: "richText",
       group: "intro",
       description: "Introduction body copy. Each paragraph is shown separately.",
@@ -370,7 +380,7 @@ export const service = defineType({
       type: "object",
       group: "homepage",
       description:
-        "Optional muted homepage panel loop. Stored as a Sanity file asset for now (5–10s, compressed MP4/WebM). Leave empty to keep the hero image. Cloudflare R2 delivery can be wired later without changing this content model.",
+        "Optional short silent video (5–10 seconds) that plays in this service’s homepage panel. Leave empty to show the photo.",
       fields: [
         defineField({
           name: "file",
@@ -378,15 +388,14 @@ export const service = defineType({
           type: "file",
           options: { accept: "video/mp4,video/webm" },
           description:
-            "Sanity-native upload. Prefer MP4 or WebM, 5–10 seconds, under ~8MB, no audio needed — the site always plays muted.",
+            "MP4 or WebM, 5–10 seconds, under about 8 MB. It always plays without sound.",
         }),
         defineField({
           name: "r2",
-          title: "R2 video (future)",
+          title: "Older hosted video",
           type: "r2Media",
           hidden: true,
-          description:
-            "Reserved for a future Cloudflare R2 media pipeline. Not used in the current Sanity-file workflow.",
+          description: "Older hosted video. Kept so existing pages still work.",
         }),
         defineField({
           name: "poster",
@@ -394,14 +403,13 @@ export const service = defineType({
           type: "mediaRef",
           description:
             "Shown while the video loads and when visitors prefer reduced motion. Defaults to hero media when empty. Empty alt is allowed when unused.",
-          validation: (rule) =>
-            rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+          validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
         }),
       ],
     }),
     defineField({
       name: "sortOrder",
-      title: "Sort order",
+      title: "Display order",
       type: "number",
       group: "homepage",
       initialValue: 0,
@@ -410,7 +418,7 @@ export const service = defineType({
     }),
     defineField({
       name: "featured",
-      title: "Featured",
+      title: "Feature this",
       type: "boolean",
       group: "homepage",
       initialValue: false,
@@ -468,18 +476,18 @@ export const service = defineType({
       type: "array",
       group: "relations",
       of: [defineArrayMember({ type: "reference", to: [{ type: "faq" }] })],
-      description: "Weak references — missing FAQ docs are skipped by the frontend.",
+      description: "Questions shown on this service’s page. Drag to reorder.",
     }),
     defineField({
       name: "testimonials",
-      title: "Related testimonials",
+      title: "Related reviews",
       type: "array",
       group: "relations",
       of: [defineArrayMember({ type: "reference", to: [{ type: "testimonial" }] })],
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
       description:
@@ -488,7 +496,7 @@ export const service = defineType({
   ],
   orderings: [
     {
-      title: "Sort order",
+      title: "Display order",
       name: "sortOrderAsc",
       by: [
         { field: "sortOrder", direction: "asc" },

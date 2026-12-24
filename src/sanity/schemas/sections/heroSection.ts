@@ -5,14 +5,15 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const heroSection = defineType({
   name: "heroSection",
-  title: "Hero",
+  title: "Photo collage",
   type: "object",
   fields: [
     ...sectionBaseFields,
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       validation: (rule) => rule.max(80),
     }),
     defineField({
@@ -24,7 +25,7 @@ export const heroSection = defineType({
     }),
     defineField({
       name: "polaroids",
-      title: "Hero collage photos",
+      title: "Collage photos",
       type: "array",
       of: [defineArrayMember({ type: "polaroidFrame" })],
       description:
@@ -33,7 +34,7 @@ export const heroSection = defineType({
     }),
     defineField({
       name: "media",
-      title: "Fallback hero image",
+      title: "Backup image",
       type: "mediaRef",
       description:
         "Optional. Only used when collage photos are empty. Leave blank when Hero collage photos are set — unused fallback images do not block publishing. If this image is shown publicly, add descriptive alt text.",
@@ -62,11 +63,9 @@ export const heroSection = defineType({
     select: { title: "heading", visible: "visible" },
     prepare({ title, visible }) {
       return {
-        title: title || "Extraordinary Event Moments",
+        title: title || "Photo collage",
         subtitle:
-          visible === false
-            ? "Hero collage · Hidden (matches live homepage)"
-            : "Hero collage · Optional — turn off to match live layout",
+          visible === false ? "Photo collage · Hidden" : "Photo collage · Shown on the website",
       };
     },
   },

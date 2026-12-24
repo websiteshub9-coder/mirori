@@ -16,20 +16,16 @@ function isLocalPublicPath(url: string): boolean {
 
 /**
  * Resolve a mediaRef to a public URL + alt for rendering.
- * Prefer an explicit source; otherwise infer from whichever payload is present
- * so older documents without `source` still render (Sanity upload first).
+ * An uploaded Sanity image always wins, so replacing an older hosted file takes effect.
+ * Otherwise records with only a hosted file (`r2`) keep rendering.
  * Relative `/images/...` paths are allowed for local fixtures only.
  */
-export function resolveMediaRef(
-  media: MediaRefContent | null | undefined,
-): ResolvedMedia | null {
+export function resolveMediaRef(media: MediaRefContent | null | undefined): ResolvedMedia | null {
   if (!media) return null;
 
   const sanityUrl = media.sanityImage?.asset?.url?.trim() || null;
   const r2Url = media.r2?.publicUrl?.trim() || null;
-  const source =
-    media.source ||
-    (sanityUrl ? "sanity" : r2Url ? "r2" : null);
+  const source = sanityUrl ? "sanity" : r2Url ? "r2" : null;
   if (!source) return null;
 
   if (source === "r2") {
@@ -61,12 +57,17 @@ export function resolveMediaRef(
   };
 }
 
-export function resolvePriceLabel(pricing: {
-  priceOnRequest?: boolean | null;
-  price?: number | null;
-  currency?: string | null;
-  priceLabel?: string | null;
-} | null | undefined): string | null {
+export function resolvePriceLabel(
+  pricing:
+    | {
+        priceOnRequest?: boolean | null;
+        price?: number | null;
+        currency?: string | null;
+        priceLabel?: string | null;
+      }
+    | null
+    | undefined,
+): string | null {
   if (!pricing) return null;
   if (pricing.priceLabel?.trim()) return pricing.priceLabel.trim();
   if (pricing.priceOnRequest) return "Price on request";

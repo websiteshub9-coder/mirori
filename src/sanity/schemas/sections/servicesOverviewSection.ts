@@ -4,7 +4,7 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const servicesOverviewSection = defineType({
   name: "servicesOverviewSection",
-  title: "Primary service panels",
+  title: "Service panels at the top",
   type: "object",
   fields: [
     ...sectionBaseFields,

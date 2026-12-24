@@ -86,20 +86,44 @@ Open `http://localhost:3000/studio`, sign in with a Sanity account that has proj
 3. Disable: `/api/draft-mode/disable`
 4. Public visitors must never see draft documents
 
-## Cache revalidation
+## Publishing and website updates
 
-**Local development:** published Sanity reads skip the Next.js Data Cache (`cache: "no-store"`). Studio also notifies `/api/studio/revalidate` after mutations, so Publish → refresh should show new copy without restarting `next dev`.
+Two independent paths refresh the website after a publish, unpublish or delete:
 
-**Production (Vercel):** configure a Sanity webhook so publishes invalidate tagged caches:
+1. **Studio** calls `/api/studio/revalidate`. The server reads the published document back from Sanity, refreshes the pages that show it, and Studio tells the editor whether that worked.
+2. **The Sanity webhook** calls `/api/webhooks/sanity`. It also covers changes made outside this Studio, such as scripts, the Sanity API or scheduled releases.
 
-- URL: `https://YOUR_DOMAIN/api/webhooks/sanity`
-- Secret header: `x-sanity-webhook-secret: <SANITY_REVALIDATE_SECRET>` (or `?secret=` / Bearer)
-- Trigger: create / update / delete for content types you edit
-- Filter (recommended): include `_type` in the webhook projection
+Which pages a document type refreshes is defined in `src/lib/sanity/revalidate-map.ts` and tested against the schema. Pages also refresh themselves about a minute after they were last built, as a safety net.
 
-Manual revalidate: `POST /api/revalidate` or `pnpm sanity:revalidate-home` with the same secret.
+### Webhook settings
 
-If Studio shows a published heading but localhost still shows an older value, run `pnpm sanity:revalidate-home` once, then hard-refresh. Do not leave `MIRORI_USE_DEV_FIXTURES=true` when testing live CMS content.
+In [Sanity Manage → API → Webhooks](https://www.sanity.io/manage/project/cvubs1pr/api/webhooks), use **one** webhook:
+
+| Setting | Value |
+| --- | --- |
+| URL | `https://YOUR_DOMAIN/api/webhooks/sanity` |
+| Dataset | `production` |
+| Trigger on | Create, Update, Delete |
+| Filter | `!(_type match "system.*") && !(_type match "sanity.*")` |
+| Projection | `{ _type, _id, "slug": slug.current }` |
+| HTTP method | `POST` |
+| HTTP header | `x-sanity-webhook-secret` = the value of `SANITY_REVALIDATE_SECRET` in Vercel |
+| Drafts and versions | Off |
+
+Typing the same value into the webhook’s own **Secret** field also works, because the endpoint checks Sanity’s signature too.
+
+### Diagnosing a webhook
+
+Compare the webhook’s attempts log in Sanity with the Vercel log lines starting `[sanity-webhook]`:
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Refreshed, or ignored because the document is not website content |
+| 400 | The body is not JSON, or the projection has no `_type` |
+| 401 | The secret does not match. The log lists which header names arrived, never values |
+| 503 | `SANITY_REVALIDATE_SECRET` is missing in Vercel; set it and redeploy |
+
+To refresh by hand, send `POST /api/revalidate` with `Authorization: Bearer <SANITY_REVALIDATE_SECRET>` and a body such as `{"_type":"homepage"}`.
 
 ## Troubleshooting
 

@@ -17,7 +17,7 @@ export const featuredEquipmentSection = defineType({
     }),
     defineField({
       name: "maxItems",
-      title: "Max items (auto mode)",
+      title: "How many to show automatically",
       type: "number",
       initialValue: 4,
       validation: (rule) => rule.min(1).max(12).integer(),

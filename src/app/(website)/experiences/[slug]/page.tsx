@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { servicePathFromSlug } from "@/lib/content/service-paths";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 import {
   listServiceSlugsForStaticParams,
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const data = await loadServicePageData(slug);
   if (!data) {
-    return buildMetadataFromSeo({
+    return buildSiteMetadata({
       fallbackTitle: "Experience not found",
       fallbackDescription: "The requested Mirori experience could not be found.",
       path: servicePathFromSlug(slug),
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     resolveMediaRef(service.heroMedia)?.url ||
     null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: service.seo,
     fallbackTitle: service.heroHeading?.trim() || service.title,
     fallbackDescription:

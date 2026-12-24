@@ -10,7 +10,7 @@ export const featuredGallerySection = defineType({
     ...sectionBaseFields,
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       description: 'Small label above the heading (e.g. "Our Gallery").',
       validation: (rule) => rule.max(80),

@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { LegalPageTemplate } from "@/features/legal/templates/legal-page-template";
 import { loadLegalPageData } from "@/features/legal/load-legal";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadLegalPageData("cookie-policy");
   if (!data) {
-    return buildMetadataFromSeo({
+    return buildSiteMetadata({
       fallbackTitle: "Cookie Policy",
       fallbackDescription: "Mirori cookie policy.",
       path: proposedRoutes.cookies,
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   const page = data.page;
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.title,
     fallbackDescription: page.seo?.metaDescription?.trim() || "Mirori cookie policy.",

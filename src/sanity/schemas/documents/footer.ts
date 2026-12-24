@@ -12,14 +12,15 @@ export const footer = defineType({
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "nav", title: "Navigation" },
-    { name: "legal", title: "Legal" },
+    { name: "nav", title: "Links" },
+    { name: "legal", title: "Policies and copyright" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       initialValue: "Site footer",
       group: "content",
     }),
@@ -35,15 +36,14 @@ export const footer = defineType({
       name: "logo",
       title: "Footer logo",
       type: "mediaRef",
-      group: "content",
       description:
-        "Optional. Falls back to site settings logo. When uploaded, add descriptive alt text (or leave empty only if treated as decorative beside a text brand).",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+        "Optional. Leave empty to use the light logo from Website settings, or the built-in white wordmark.",
+      group: "content",
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "navigationGroups",
-      title: "Navigation groups",
+      title: "Link columns",
       type: "array",
       group: "nav",
       of: [defineArrayMember({ type: "footerNavGroup" })],
@@ -64,7 +64,7 @@ export const footer = defineType({
     }),
     defineField({
       name: "legalLinks",
-      title: "Legal links",
+      title: "Policy links",
       type: "array",
       group: "legal",
       of: [defineArrayMember({ type: "link" })],
@@ -75,7 +75,7 @@ export const footer = defineType({
       title: "Copyright text",
       type: "string",
       group: "legal",
-      description: "e.g. © Mirori. Year can be appended by the frontend.",
+      description: "e.g. © Mirori. All rights reserved.",
       validation: (rule) => rule.max(160),
     }),
   ],

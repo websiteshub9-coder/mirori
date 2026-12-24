@@ -4,23 +4,26 @@ import { isValidHref } from "../../lib/validation";
 
 export const navItem = defineType({
   name: "navItem",
-  title: "Navigation item",
+  title: "Menu item",
   type: "object",
   fields: [
     defineField({
       name: "label",
-      title: "Label",
+      title: "Menu text",
       type: "string",
-      validation: (rule) => rule.required().max(40),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(40),
+      ],
     }),
     defineField({
       name: "href",
-      title: "URL or path",
+      title: "Link",
       type: "string",
       validation: (rule) =>
         rule.required().custom((value) => {
           if (!isValidHref(typeof value === "string" ? value : null)) {
-            return "Enter a valid path or URL.";
+            return "Start with a slash for this website (/about/) or https:// for another one.";
           }
           return true;
         }),
@@ -33,13 +36,13 @@ export const navItem = defineType({
     }),
     defineField({
       name: "openInNewTab",
-      title: "Open in new tab",
+      title: "Open in a new browser tab",
       type: "boolean",
       initialValue: false,
     }),
     defineField({
       name: "children",
-      title: "Nested items",
+      title: "Drop-down links",
       type: "array",
       of: [
         defineArrayMember({
@@ -48,18 +51,18 @@ export const navItem = defineType({
           fields: [
             defineField({
               name: "label",
-              title: "Label",
+              title: "Menu text",
               type: "string",
               validation: (rule) => rule.required().max(40),
             }),
             defineField({
               name: "href",
-              title: "URL or path",
+              title: "Link",
               type: "string",
               validation: (rule) =>
                 rule.required().custom((value) => {
                   if (!isValidHref(typeof value === "string" ? value : null)) {
-                    return "Enter a valid path or URL.";
+                    return "Start with a slash for this website (/about/) or https:// for another one.";
                   }
                   return true;
                 }),

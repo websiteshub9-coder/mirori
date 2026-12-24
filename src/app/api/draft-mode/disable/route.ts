@@ -1,8 +1,6 @@
 import { draftMode } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getSiteUrl } from "@/config/site";
-
 /**
  * Secure draft-mode deactivation.
  */
@@ -11,6 +9,7 @@ export async function GET(request: NextRequest) {
   draft.disable();
 
   const redirectTo = request.nextUrl.searchParams.get("redirect") || "/";
-  const safePath = redirectTo.startsWith("/") ? redirectTo : "/";
-  return NextResponse.redirect(new URL(safePath, getSiteUrl()));
+  // Same site only: "//example.com" and "/\\example.com" would leave it.
+  const safePath = /^\/(?![/\\])/.test(redirectTo) ? redirectTo : "/";
+  return NextResponse.redirect(new URL(safePath, request.nextUrl.origin));
 }

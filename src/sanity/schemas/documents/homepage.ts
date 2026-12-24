@@ -12,18 +12,17 @@ export const homepage = defineType({
   type: "document",
   groups: [
     { name: "content", title: "Page content", default: true },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Studio label",
+      title: "Name in this CMS",
       type: "string",
       initialValue: "Mirori Homepage",
       group: "content",
       validation: (rule) => rule.max(80),
-      description:
-        "Shown in Sanity Studio only (e.g. Mirori Homepage). Not the public hero heading.",
+      description: "Only you see this. It does not appear on the website.",
     }),
     defineField({
       name: "sections",
@@ -32,11 +31,11 @@ export const homepage = defineType({
       group: "content",
       of: pageSectionMembers.map((member) => defineArrayMember(member)),
       description:
-        "Live layout order: Primary service panels (includes marquee) → Brand intro (typewriter) → Orbit → Gallery → Why Mirori → Testimonials → Enquiry. The website enforces this order even if Studio order drifts. Keep the optional Hero collage hidden unless you intentionally want it on the page.",
+        "Click a section to edit its text, images and buttons. Use “Show on website” to hide one. The website always shows them in this order: service panels, brand introduction, rotating experiences, gallery, why Mirori, reviews, enquiry form.",
       validation: (rule) =>
         rule.custom((sections) => {
           if (!Array.isArray(sections) || sections.length === 0) {
-            return "Add at least the primary service panels section.";
+            return "Add the “Service panels at the top” section. The homepage needs it.";
           }
           const types = sections
             .map((section) =>
@@ -46,17 +45,17 @@ export const homepage = defineType({
             )
             .filter(Boolean);
           if (!types.includes("servicesOverviewSection")) {
-            return "Add a Primary service panels section — it must appear on the homepage.";
+            return "Add the “Service panels at the top” section. The homepage needs it.";
           }
           return true;
         }),
     }),
     defineField({
       name: "seo",
-      title: "Search & social SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
-      description: "Title, description and Open Graph fields for the homepage.",
+      description: "How the homepage appears in Google and on social media.",
     }),
   ],
   preview: {

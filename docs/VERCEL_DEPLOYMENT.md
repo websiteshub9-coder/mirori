@@ -37,10 +37,9 @@ Content path:
 
 ### Behaviour when `MIRORI_PREVIEW_MODE=true`
 
-- Demonstration fixtures render homepage sections and implemented routes.
+- Demonstration fixtures render only while no Sanity project is connected. With Sanity connected, only real content shows.
 - `robots.txt` disallows all crawlers; page metadata is `noindex,nofollow`.
 - Enquiry endpoints still **do not** fake email delivery.
-- Rate limiting may use in-memory buckets if Upstash is unset (preview only).
 - Turnstile still fails closed when secrets are missing (no security bypass).
 
 ### Behaviour when the flag is unset (default)
@@ -77,7 +76,7 @@ Legend: **Preview?** = needed for the initial client-preview deploy · **Secret?
 | `MIRORI_PREVIEW_MODE` | Enable demonstration fixtures without Sanity | **Yes** (`true`) | No (but server-only) | Set manually | **Yes** |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for metadata/sitemap | Recommended | No | After first deploy: `https://<project>.vercel.app` | Yes |
 
-No Sanity / Resend / R2 / Upstash / Turnstile / GA keys are required for a visual preview.
+No Sanity / Resend / R2 / Turnstile / GA keys are required for a visual preview.
 
 ### B. Required when connecting Sanity
 
@@ -128,8 +127,6 @@ Cookie consent UI works without GA; analytics scripts stay gated.
 | --- | --- | --- | --- | --- | --- |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile widget | No | No | Cloudflare Turnstile | When enabling live forms |
 | `TURNSTILE_SECRET_KEY` | Server verification | No | **Yes** | Cloudflare Turnstile | When enabling live forms |
-| `UPSTASH_REDIS_REST_URL` | Shared rate limits | No | No* | [upstash.com](https://upstash.com) | Before live production forms |
-| `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits | No | **Yes** | Upstash | Before live production forms |
 | `MIRORI_INTEGRATION_API_KEY` | External enquiry API Bearer key | No | **Yes** | Generate securely | If external API used |
 | `MIRORI_ENQUIRY_WEBHOOK_URL` | Outbound enquiry webhook | No | No* | Client/integration URL | Optional |
 | `MIRORI_WEBHOOK_SECRET` | Webhook HMAC secret | No | **Yes** | Generate securely | Optional |
@@ -208,7 +205,10 @@ Browser console: no missing font/CSS/hydration errors from first-party assets.
 | Blank homepage with “content is not available” | Preview flag missing and Sanity unset | Set `MIRORI_PREVIEW_MODE=true` and redeploy |
 | Build fails on Sanity fetch | Bad project id / network | Clear Sanity vars for preview-only, or fix credentials |
 | Enquiry returns 503 | Resend/Turnstile not configured | Expected in preview; connect section C + Turnstile later |
-| Enquiry returns 429 `rate_limit_unavailable` | Production without Upstash and without preview | Enable preview **or** add Upstash |
+| Form says it is “temporarily unavailable” | `TURNSTILE_SECRET_KEY` missing, wrong or a test key | Set the real key, redeploy, then check the `[turnstile]` line in the logs |
+| No spam check appears on the form | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` was not set when the site was built | Set it, then redeploy |
+| “The spam check could not run” (Turnstile error 110200) | Hostname not allowed for the widget | Add the hostname in Cloudflare → Turnstile → widget settings |
+| Enquiry returns 429 `cooldown` | Second enquiry within 30 seconds | Expected; wait and resend |
 | Images 400 from `next/image` | Remote host not in `remotePatterns` | Local fixture images use `/…` paths; R2 needs `NEXT_PUBLIC_R2_PUBLIC_HOSTNAME` |
 | Git push 403 | GitHub account lacks write access to `websiteshub9-coder/mirori` | Grant access or push from an authorized account |
 
@@ -230,7 +230,7 @@ Browser console: no missing font/CSS/hydration errors from first-party assets.
 | --- | --- | --- |
 | Sanity | Before calling preview “production content” | Remove preview flag after publish |
 | Resend | Before accepting real enquiries | Without keys, API returns controlled errors |
-| Turnstile + Upstash | Before public live forms | Production fails closed without them |
+| Turnstile (free plan) | Before public live forms | Set both keys and allow the site's hostnames; the form refuses enquiries without them |
 | Cloudflare R2 | Media migration phase | Do not use Sanity CDN as primary media |
 | GA4 | After consent copy approved | Consent-gated loader already exists |
 

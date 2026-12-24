@@ -9,12 +9,12 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const locationPage = defineType({
   name: "locationPage",
-  title: "Location Page",
+  title: "Location",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "relations", title: "Related" },
-    { name: "seo", title: "SEO" },
+    { name: "relations", title: "Related content" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -22,15 +22,20 @@ export const locationPage = defineType({
       title: "Name",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(100),
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(100),
+      ],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "Click “Generate” to create it from the title. Avoid changing it on a live page: old links to it stop working.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
     }),
     defineField({
       name: "introduction",
@@ -50,14 +55,14 @@ export const locationPage = defineType({
     }),
     defineField({
       name: "body",
-      title: "Location-specific content",
+      title: "Page content",
       type: "richText",
       group: "content",
       description: "Describe coverage and service offering. Do not invent office addresses.",
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero media",
+      title: "Main image",
       type: "mediaRef",
       group: "content",
       description: "Optional. When uploaded, add descriptive alt text.",
@@ -99,20 +104,21 @@ export const locationPage = defineType({
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "content",
       validation: (rule) => rule.max(80),
     }),
     defineField({
       name: "cta",
-      title: "CTA",
+      title: "Button",
       type: "cta",
       group: "content",
     }),
     defineField({
       name: "sortOrder",
-      title: "Sort order",
+      title: "Display order",
       type: "number",
       group: "content",
       initialValue: 0,
@@ -120,14 +126,14 @@ export const locationPage = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),
   ],
   orderings: [
     {
-      title: "Sort order",
+      title: "Display order",
       name: "sortOrderAsc",
       by: [
         { field: "sortOrder", direction: "asc" },

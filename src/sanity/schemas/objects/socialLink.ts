@@ -22,7 +22,7 @@ export const socialLink = defineType({
           { title: "Other", value: "other" },
         ],
       },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Choose a platform."),
     }),
     defineField({
       name: "label",
@@ -33,7 +33,7 @@ export const socialLink = defineType({
     }),
     defineField({
       name: "url",
-      title: "URL",
+      title: "Link to your profile",
       type: "url",
       validation: (rule) =>
         rule.required().custom((value) => {

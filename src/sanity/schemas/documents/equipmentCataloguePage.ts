@@ -9,26 +9,27 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const equipmentCataloguePage = defineType({
   name: "equipmentCataloguePage",
-  title: "Equipment Catalogue Page",
+  title: "Equipment page text",
   type: "document",
   groups: [
-    { name: "content", title: "Hero", default: true },
+    { name: "content", title: "Top of the page", default: true },
     { name: "highlights", title: "Highlights" },
     { name: "catalogue", title: "Catalogue" },
-    { name: "closing", title: "Closing" },
-    { name: "seo", title: "SEO" },
+    { name: "closing", title: "Closing banner" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       initialValue: "Equipment & Supplies",
       group: "content",
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       group: "content",
       description: "Short label above the heading.",
@@ -39,12 +40,12 @@ export const equipmentCataloguePage = defineType({
       title: "Heading",
       type: "string",
       group: "content",
-      description: "The page’s main heading (H1).",
+      description: "The largest heading on the page.",
       validation: (rule) => rule.max(120),
     }),
     defineField({
       name: "headingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "content",
       description:
@@ -58,11 +59,11 @@ export const equipmentCataloguePage = defineType({
       rows: 4,
       group: "content",
       validation: (rule) => rule.max(400),
-      description: "Enquiry-led catalogue intro — not ecommerce store copy.",
+      description: "A short introduction under the heading.",
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero image",
+      title: "Main image",
       type: "mediaRef",
       group: "content",
       description:
@@ -103,7 +104,7 @@ export const equipmentCataloguePage = defineType({
     }),
     defineField({
       name: "catalogueEyebrow",
-      title: "Catalogue eyebrow",
+      title: "Small heading above the catalogue",
       type: "string",
       group: "catalogue",
       validation: (rule) => rule.max(60),
@@ -164,7 +165,7 @@ export const equipmentCataloguePage = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

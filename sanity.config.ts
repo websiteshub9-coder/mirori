@@ -12,20 +12,14 @@ import { structure } from "./src/sanity/structure";
 
 const configuredProjectId = projectId || "unconfigured";
 
-const SINGLETON_ACTIONS = new Set([
-  "publish",
-  "discardChanges",
-  "restore",
-  "unpublish",
-]);
+const SINGLETON_ACTIONS = new Set(["publish", "discardChanges", "restore", "unpublish"]);
 
 /**
  * Sanity Studio configuration.
  * projectId must be set via NEXT_PUBLIC_SANITY_PROJECT_ID before using /studio.
  * "unconfigured" is a build-time placeholder only — not a real Sanity project.
  *
- * Presentation Tool is registered so the desk is ready; live preview still requires
- * credentials, draft-mode routes, and a verified Presentation session.
+ * The Preview tool needs SANITY_API_READ_TOKEN and the draft-mode routes to show drafts.
  */
 export default defineConfig({
   name: "mirori",
@@ -35,8 +29,7 @@ export default defineConfig({
   basePath: "/studio",
   schema: {
     types: schemaTypes,
-    templates: (templates) =>
-      templates.filter((template) => !isSingletonType(template.schemaType)),
+    templates: (templates) => templates.filter((template) => !isSingletonType(template.schemaType)),
   },
   document: {
     actions: (prev, { schemaType }) => {
@@ -53,7 +46,10 @@ export default defineConfig({
   plugins: [
     structureTool({ structure }),
     presentationTool(presentationConfig),
-    visionTool({ defaultApiVersion: apiVersion }),
+    // Query console for developers; it would only confuse editors on the live site.
+    ...(process.env.NODE_ENV === "development"
+      ? [visionTool({ defaultApiVersion: apiVersion })]
+      : []),
     publishRevalidatePlugin(),
   ],
 });

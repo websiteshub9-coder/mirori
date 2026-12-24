@@ -8,31 +8,69 @@ export type RevalidationPlan = {
   paths: string[];
 };
 
+/**
+ * Every cached query that shows a document type, including pages that embed it through a
+ * reference (a review on the homepage, a photo on a location page). A test checks this
+ * against the schema, so a new reference field cannot be forgotten here.
+ */
 const TYPE_TAG_MAP: Record<string, string[]> = {
   siteSettings: [contentTags.siteSettings],
   navigation: [contentTags.navigation],
   footer: [contentTags.footer],
   homepage: [contentTags.homepage],
-  // Homepage panels, orbit nodes and gallery cards embed service data.
-  service: [contentTags.services, contentTags.homepage, contentTags.gallery],
-  equipmentItem: [contentTags.equipment],
-  equipmentCategory: [contentTags.equipmentCategories, contentTags.equipment],
-  equipmentCataloguePage: [contentTags.equipmentCataloguePage, contentTags.equipment],
-  galleryItem: [contentTags.gallery, contentTags.homepage],
-  galleryCategory: [contentTags.galleryCategories, contentTags.gallery, contentTags.homepage],
-  galleryPage: [contentTags.galleryPage, contentTags.gallery],
-  testimonial: [contentTags.testimonials],
-  faq: [contentTags.faqs],
+  service: [
+    contentTags.services,
+    contentTags.homepage,
+    contentTags.gallery,
+    contentTags.galleryCategories,
+    contentTags.equipment,
+    contentTags.testimonials,
+    contentTags.faqs,
+    contentTags.about,
+    contentTags.locations,
+    contentTags.blog,
+  ],
+  equipmentItem: [contentTags.equipment, contentTags.homepage, contentTags.services],
+  equipmentCategory: [
+    contentTags.equipmentCategories,
+    contentTags.equipment,
+    contentTags.homepage,
+    contentTags.services,
+  ],
+  equipmentCataloguePage: [contentTags.equipmentCataloguePage],
+  galleryItem: [
+    contentTags.gallery,
+    contentTags.galleryPage,
+    contentTags.homepage,
+    contentTags.services,
+    contentTags.about,
+    contentTags.locations,
+  ],
+  galleryCategory: [
+    contentTags.galleryCategories,
+    contentTags.gallery,
+    contentTags.homepage,
+    contentTags.services,
+    contentTags.locations,
+  ],
+  galleryPage: [contentTags.galleryPage],
+  testimonial: [contentTags.testimonials, contentTags.homepage, contentTags.services],
+  faq: [contentTags.faqs, contentTags.homepage, contentTags.services, contentTags.locations],
   aboutPage: [contentTags.about],
   contactPage: [contentTags.contact],
-  reviewsPage: [contentTags.reviewsPage, contentTags.testimonials],
-  faqPage: [contentTags.faqPage, contentTags.faqs],
-  blogIndexPage: [contentTags.blogIndexPage, contentTags.blog],
+  reviewsPage: [contentTags.reviewsPage],
+  faqPage: [contentTags.faqPage],
+  blogIndexPage: [contentTags.blogIndexPage],
   blogPost: [contentTags.blog],
   blogCategory: [contentTags.blog],
   locationPage: [contentTags.locations],
   legalPage: [contentTags.legal],
 };
+
+/** Content types the website shows. Uploads and system documents are not in the list. */
+export function isWebsiteContentType(type: string | undefined): type is string {
+  return Boolean(type && Object.hasOwn(TYPE_TAG_MAP, type));
+}
 
 const TYPE_PATH_MAP: Record<string, string[]> = {
   homepage: [proposedRoutes.home],

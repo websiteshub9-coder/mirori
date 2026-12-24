@@ -5,7 +5,7 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const ctaBannerSection = defineType({
   name: "ctaBannerSection",
-  title: "Enquiry CTA banner",
+  title: "Enquiry banner",
   type: "object",
   fields: [
     ...sectionBaseFields,
@@ -22,16 +22,15 @@ export const ctaBannerSection = defineType({
       type: "mediaRef",
       description:
         "Optional background. Empty alt is allowed when decorative; leave empty if unused.",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
   ],
   preview: {
     select: { title: "heading", visible: "visible" },
     prepare({ title, visible }) {
       return {
-        title: title || "Enquiry CTA",
-        subtitle: visible === false ? "CTA · Hidden" : "Enquiry CTA banner",
+        title: title || "Enquiry banner",
+        subtitle: visible === false ? "Hidden" : "Enquiry banner",
       };
     },
   },

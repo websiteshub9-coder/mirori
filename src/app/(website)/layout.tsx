@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { CookieConsentBanner } from "@/components/consent/cookie-consent-banner";
@@ -11,6 +12,7 @@ import { SiteJsonLd } from "@/components/seo/site-json-ld";
 import { Ga4ConsentLoader } from "@/lib/analytics/ga4";
 import { resolveContactLinks } from "@/lib/contact/contact-links";
 import { loadSiteChrome } from "@/features/site-chrome/load-chrome";
+import { resolveMediaRef } from "@/sanity/lib/media";
 
 /**
  * Website chrome and pages read draftMode() + Sanity. Allow blocking until a
@@ -18,6 +20,12 @@ import { loadSiteChrome } from "@/features/site-chrome/load-chrome";
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/instant
  */
 export const instant = false;
+
+/** Browser tab icon from Website settings; the built-in favicon is used when empty. */
+export async function generateMetadata(): Promise<Metadata> {
+  const icon = resolveMediaRef((await loadSiteChrome()).siteSettings?.favicon);
+  return icon ? { icons: { icon: icon.url } } : {};
+}
 
 export default async function WebsiteLayout({
   children,

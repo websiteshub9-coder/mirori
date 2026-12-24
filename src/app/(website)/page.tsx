@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { HomepageSectionRenderer } from "@/features/homepage/section-renderer";
 import { loadHomepagePageData } from "@/features/homepage/load-homepage";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { proposedRoutes } from "@/config/routes";
 import { isSanityConfigured } from "@/sanity/env";
 
@@ -16,7 +16,7 @@ export const instant = false;
 export async function generateMetadata(): Promise<Metadata> {
   const data = await loadHomepagePageData();
   const seo = data.homepage?.seo;
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo,
     fallbackTitle: "Mirori",
     fallbackDescription:

@@ -7,7 +7,7 @@ import {
   listLocationSlugsForStaticParams,
   loadLocationPageData,
 } from "@/features/locations/load-location";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 type PageProps = {
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const path = locationPathFromSlug(slug);
 
   if (!data) {
-    return buildMetadataFromSeo({
+    return buildSiteMetadata({
       fallbackTitle: "Location not found",
       fallbackDescription: "The requested Mirori location page could not be found.",
       path,
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImage =
     location.seo?.ogImage?.publicUrl || resolveMediaRef(location.heroMedia)?.url || null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: location.seo,
     fallbackTitle: location.title,
     fallbackDescription:

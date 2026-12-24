@@ -9,13 +9,19 @@ export const specificationItem = defineType({
       name: "label",
       title: "Label",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(80),
+      ],
     }),
     defineField({
       name: "value",
       title: "Value",
       type: "string",
-      validation: (rule) => rule.required().max(160),
+      validation: (rule) => [
+        rule.required().error("Add a short code, e.g. wedding."),
+        rule.max(160),
+      ],
     }),
   ],
   preview: {

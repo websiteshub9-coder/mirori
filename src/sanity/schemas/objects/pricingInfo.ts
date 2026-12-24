@@ -20,9 +20,10 @@ export const pricingInfo = defineType({
     }),
     defineField({
       name: "price",
-      title: "Starting price (numeric)",
+      title: "Starting price",
       type: "number",
-      description: "Optional. Leave empty until approved. Currency is GBP unless noted in the label.",
+      description:
+        "Optional. Leave empty until approved. Currency is GBP unless noted in the label.",
       hidden: ({ parent }) => Boolean(parent?.priceOnRequest),
       validation: (rule) => rule.min(0),
     }),
@@ -59,10 +60,12 @@ export const pricingInfo = defineType({
   validation: (rule) =>
     rule.custom((value) => {
       if (!value || typeof value !== "object") return true;
-      return validatePricing(value as {
-        priceOnRequest?: boolean;
-        price?: number;
-        priceLabel?: string;
-      });
+      return validatePricing(
+        value as {
+          priceOnRequest?: boolean;
+          price?: number;
+          priceLabel?: string;
+        },
+      );
     }),
 });

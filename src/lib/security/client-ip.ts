@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-/** Best-effort client IP for rate limiting / Turnstile — never trust for auth. */
+/** Best-effort client IP for the submission cooldown / Turnstile — never trust for auth. */
 export function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {

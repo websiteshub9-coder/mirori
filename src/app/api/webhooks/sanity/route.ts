@@ -1,22 +1,51 @@
-import { revalidatePath, revalidateTag } from "next/cache";
-import { type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { parseBody } from "next-sanity/webhook";
 
 import { jsonError, jsonOk } from "@/lib/api/responses";
-import { planRevalidation } from "@/lib/sanity/revalidate-map";
+import { applyRevalidation } from "@/lib/sanity/revalidate";
+import { isWebsiteContentType, planRevalidation } from "@/lib/sanity/revalidate-map";
 import { isValidApiKey } from "@/lib/security/api-key";
 
-function getRevalidateSecret(): string | undefined {
-  return process.env.SANITY_REVALIDATE_SECRET?.trim() || undefined;
+type WebhookBody = {
+  _type?: unknown;
+  _id?: unknown;
+  slug?: string | { current?: string } | null;
+};
+
+/** Names of the credentials that were sent, for diagnosing a rejected call. Never values. */
+function describeCredentials(request: NextRequest): string[] {
+  return ["x-sanity-webhook-secret", "sanity-webhook-signature", "authorization"].filter((name) =>
+    request.headers.has(name),
+  );
 }
 
 /**
- * Sanity publish webhook receiver.
- * Configure in Sanity with a secret query param or Authorization bearer matching
- * SANITY_REVALIDATE_SECRET. Payload should include `_type` and optionally `slug`.
+ * Two ways to authenticate, both with SANITY_REVALIDATE_SECRET:
+ * the `x-sanity-webhook-secret` header (or Bearer / ?secret=), or the signature Sanity adds
+ * when the value is typed into the webhook's own "Secret" field.
  */
+async function isAuthentic(request: NextRequest, secret: string): Promise<boolean> {
+  const authorization = request.headers.get("authorization");
+  const provided =
+    request.headers.get("x-sanity-webhook-secret")?.trim() ||
+    request.nextUrl.searchParams.get("secret") ||
+    (authorization?.toLowerCase().startsWith("bearer ") ? authorization.slice(7).trim() : null);
+  if (provided) return isValidApiKey(provided, secret);
+
+  if (!request.headers.has("sanity-webhook-signature")) return false;
+  try {
+    const { isValidSignature } = await parseBody(request.clone() as NextRequest, secret);
+    return isValidSignature === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Sanity publish webhook: refreshes the pages that show the changed document. */
 export async function POST(request: NextRequest) {
-  const expected = getRevalidateSecret();
-  if (!expected) {
+  const secret = process.env.SANITY_REVALIDATE_SECRET?.trim();
+  if (!secret) {
+    console.error("[sanity-webhook] SANITY_REVALIDATE_SECRET is missing");
     return jsonError(
       503,
       "webhook_not_configured",
@@ -24,45 +53,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const provided =
-    request.headers.get("x-sanity-webhook-secret")?.trim() ||
-    request.nextUrl.searchParams.get("secret") ||
-    (request.headers.get("authorization")?.toLowerCase().startsWith("bearer ")
-      ? request.headers.get("authorization")!.slice(7).trim()
-      : null);
-
-  if (!isValidApiKey(provided, expected)) {
+  if (!(await isAuthentic(request, secret))) {
+    console.warn("[sanity-webhook] rejected", { credentialsSent: describeCredentials(request) });
     return jsonError(401, "unauthorized", "Invalid webhook secret.");
   }
 
-  let body: {
-    _type?: string;
-    slug?: string | { current?: string };
-    _id?: string;
-  } = {};
-
+  let body: WebhookBody;
   try {
-    const text = await request.text();
-    if (text.trim()) {
-      body = JSON.parse(text) as typeof body;
-    }
+    body = JSON.parse(await request.text()) as WebhookBody;
   } catch {
+    console.warn("[sanity-webhook] body is not JSON");
     return jsonError(400, "invalid_json", "Webhook body must be valid JSON.");
   }
 
-  const plan = planRevalidation(body);
-
-  for (const tag of plan.tags) {
-    revalidateTag(tag, "max");
-  }
-  for (const path of plan.paths) {
-    revalidatePath(path);
+  const type = typeof body?._type === "string" ? body._type : undefined;
+  if (!type) {
+    console.warn("[sanity-webhook] payload has no _type; check the webhook projection");
+    return jsonError(400, "missing_type", "Webhook projection must include _type.");
   }
 
-  return jsonOk({
-    received: true,
-    type: body._type ?? null,
-    tags: plan.tags,
-    paths: plan.paths,
-  });
+  const operation = request.headers.get("sanity-operation");
+  const id = typeof body._id === "string" ? body._id : "";
+  if (!isWebsiteContentType(type) || /^(drafts|versions)\./.test(id)) {
+    return jsonOk({ received: true, ignored: true, type });
+  }
+
+  const plan = planRevalidation({ _type: type, slug: body.slug ?? undefined });
+  applyRevalidation(plan);
+  console.info("[sanity-webhook] refreshed", { type, operation, tags: plan.tags });
+  return jsonOk({ received: true, type, tags: plan.tags, paths: plan.paths });
 }

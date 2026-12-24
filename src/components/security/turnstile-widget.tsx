@@ -63,6 +63,12 @@ export function TurnstileWidget({ siteKey, onToken, onExpire, onError }: Props) 
       });
     }
 
+    function fail(event: Event) {
+      // Drop the failed tag so the next mount can load the script again.
+      (event.currentTarget as HTMLScriptElement).remove();
+      if (!cancelled) handleError();
+    }
+
     const existing = document.querySelector<HTMLScriptElement>(
       'script[data-mirori-turnstile="true"]',
     );
@@ -71,12 +77,14 @@ export function TurnstileWidget({ siteKey, onToken, onExpire, onError }: Props) 
       mount();
     } else if (existing) {
       existing.addEventListener("load", mount);
+      existing.addEventListener("error", fail);
     } else {
       const script = document.createElement("script");
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
       script.dataset.miroriTurnstile = "true";
       script.addEventListener("load", mount);
+      script.addEventListener("error", fail);
       document.head.appendChild(script);
     }
 

@@ -70,5 +70,5 @@ With Next.js 16 `cacheComponents`, the Node.js runtime is the default and the `r
 Not installed in Phase 1 (intentionally):
 
 - `@aws-sdk/client-s3` — add when implementing presigned uploads
-- Redis/KV clients — add when production rate limiting is approved
+- Redis/KV clients — not used; Turnstile and a honeypot protect the enquiry form
 - Email SDKs — add after provider approval

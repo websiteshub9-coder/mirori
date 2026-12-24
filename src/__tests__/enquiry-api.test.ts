@@ -30,30 +30,13 @@ vi.mock("@/lib/webhooks/dispatch", async () => {
   };
 });
 
-vi.mock("@/lib/security/turnstile", () => ({
-  verifyTurnstileToken: vi.fn(async (token?: string | null) => {
-    if (process.env.NODE_ENV !== "production" && !process.env.TURNSTILE_SECRET_KEY) {
-      return { ok: true };
-    }
-    if (!token) {
-      return { ok: false, code: "missing_token", message: "Missing token" };
-    }
-    if (token === "bad") {
-      return { ok: false, code: "invalid_token", message: "Invalid token" };
-    }
-    return { ok: true };
-  }),
-  isTurnstileConfigured: () => Boolean(process.env.TURNSTILE_SECRET_KEY),
-  isTurnstileDevBypassAllowed: () =>
-    process.env.NODE_ENV !== "production" && !process.env.TURNSTILE_SECRET_KEY,
-  getTurnstileSiteKey: () => process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-  getTurnstileSecretKey: () => process.env.TURNSTILE_SECRET_KEY,
-}));
+const siteverify = vi.fn();
+const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
 import { POST as postEnquiry } from "@/app/api/enquiries/route";
 import { POST as postIntegrationEnquiry } from "@/app/api/integrations/enquiries/route";
 import { __resetEnquiryDedupeForTests } from "@/lib/enquiries/dedupe";
-import { __resetMemoryRateLimitStoreForTests } from "@/lib/security/rate-limit";
+import { __resetCooldownsForTests } from "@/lib/security/rate-limit";
 
 function jsonRequest(url: string, body: unknown, headers?: HeadersInit) {
   return new Request(url, {
@@ -66,6 +49,10 @@ function jsonRequest(url: string, body: unknown, headers?: HeadersInit) {
   }) as unknown as import("next/server").NextRequest;
 }
 
+function verdict(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
+}
+
 const validBody = {
   name: "Alex Example",
   email: "alex@example.com",
@@ -76,7 +63,7 @@ const validBody = {
 
 describe("enquiry APIs", () => {
   beforeEach(() => {
-    __resetMemoryRateLimitStoreForTests();
+    __resetCooldownsForTests();
     __resetEnquiryDedupeForTests();
     sendEmail.mockReset();
     dispatchEnquiryCreatedWebhook.mockReset();
@@ -84,9 +71,15 @@ describe("enquiry APIs", () => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("ENQUIRY_TO_EMAIL", "team@example.com");
     vi.stubEnv("ENQUIRY_FROM_EMAIL", "noreply@mirori.co.uk");
-    delete process.env.TURNSTILE_SECRET_KEY;
-    delete process.env.UPSTASH_REDIS_REST_URL;
-    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret-value");
+    siteverify.mockReset();
+    siteverify.mockImplementation(async (_url: string, init: RequestInit) => {
+      const token = (init.body as URLSearchParams).get("response");
+      return token === "ok-token"
+        ? verdict({ success: true })
+        : verdict({ success: false, "error-codes": ["invalid-input-response"] });
+    });
+    vi.stubGlobal("fetch", siteverify);
     sendEmail.mockResolvedValue({ sent: true, providerId: "email_1" });
     dispatchEnquiryCreatedWebhook.mockResolvedValue({
       delivered: false,
@@ -96,6 +89,7 @@ describe("enquiry APIs", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
 
@@ -155,15 +149,54 @@ describe("enquiry APIs", () => {
     expect(response.status).toBe(422);
   });
 
-  it("rejects spam verification failure", async () => {
-    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
-    const response = await postEnquiry(
-      jsonRequest("http://localhost/api/enquiries", {
-        ...validBody,
-        turnstileToken: "bad",
-      }),
-    );
-    expect(response.status).toBe(403);
+  it("verifies the token with Cloudflare Siteverify", async () => {
+    await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
+    expect(siteverify).toHaveBeenCalledTimes(1);
+    const [url, init] = siteverify.mock.calls[0]!;
+    expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    expect(init.body.get("secret")).toBe("test-secret-value");
+    expect(init.body.get("response")).toBe("ok-token");
+  });
+
+  it.each(["development", "production"])("requires a valid token in %s", async (mode) => {
+    vi.stubEnv("NODE_ENV", mode);
+    for (const turnstileToken of [undefined, "", "bad"]) {
+      const response = await postEnquiry(
+        jsonRequest("http://localhost/api/enquiries", { ...validBody, turnstileToken }),
+      );
+      expect(response.status).toBe(403);
+    }
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the secret is missing in development", "development", ""],
+    ["the secret is missing in production", "production", ""],
+    ["a Cloudflare test secret is used in production", "production", "1x0000000000000000000000000000000AA"],
+  ])("refuses enquiries when %s", async (_label, mode, secret) => {
+    vi.stubEnv("NODE_ENV", mode);
+    vi.stubEnv("TURNSTILE_SECRET_KEY", secret);
+    const response = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
+    expect(response.status).toBe(503);
+    expect((await response.json()).error.code).toBe("not_configured");
+    expect(siteverify).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["is unreachable", () => Promise.reject(new TypeError("fetch failed")), 503, "provider_error"],
+    ["returns an error page", async () => new Response("<html>", { status: 502 }), 503, "provider_error"],
+    ["rejects the secret", async () => verdict({ success: false, "error-codes": ["invalid-input-secret"] }, 400), 503, "not_configured"],
+    ["reports a used token", async () => verdict({ success: false, "error-codes": ["timeout-or-duplicate"] }), 403, "invalid_token"],
+  ])("does not send when Cloudflare %s", async (_label, answer, status, code) => {
+    siteverify.mockImplementation(answer);
+    const response = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
+    expect(response.status).toBe(status);
+    expect((await response.json()).error.code).toBe(code);
+    expect(sendEmail).not.toHaveBeenCalled();
+    const logged = JSON.stringify(errorLog.mock.calls);
+    expect(logged).not.toContain("test-secret-value");
+    expect(logged).not.toContain("ok-token");
   });
 
   it("returns 502 when email provider fails", async () => {
@@ -191,18 +224,24 @@ describe("enquiry APIs", () => {
     expect(json.data.webhookDelivered).toBe(false);
   });
 
-  it("rate-limits repeated website submissions", async () => {
-    for (let i = 0; i < 8; i += 1) {
-      const response = await postEnquiry(
-        jsonRequest("http://localhost/api/enquiries", {
-          ...validBody,
-          message: `${validBody.message} Note ${i}.`,
-        }),
-      );
-      expect(response.status).toBe(200);
+  it("asks for a short pause before a different enquiry, then accepts it", async () => {
+    vi.useFakeTimers();
+    try {
+      const url = "http://localhost/api/enquiries";
+      const corrected = { ...validBody, phone: "07700 900124" };
+      expect((await postEnquiry(jsonRequest(url, validBody))).status).toBe(200);
+      const paused = await postEnquiry(jsonRequest(url, corrected));
+      expect(paused.status).toBe(429);
+      expect(paused.headers.get("Retry-After")).toBe("30");
+      expect((await paused.json()).error.message).toContain("wait 30 seconds");
+
+      vi.advanceTimersByTime(30_000);
+      const accepted = await postEnquiry(jsonRequest(url, corrected));
+      expect((await accepted.json()).data.duplicate).toBe(false);
+      expect(sendEmail).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
     }
-    const blocked = await postEnquiry(jsonRequest("http://localhost/api/enquiries", validBody));
-    expect(blocked.status).toBe(429);
   });
 
   it("rejects integration calls without API key", async () => {
@@ -297,14 +336,6 @@ describe("enquiry APIs", () => {
     expect(new Set(bodies.map((body) => body.data.reference)).size).toBe(1);
     // One enquiry email and one acknowledgement.
     expect(sendEmail).toHaveBeenCalledTimes(2);
-  });
-
-  it("delivers a resend that corrects the phone number", async () => {
-    const url = "http://localhost/api/enquiries";
-    await postEnquiry(jsonRequest(url, { ...validBody, phone: "07700 900123" }));
-    const corrected = await postEnquiry(jsonRequest(url, { ...validBody, phone: "07700 900124" }));
-    expect((await corrected.json()).data.duplicate).toBe(false);
-    expect(sendEmail).toHaveBeenCalledTimes(4);
   });
 
   it("lets the visitor retry after a failed send", async () => {

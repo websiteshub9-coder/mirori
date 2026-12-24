@@ -9,13 +9,13 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const blogPost = defineType({
   name: "blogPost",
-  title: "Blog Post",
+  title: "Article",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "meta", title: "Publishing" },
-    { name: "relations", title: "Related" },
-    { name: "seo", title: "SEO" },
+    { name: "meta", title: "Author and topics" },
+    { name: "relations", title: "Related content" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -23,37 +23,59 @@ export const blogPost = defineType({
       title: "Title",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(140),
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(140),
+      ],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "Click “Generate” to create it from the title. Avoid changing it on a live page: old links to it stop working.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
+    }),
+    defineField({
+      name: "featuredImage",
+      title: "Cover image",
+      type: "mediaRef",
+      description:
+        "The large photo at the top of the article and on the blog page. Landscape works best. Add alt text.",
+      group: "content",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "excerpt",
-      title: "Excerpt",
+      title: "Short summary",
       type: "text",
+      description: "One or two sentences shown on the blog page and in search results.",
       rows: 3,
       group: "content",
       validation: (rule) => rule.max(300),
     }),
     defineField({
       name: "body",
-      title: "Body",
+      title: "Article text",
       type: "richText",
       group: "content",
     }),
     defineField({
-      name: "featuredImage",
-      title: "Featured image",
-      type: "mediaRef",
+      name: "publishedAt",
+      title: "Publication date",
+      type: "datetime",
+      description:
+        "The date shown on the article. Without a date, the article stays hidden even after you click Publish.",
       group: "content",
-      description: "Optional. When uploaded, add descriptive alt text.",
-      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+      initialValue: () => new Date().toISOString(),
+      validation: (rule) =>
+        rule
+          .custom((value) =>
+            value ? true : "Add a date, or this article will not appear on the website.",
+          )
+          .warning(),
     }),
     defineField({
       name: "authorName",
@@ -79,13 +101,6 @@ export const blogPost = defineType({
       options: { layout: "tags" },
     }),
     defineField({
-      name: "publishedAt",
-      title: "Published date",
-      type: "datetime",
-      group: "meta",
-      description: "Set this to publish the post. Leave empty to keep it off the public site.",
-    }),
-    defineField({
       name: "featured",
       title: "Feature on the blog page",
       type: "boolean",
@@ -97,16 +112,16 @@ export const blogPost = defineType({
       name: "updatedAt",
       title: "Updated date",
       type: "datetime",
+      description: "Optional. Fill this in after a meaningful update to an older article.",
       group: "meta",
     }),
     defineField({
       name: "aiGeneratedDraft",
       title: "AI-generated draft",
       type: "boolean",
+      description: "A reminder for your team that this text still needs a human check.",
       group: "meta",
       initialValue: false,
-      description:
-        "Mark AI-assisted content. Keep unpublished until an authorized Mirori editor reviews and publishes.",
     }),
     defineField({
       name: "relatedServices",
@@ -125,7 +140,7 @@ export const blogPost = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),
@@ -142,11 +157,16 @@ export const blogPost = defineType({
       title: "title",
       subtitle: "publishedAt",
       ai: "aiGeneratedDraft",
+      media: "featuredImage.sanityImage",
     },
-    prepare({ title, subtitle, ai }) {
+    prepare({ title, subtitle, ai, media }) {
+      const date = subtitle
+        ? new Date(subtitle).toLocaleDateString("en-GB", { dateStyle: "medium" })
+        : "No publication date: hidden from the website";
       return {
-        title: title || "Blog post",
-        subtitle: [ai ? "AI draft" : null, subtitle].filter(Boolean).join(" · "),
+        title: title || "Article without a title",
+        subtitle: [ai ? "AI draft" : null, date].filter(Boolean).join(" · "),
+        media,
       };
     },
   },

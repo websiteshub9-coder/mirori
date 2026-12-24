@@ -1,118 +1,101 @@
-# Mirori CMS — Client editing guide
+# How to update your Mirori website
 
-Studio address (local): [http://localhost:3000/studio](http://localhost:3000/studio)  
-Project: `cvubs1pr` · Dataset: `production`
+This guide is for the business owner and team. You do not need any technical knowledge.
 
-Sign in with the Sanity account that has access to the Mirori project (Google, GitHub, or email).
+## 1. Open the CMS
 
-## 1. Open Studio
+1. Go to your website address followed by `/studio`, for example `https://mirori-kappa.vercel.app/studio`.
+2. Sign in with the account that was invited to the Mirori project (Google, GitHub or email).
 
-1. Go to `/studio`
-2. Choose a login provider
-3. You should see **Mirori Content** with groups such as Website settings, Homepage, Services, Gallery
+The menu on the left is grouped by what you want to change.
 
-## 2. Edit homepage headings and text
+| I want to change… | Go to |
+| --- | --- |
+| Homepage | Website → **Homepage** |
+| Logo, phone, WhatsApp, social links, cookie banner | Website → **Website settings** |
+| Links at the top of the site | Website → **Top menu** |
+| Links and text at the bottom | Website → **Footer** |
+| A service page | Services → **All services** |
+| Photos | Content → **Gallery** |
+| Equipment, articles, reviews, questions | Content → **Equipment / Blog / Reviews / FAQs** |
+| About page, London / Manchester / UK pages | Company → **About Mirori / Locations** |
+| Contact page, enquiry form choices | Enquiries and policies → **Contact page and enquiry form** |
+| Privacy and cookie policies | Enquiries and policies → **Privacy and cookie policies** |
 
-1. Open **Homepage**
-2. You should see **Mirori Homepage** with sections in this live layout order:
-   - **Primary service panels** (includes the scrolling services marquee)
-   - **Brand intro** (Premium Event Experiences typewriter + studio scene)
-   - Orbit → Gallery → Why Mirori → Testimonials → Enquiry
-3. Expand a section → edit **Section heading** and **Supporting text**
-4. Click **Publish**
-5. Hard-refresh the public homepage (`/`). Locally, published changes should appear after refresh. On the live site, the Sanity webhook must be configured so Publish updates the site without a redeploy.
+## 2. Edit and publish
 
-The website enforces that live order even if Studio order drifts. Keep the optional **Hero collage** on **Show on website = off** unless you deliberately want it on the page.
+1. Open the page or item and make your changes. They save by themselves as a **draft**.
+2. Visitors cannot see a draft.
+3. Click **Publish** when you are happy.
+4. Watch the message at the bottom left:
+   - **“Website refreshed”** means visitors now see your change. Reload the page to check it.
+   - **“…could not be refreshed yet”** means your text is safely published. Click **Try again**.
 
-**Fallback hero image** and **Why Mirori → Supporting media** are optional — leave them blank unless you need them.
+Items have a “Used on…” box at the top. Click it to jump to the page that shows them.
 
-## 3. Replace homepage images
+## 3. Pictures
 
-1. In **Homepage → Hero collage → Hero collage photos**
-2. Open a Polaroid frame → **Photo** → keep source as **Sanity upload**
-3. Upload a new image and set **Alt text**
-4. To change the four big panels, edit each **Service** document’s hero image (or swap which services are linked in Primary service panels)
-5. Publish
+- Drag a photo onto the box, or click **Upload**. Do the same to replace one.
+- Use the crop button to choose the part that must always stay visible, such as faces.
+- **Alt text** is one short sentence saying what the photo shows. It helps blind visitors and Google. Leave it empty only for pure decoration.
+- Large photos look best: at least 1600 pixels wide.
 
-Tip: use separate photos for each frame (do not upload one pre-made collage).
+## 4. Website settings
 
-## 4. Edit service pages
+- **Business and logo:** the main logo, a light logo for the footer and the browser tab icon. Leave them empty to keep the built-in MIRORI design.
+- **Contact:** email, phone and WhatsApp. Include the country code, for example +44.
+- **Social sharing:** the picture shown when someone shares a page that has none of its own.
 
-1. Open **Services**
-2. Choose a service (e.g. 360 Photo Booth Hire)
-3. Edit title, short description, hero image, features, process, pricing (POA until approved), SEO
-4. Publish → check `/experiences/...`
+## 5. Homepage
 
-## 5. Add gallery images
+Click a section to change its heading, text, pictures and buttons. Turn **Show on website** off to hide a section without deleting it. The sections always appear in the same order on the website.
 
-1. **Gallery → Gallery items → Create**
-2. Upload media, add caption and alt text
-3. Assign a category and sort order
-4. Set **Approval status** to **Approved**
-5. Publish → check `/gallery/`
+The four large panels at the top use each service’s own name and photo. Change those under **All services**, in the **Homepage panel** tab.
 
-## 6. Add testimonials
+## 6. Services
 
-1. **Company → Testimonials → Create**
-2. Add client name, quote, optional portrait and company
-3. Only add a star rating when it is genuine
-4. Optional external URL makes the card clickable
-5. Set **Approval status** to **Approved** only for real client reviews
-6. Publish
+Open a service and use the tabs: **Top of the page** for the heading and main image, **Introduction**, **Benefits & steps**, **Gallery** and **Pricing**. Please do not change the **Page address** of a live service, because existing links would stop working.
 
-Demo drafts named `[Demo] …` must not be published as real reviews.
+## 7. Gallery photos
 
-## 7. Manage equipment
+1. Go to **Gallery → All photos** and click **+**.
+2. Upload the photograph and add alt text.
+3. Enter a short title.
+4. Choose a category.
+5. Set approval to **Approved: show on the website**.
+6. Click **Publish**.
 
-1. **Equipment → Categories / Equipment items**
-2. Edit names, images, descriptions, specifications
-3. Keep pricing as **Price on request** unless Mirori has approved a figure
-4. This is not an online shop
+A photo appears only when it is both **Approved** and **Published**. **Photos not on the website yet** lists the ones still waiting. To take a photo down without deleting it, choose **Rejected** and publish.
 
-## 8. Edit FAQs
+## 8. Blog articles
 
-1. **Company → FAQs** for individual questions
-2. **Company → FAQ page** for the page heading and intro
+1. Go to **Blog → All articles** and click **+**.
+2. Enter the title and click **Generate** next to the page address.
+3. Add a cover image, a short summary and the article text.
+4. Check the **publication date**. An article without a date stays hidden.
+5. Click **Publish**.
 
-## 9. Publish blog posts
+The **Search engine settings** tab is optional. It controls how the article looks in Google.
 
-1. **Blog → Blog posts**
-2. Write the article, add image and categories
-3. Set a **Published at** date only when ready to go live
-4. Draft demo posts stay unpublished until rewritten
+## 9. Everything else
 
-## 10. Update contact information
+- **Equipment:** set availability to **Unavailable** to hide an item.
+- **Reviews:** use genuine client reviews only. Like photos, they need **Approved** and **Publish**.
+- **FAQs:** one entry per question. Lower display order numbers come first.
+- **About Mirori** and **Locations:** edit the text and pictures, then publish.
+- **Policies:** ask a legal adviser to approve the wording. The website has pages for the privacy policy and the cookie policy only.
 
-1. Prefer **Website settings → Site settings** for phone, WhatsApp and social links
-2. **Contact and legal → Contact page** for form headings and success messages
+## 10. If something looks wrong
 
-## 11. Edit navigation and footer
+| What you see | What to do |
+| --- | --- |
+| **Publish** is grey | There is nothing new to publish, or a field needs attention. Look for a red mark. |
+| A red mark or message | Click it. It takes you to the field and says what to add. A yellow message is only advice. |
+| A photo is missing from the gallery | Check that it is **Approved** and **Published**. |
+| An article is missing | Check that it has a publication date and is **Published**. |
+| My change is not on the website | Check for a yellow “Draft” dot, and publish. Then reload the page. If it is still old after five minutes, contact your developer. |
+| “Could not be refreshed yet” | Click **Try again**. Your content is not lost. |
+| I cannot sign in | Use the account that received the invitation. Ask the project owner to invite you again if needed. |
+| The CMS does not open | Check your internet connection and click **Try again**. |
 
-1. **Website settings → Navigation**
-2. **Website settings → Footer**
-3. Publish, then refresh the website
-
-## 12. Manage SEO
-
-On each page document, open the **SEO** group:
-
-- SEO title / meta description
-- Open Graph fields
-- Canonical path where shown
-- noIndex for draft legal pages until counsel approves
-
-## 13. Save / Draft vs Publish
-
-- **Save** / auto-save keeps a draft
-- **Publish** makes content visible on the public website
-- Unpublished drafts are not shown to ordinary visitors
-
-## 14. Preview unpublished changes
-
-Use Studio **Presentation** (when configured) or ask a developer to open draft mode. Public visitors must never see drafts.
-
-## Important content rules
-
-- Do not invent prices, fake reviews, office addresses or legal claims
-- Gallery demonstration media should be replaced with Mirori-approved portfolio
-- Legal pages remain drafts until counsel reviews them
+You can undo a published change: open the item, click the clock or **⋯** menu, choose **History**, pick an earlier version and restore it.

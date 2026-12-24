@@ -20,10 +20,8 @@ export const whyChooseSection = defineType({
       name: "media",
       title: "Supporting media",
       type: "mediaRef",
-      description:
-        "Optional. Not shown on the current homepage benefits cards — safe to leave empty. Empty alt is allowed for unused or decorative media; add a description only if you plan to display this image.",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+      description: "Not shown on the website at the moment. Safe to leave empty.",
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
   ],
   preview: {

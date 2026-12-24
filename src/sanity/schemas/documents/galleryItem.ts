@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 
+import { approvalLabel } from "../../lib/approval-label";
 import {
   validateDescriptiveMediaRef,
   validateRequiredDescriptiveMediaRef,
@@ -11,92 +12,115 @@ import {
  */
 export const galleryItem = defineType({
   name: "galleryItem",
-  title: "Gallery Item",
+  title: "Photo",
   type: "document",
   groups: [
-    { name: "content", title: "Content", default: true },
-    { name: "media", title: "Media" },
-    { name: "rights", title: "Rights & approval" },
-    { name: "relations", title: "Related" },
-    { name: "seo", title: "SEO" },
+    { name: "photo", title: "Photo", default: true },
+    { name: "details", title: "More details" },
+    { name: "rights", title: "Photo rights" },
   ],
   fields: [
+    defineField({
+      name: "media",
+      title: "Photograph",
+      type: "mediaRef",
+      description:
+        "Step 1. Upload the photo (at least 1600 pixels wide looks best), then describe it in the alt text box below the photo.",
+      group: "photo",
+      validation: (rule) =>
+        rule.custom((value) => validateRequiredDescriptiveMediaRef(value)),
+    }),
     defineField({
       name: "title",
       title: "Title",
       type: "string",
-      group: "content",
-      validation: (rule) => rule.required().max(120),
       description:
-        "Shown in the gallery lightbox and used to label the photo for screen readers and search.",
+        "Step 2. A short descriptive title, e.g. “Sparkler exit at a summer wedding”. Visitors see it when they open the photo.",
+      group: "photo",
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(120),
+      ],
+    }),
+    defineField({
+      name: "category",
+      title: "Category",
+      type: "reference",
+      description:
+        "Step 3. Choose where the photo appears in the gallery filters. Add new categories under Gallery → Categories.",
+      group: "photo",
+      to: [{ type: "galleryCategory" }],
+      weak: true,
+    }),
+    defineField({
+      name: "approvalStatus",
+      title: "Approval status",
+      type: "string",
+      description:
+        "Step 4. Choose “Approved”, then click Publish. Only approved photos appear on the website.",
+      group: "photo",
+      options: {
+        list: [
+          { title: "Not ready", value: "draft" },
+          { title: "Waiting for approval", value: "pending" },
+          { title: "Approved: show on the website", value: "approved" },
+          { title: "Rejected: keep off the website", value: "rejected" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "draft",
+    }),
+    defineField({
+      name: "caption",
+      title: "Caption",
+      type: "string",
+      group: "photo",
+      validation: (rule) => rule.max(200),
+      description: "Short line shown under the photo in the lightbox.",
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
-      group: "content",
+      description: "Not used by the website yet.",
+      group: "details",
+      hidden: ({ value }) => !value,
       options: { source: "title", maxLength: 96 },
-      description: "Optional. Useful for future deep links; the main gallery page does not require it.",
     }),
     defineField({
       name: "description",
       title: "Description",
       type: "text",
       rows: 3,
-      group: "content",
+      group: "details",
       validation: (rule) => rule.max(400),
       description: "Optional longer description. Included in gallery search.",
-    }),
-    defineField({
-      name: "category",
-      title: "Category",
-      type: "reference",
-      group: "content",
-      to: [{ type: "galleryCategory" }],
-      weak: true,
-      description: "Used by the gallery filters. Manage categories under Gallery categories.",
-    }),
-    defineField({
-      name: "media",
-      title: "Media",
-      type: "mediaRef",
-      group: "media",
-      validation: (rule) =>
-        rule.required().custom((value) => validateRequiredDescriptiveMediaRef(value)),
-      description:
-        "Upload an image here (Sanity upload — recommended). Recommended ~1600×1200 or larger. Add clear alt text on the image. Only switch to Cloudflare R2 when that pipeline is connected.",
     }),
     defineField({
       name: "posterImage",
       title: "Video poster / thumbnail",
       type: "mediaRef",
-      group: "media",
-      description:
-        "Optional. Recommended when the main media is video. Leave empty for ordinary image items. If set, add descriptive alt text. Sanity uploads do not need any R2 fields.",
-      validation: (rule) =>
-        rule.custom((value) => validateDescriptiveMediaRef(value)),
+      description: "Only for older video items: the still image shown before the video plays.",
+      group: "details",
+      hidden: ({ document, value }) =>
+        !value && (document?.media as { r2?: { mediaType?: string } })?.r2?.mediaType !== "video",
+      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "altText",
       title: "Alt text override",
       type: "string",
-      group: "media",
-      description: "Optional override. Prefer alt text on the media record itself.",
+      description:
+        "Older alt text for this photo. New photos use the alt text on the image itself.",
+      group: "details",
+      hidden: ({ value }) => !value,
       validation: (rule) => rule.max(160),
-    }),
-    defineField({
-      name: "caption",
-      title: "Caption",
-      type: "string",
-      group: "media",
-      validation: (rule) => rule.max(200),
-      description: "Short line shown under the photo in the lightbox.",
     }),
     defineField({
       name: "cardShape",
       title: "Shape in the gallery grid",
       type: "string",
-      group: "media",
+      group: "details",
       options: {
         list: [
           { title: "Automatic (recommended)", value: "auto" },
@@ -115,7 +139,7 @@ export const galleryItem = defineType({
       name: "eventType",
       title: "Event type",
       type: "string",
-      group: "content",
+      group: "details",
       options: {
         list: [
           { title: "Wedding", value: "wedding" },
@@ -131,14 +155,14 @@ export const galleryItem = defineType({
       name: "eventDate",
       title: "Event date",
       type: "date",
-      group: "content",
+      group: "details",
       description: "Optional. Only publish dates Mirori has approved for public display.",
     }),
     defineField({
       name: "locationLabel",
       title: "Location label",
       type: "string",
-      group: "content",
+      group: "details",
       description: "Optional display label (city/region). Not a claim of a physical office.",
       validation: (rule) => rule.max(80),
     }),
@@ -146,14 +170,14 @@ export const galleryItem = defineType({
       name: "location",
       title: "Location (legacy string)",
       type: "string",
-      group: "content",
+      group: "details",
       hidden: true,
     }),
     defineField({
       name: "featured",
-      title: "Featured",
+      title: "Feature this",
       type: "boolean",
-      group: "content",
+      group: "details",
       initialValue: false,
       description:
         "Featured items are preferred by the homepage gallery. To feature photos on the Gallery page, pick them under Gallery Page → Featured collection.",
@@ -162,30 +186,14 @@ export const galleryItem = defineType({
       name: "sortOrder",
       title: "Display order",
       type: "number",
-      group: "content",
+      group: "details",
       initialValue: 0,
       validation: (rule) => rule.integer(),
       description: "Lower numbers appear first in the gallery.",
     }),
     defineField({
-      name: "approvalStatus",
-      title: "Approval status",
-      type: "string",
-      group: "rights",
-      options: {
-        list: [
-          { title: "Draft", value: "draft" },
-          { title: "Pending approval", value: "pending" },
-          { title: "Approved", value: "approved" },
-          { title: "Rejected", value: "rejected" },
-        ],
-      },
-      initialValue: "draft",
-      description: "Only Approved items appear on the public website.",
-    }),
-    defineField({
       name: "sourceUrl",
-      title: "Source URL",
+      title: "Where the photo came from (link)",
       type: "url",
       group: "rights",
     }),
@@ -215,16 +223,17 @@ export const galleryItem = defineType({
       name: "relatedService",
       title: "Related service",
       type: "reference",
-      group: "relations",
+      group: "details",
       to: [{ type: "service" }],
       weak: true,
       description: "Optional. The lightbox links to this experience page.",
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
-      group: "seo",
+      group: "details",
+      hidden: ({ value }) => !value,
       description: "Optional. Reserved for future item pages; not required for the main gallery.",
     }),
   ],
@@ -249,13 +258,13 @@ export const galleryItem = defineType({
     },
     prepare({ title, category, approvalStatus, featured, mediaType, media }) {
       const bits = [
-        approvalStatus,
+        approvalLabel(approvalStatus),
         category,
-        mediaType === "video" ? "video" : "image",
+        mediaType === "video" ? "video" : null,
         featured ? "featured" : null,
       ].filter(Boolean);
       return {
-        title: title || "Gallery item",
+        title: title || "Photo without a title",
         subtitle: bits.join(" · "),
         media,
       };

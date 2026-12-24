@@ -2,6 +2,7 @@ import { defineQuery } from "next-sanity";
 
 import {
   ctaFields,
+  defaultSocialImageFields,
   equipmentCardFields,
   equipmentCategoryFields,
   faqCardFields,
@@ -12,7 +13,6 @@ import {
   mediaRefFields,
   orbitNodeFields,
   pricingFields,
-  r2MediaFields,
   seoFields,
   serviceCardFields,
   specificationItemFields,
@@ -99,7 +99,7 @@ export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings" && _id =
   serviceAreas,
   socialLinks[]{ platform, label, url },
   defaultSeo{${seoFields}},
-  defaultOgImage{${r2MediaFields}},
+  ${defaultSocialImageFields},
   analytics,
   cookieConsent{
     enabled,
@@ -464,7 +464,7 @@ export const locationBySlugQuery = defineQuery(`*[_type == "locationPage" && slu
   images[]{${mediaRefFields}},
   relevantServices[]->{${serviceCardFields}},
   faqs[]->{${faqCardFields}},
-  galleryItems[]->{${galleryItemCardFields}},
+  "galleryItems": galleryItems[@->approvalStatus == "approved"]->{${galleryItemCardFields}},
   cta{${ctaFields}},
   sortOrder,
   seo{${seoFields}}

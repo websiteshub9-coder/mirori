@@ -4,13 +4,13 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const testimonialsSection = defineType({
   name: "testimonialsSection",
-  title: "Testimonials",
+  title: "Reviews",
   type: "object",
   fields: [
     ...sectionBaseFields,
     defineField({
       name: "testimonials",
-      title: "Testimonials",
+      title: "Reviews",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "testimonial" }] })],
       description:
@@ -18,7 +18,7 @@ export const testimonialsSection = defineType({
     }),
     defineField({
       name: "maxItems",
-      title: "Max items (auto mode)",
+      title: "How many to show automatically",
       type: "number",
       initialValue: 6,
       description:

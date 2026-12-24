@@ -10,7 +10,7 @@ export const enquiryOption = defineType({
       name: "value",
       title: "Value",
       type: "string",
-      description: "Stable slug sent with the enquiry (lowercase, hyphenated).",
+      description: "A short code for your records: lowercase words joined with hyphens, e.g. corporate-event. Visitors do not see it.",
       validation: (rule) =>
         rule
           .required()
@@ -24,7 +24,10 @@ export const enquiryOption = defineType({
       name: "label",
       title: "Label",
       type: "string",
-      validation: (rule) => rule.required().max(120),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(120),
+      ],
     }),
   ],
   preview: {

@@ -8,7 +8,7 @@ import { validateRequiredDescriptiveMediaRef } from "../../lib/media-field-valid
  */
 export const polaroidFrame = defineType({
   name: "polaroidFrame",
-  title: "Polaroid frame",
+  title: "Collage photo",
   type: "object",
   fields: [
     defineField({
@@ -24,7 +24,7 @@ export const polaroidFrame = defineType({
         ],
         layout: "radio",
       },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Choose where this photo goes."),
     }),
     defineField({
       name: "media",
@@ -32,7 +32,7 @@ export const polaroidFrame = defineType({
       type: "mediaRef",
       description: "Required collage photo. Add descriptive alt text for accessibility.",
       validation: (rule) =>
-        rule.required().custom((value) => validateRequiredDescriptiveMediaRef(value)),
+        rule.custom((value) => validateRequiredDescriptiveMediaRef(value)),
     }),
     defineField({
       name: "caption",

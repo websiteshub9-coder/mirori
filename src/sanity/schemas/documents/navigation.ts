@@ -2,26 +2,27 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const navigation = defineType({
   name: "navigation",
-  title: "Navigation",
+  title: "Top menu",
   type: "document",
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       initialValue: "Main navigation",
       validation: (rule) => rule.max(80),
     }),
     defineField({
       name: "primaryItems",
-      title: "Main navigation items",
+      title: "Menu links",
       type: "array",
       of: [defineArrayMember({ type: "navItem" })],
-      description: "Drag to reorder. Nested items appear as dropdowns on the frontend.",
+      description: "Drag to reorder. Turn “Visible” off to hide a link without deleting it.",
     }),
     defineField({
       name: "cta",
-      title: "Header CTA",
+      title: "Button in the top menu",
       type: "cta",
     }),
   ],

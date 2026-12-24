@@ -15,7 +15,7 @@ import { ExperienceBenefitsStrip } from "@/features/services/sections/experience
 import { proposedRoutes } from "@/config/routes";
 import { getSiteUrl, siteConfig } from "@/config/site";
 import { cleanText } from "@/lib/content/cta";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 export const instant = false;
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImage =
     page.seo?.ogImage?.publicUrl || resolveMediaRef(page.heroMedia)?.url || null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.heading?.trim() || "Equipment & Supplies",
     fallbackDescription:

@@ -12,20 +12,20 @@ import {
  */
 export const galleryPage = defineType({
   name: "galleryPage",
-  title: "Gallery Page",
+  title: "Gallery page text",
   type: "document",
   groups: [
-    { name: "hero", title: "Hero", default: true },
+    { name: "hero", title: "Top of the page", default: true },
     { name: "intro", title: "Introduction" },
     { name: "featured", title: "Featured collection" },
     { name: "collection", title: "Main gallery" },
     { name: "closing", title: "Closing banner" },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
       initialValue: "Gallery",
       group: "hero",
@@ -33,7 +33,7 @@ export const galleryPage = defineType({
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       group: "hero",
       description: "Small uppercase line above the heading, e.g. “Our Work”.",
@@ -44,12 +44,12 @@ export const galleryPage = defineType({
       title: "Heading",
       type: "string",
       group: "hero",
-      description: "The page’s main title (H1), e.g. “Moments worth remembering.”",
+      description: "The largest heading on the page, e.g. “Moments worth remembering.”",
       validation: (rule) => rule.max(120),
     }),
     defineField({
       name: "headingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "hero",
       description:
@@ -58,7 +58,7 @@ export const galleryPage = defineType({
     }),
     defineField({
       name: "introduction",
-      title: "Hero description",
+      title: "Text under the heading",
       type: "text",
       rows: 4,
       group: "hero",
@@ -77,11 +77,12 @@ export const galleryPage = defineType({
       title: "Secondary link",
       type: "cta",
       group: "hero",
-      description: "Optional text link beside the button, e.g. “Browse the collection” linking to #collection.",
+      description:
+        "Optional text link beside the button, e.g. “Browse the collection” linking to #collection.",
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero image",
+      title: "Main image",
       type: "mediaRef",
       group: "hero",
       description:
@@ -90,7 +91,7 @@ export const galleryPage = defineType({
     }),
     defineField({
       name: "heroMobileMedia",
-      title: "Hero image (mobile crop)",
+      title: "Main image for phones (optional)",
       type: "mediaRef",
       group: "hero",
       description:
@@ -100,7 +101,7 @@ export const galleryPage = defineType({
 
     defineField({
       name: "introEyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       group: "intro",
       description: "Small uppercase line, e.g. “The Mirori Collection”.",
@@ -116,11 +117,12 @@ export const galleryPage = defineType({
     }),
     defineField({
       name: "introHeadingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "intro",
       description: "Optional phrase copied exactly from the heading, shown in the brand gradient.",
-      validation: (rule) => rule.max(40).custom(accentWithin("introHeading", "introduction heading")),
+      validation: (rule) =>
+        rule.max(40).custom(accentWithin("introHeading", "introduction heading")),
     }),
     defineField({
       name: "introDescription",
@@ -141,8 +143,9 @@ export const galleryPage = defineType({
     }),
     defineField({
       name: "featuredEyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "featured",
       validation: (rule) => rule.max(60),
     }),
@@ -187,8 +190,9 @@ export const galleryPage = defineType({
 
     defineField({
       name: "collectionEyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "collection",
       validation: (rule) => rule.max(60),
     }),
@@ -267,7 +271,7 @@ export const galleryPage = defineType({
 
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

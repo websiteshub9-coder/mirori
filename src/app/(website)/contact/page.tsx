@@ -8,7 +8,7 @@ import {
 } from "@/features/contact/load-contact";
 import { isCanonicalServiceSlug } from "@/features/services/lib/service-slugs";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 type PageProps = {
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     .filter(Boolean)
     .join(" ");
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: titleParts || page.title?.trim() || "Contact",
     fallbackDescription:

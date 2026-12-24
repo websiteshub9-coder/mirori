@@ -20,7 +20,7 @@ export const openingHours = defineType({
           { title: "Sunday", value: "sunday" },
         ],
       },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Choose a day."),
     }),
     defineField({
       name: "closed",
@@ -54,7 +54,9 @@ export const openingHours = defineType({
     prepare({ title, closed, opensAt, closesAt }) {
       return {
         title: title ? title.charAt(0).toUpperCase() + title.slice(1) : "Hours",
-        subtitle: closed ? "Closed" : [opensAt, closesAt].filter(Boolean).join(" – ") || "Hours TBC",
+        subtitle: closed
+          ? "Closed"
+          : [opensAt, closesAt].filter(Boolean).join(" – ") || "Hours TBC",
       };
     },
   },

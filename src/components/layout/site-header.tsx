@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
-import { MiroriWordmark } from "@/components/brand/mirori-wordmark";
+import { SiteLogo } from "@/components/brand/site-logo";
 import { HeaderSocialLinks } from "@/components/layout/header-social-links";
 import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/utils/cn";
@@ -70,9 +70,9 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
           aria-label={brand}
           className="absolute left-1/2 z-20 -translate-x-1/2 bg-white px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon sm:px-2"
         >
-          <MiroriWordmark
+          <SiteLogo
+            logo={siteSettings?.logo}
             variant="dark"
-            decorative
             priority
             className="w-auto max-sm:h-[1.5rem] sm:h-[1.9rem]"
           />
@@ -128,9 +128,9 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
           <div className="flex items-center justify-between border-b border-subtle-border px-6 py-5">
             <p id={titleId} className="m-0">
               <span className="sr-only">{brand}</span>
-              <MiroriWordmark
+              <SiteLogo
+                logo={siteSettings?.logo}
                 variant="dark"
-                decorative
                 className="h-[0.95rem] w-auto"
               />
             </p>

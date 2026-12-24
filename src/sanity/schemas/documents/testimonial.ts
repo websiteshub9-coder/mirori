@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 
+import { approvalLabel } from "../../lib/approval-label";
 import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
 
 /**
@@ -8,14 +9,14 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const testimonial = defineType({
   name: "testimonial",
-  title: "Testimonial",
+  title: "Review",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
     { name: "media", title: "Portrait" },
-    { name: "link", title: "External link" },
+    { name: "link", title: "Link to original" },
     { name: "meta", title: "Details" },
-    { name: "moderation", title: "Moderation" },
+    { name: "moderation", title: "Approval" },
   ],
   fields: [
     defineField({
@@ -23,7 +24,7 @@ export const testimonial = defineType({
       title: "Client name",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [rule.required().error("Add the client’s name."), rule.max(80)],
     }),
     defineField({
       name: "designation",
@@ -43,11 +44,11 @@ export const testimonial = defineType({
     }),
     defineField({
       name: "quote",
-      title: "Testimonial text",
+      title: "Review text",
       type: "text",
       rows: 5,
       group: "content",
-      validation: (rule) => rule.required().max(1000),
+      validation: (rule) => [rule.required().error("Add the review text."), rule.max(1000)],
     }),
     defineField({
       name: "rating",
@@ -68,11 +69,11 @@ export const testimonial = defineType({
     }),
     defineField({
       name: "externalUrl",
-      title: "External testimonial / case-study URL",
+      title: "Link to the original review",
       type: "url",
       group: "link",
       description:
-        "Optional public link (LinkedIn recommendation, case study, client site, review). Leave empty to hide the card CTA.",
+        "Optional public link (LinkedIn recommendation, case study, client site, review). Leave empty to hide the link.",
       validation: (rule) =>
         rule.uri({
           scheme: ["http", "https"],
@@ -81,7 +82,7 @@ export const testimonial = defineType({
     }),
     defineField({
       name: "ctaLabel",
-      title: "CTA label",
+      title: "Link text",
       type: "string",
       group: "link",
       description: 'Shown only when an external URL is set. Default: "Read Case Study".',
@@ -154,17 +155,18 @@ export const testimonial = defineType({
       name: "approvalStatus",
       title: "Approval status",
       type: "string",
-      group: "moderation",
+      description:
+        "Choose “Approved”, then click Publish. Only approved reviews appear on the website. Use genuine client reviews only.",
+      group: ["content", "moderation"],
       options: {
         list: [
-          { title: "Pending", value: "pending" },
-          { title: "Approved", value: "approved" },
-          { title: "Rejected", value: "rejected" },
+          { title: "Waiting for approval", value: "pending" },
+          { title: "Approved: show on the website", value: "approved" },
+          { title: "Rejected: keep off the website", value: "rejected" },
         ],
+        layout: "radio",
       },
       initialValue: "pending",
-      description:
-        "Public site only shows approved testimonials. Set to Pending or Rejected (or delete the document) to remove an entry from the website. Demo placeholders can be approved for layout preview — replace with genuine client quotes before launch.",
     }),
   ],
   orderings: [
@@ -184,13 +186,14 @@ export const testimonial = defineType({
       rating: "rating",
       approvalStatus: "approvalStatus",
       designation: "designation",
-      media: "customerImage",
+      media: "customerImage.sanityImage",
     },
-    prepare({ title, subtitle, rating, approvalStatus, designation }) {
+    prepare({ title, subtitle, rating, approvalStatus, designation, media }) {
       const ratingLabel = typeof rating === "number" ? `${rating}/5` : null;
       return {
-        title: title || "Testimonial",
-        subtitle: [approvalStatus, ratingLabel, designation, subtitle]
+        title: title || "Review without a name",
+        media,
+        subtitle: [approvalLabel(approvalStatus), ratingLabel, designation, subtitle]
           .filter(Boolean)
           .join(" · "),
       };

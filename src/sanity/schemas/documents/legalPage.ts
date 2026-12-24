@@ -6,11 +6,11 @@ import { defineField, defineType } from "sanity";
  */
 export const legalPage = defineType({
   name: "legalPage",
-  title: "Legal Page",
+  title: "Policy",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -18,15 +18,29 @@ export const legalPage = defineType({
       title: "Title",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(120),
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(120),
+      ],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "Must be privacy-policy or cookie-policy. The website only has pages for these two; ask your developer to add another.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => [
+        rule.required().error("Click “Generate” to create the page address."),
+        rule
+          .custom((value) =>
+            !value?.current || ["privacy-policy", "cookie-policy"].includes(value.current)
+              ? true
+              : "The website has no page at this address, so this policy will not be visible.",
+          )
+          .warning(),
+      ],
     }),
     defineField({
       name: "pageType",
@@ -43,7 +57,7 @@ export const legalPage = defineType({
     }),
     defineField({
       name: "body",
-      title: "Body",
+      title: "Page content",
       type: "richText",
       group: "content",
       description: "Do not invent legal claims. Mark drafts clearly until counsel reviews.",
@@ -78,7 +92,7 @@ export const legalPage = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

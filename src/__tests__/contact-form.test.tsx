@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ContactEnquiryForm } from "@/features/contact/components/contact-enquiry-form";
@@ -151,6 +151,56 @@ describe("contact enquiry form", () => {
     expect((document.getElementById("contact-service") as HTMLSelectElement).value).toBe(
       "ai-photo-booth-hire",
     );
+  });
+});
+
+describe("Turnstile on the contact form", () => {
+  type Options = { callback: (token: string) => void; "error-callback": () => void };
+  const widget = { render: vi.fn(), reset: vi.fn(), remove: vi.fn() };
+  const latest = () => widget.render.mock.calls.at(-1)![1] as Options;
+
+  beforeEach(() => {
+    widget.render.mockReset().mockReturnValue("widget");
+  });
+
+  afterEach(() => {
+    delete window.turnstile;
+    document.querySelectorAll("script").forEach((script) => script.remove());
+  });
+
+  it("needs a token, sends it, and loads a fresh check after a rejection", async () => {
+    window.turnstile = widget;
+    fetchMock.mockResolvedValue(
+      reply(403, { ok: false, error: { code: "invalid_token", message: "The spam check expired" } }),
+    );
+    render(<ContactEnquiryForm page={page} turnstileSiteKey="site-key" />);
+    fillContactForm();
+    submitForm();
+    expect(screen.getByRole("alert")).toHaveTextContent("complete the spam protection check");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => latest().callback("token-1"));
+    submitForm();
+    expect(await screen.findByText("The spam check expired")).toBeInTheDocument();
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body).turnstileToken).toBe("token-1");
+    expect(widget.render).toHaveBeenCalledTimes(2);
+
+    act(() => latest().callback("token-2"));
+    submitForm();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body).turnstileToken).toBe("token-2");
+  });
+
+  it("explains a blocked script and loads it again on the next try", async () => {
+    render(<ContactEnquiryForm page={page} turnstileSiteKey="site-key" />);
+    fillContactForm();
+    const scripts = () => document.querySelectorAll("script[data-mirori-turnstile]");
+    fireEvent.error(scripts()[0]!);
+    expect(screen.getByRole("alert")).toHaveTextContent("could not run");
+    expect(scripts()).toHaveLength(0);
+    submitForm();
+    await waitFor(() => expect(scripts()).toHaveLength(1));
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

@@ -4,20 +4,20 @@ import { sectionBaseFields } from "./sectionFields";
 
 export const experienceOrbitSection = defineType({
   name: "experienceOrbitSection",
-  title: "Experience orbit",
+  title: "Rotating experiences",
   type: "object",
   fields: [
     ...sectionBaseFields,
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       description: 'e.g. "THE MIRORI EXPERIENCE"',
       validation: (rule) => rule.max(60),
     }),
     defineField({
       name: "centreLabel",
-      title: "Centre wordmark",
+      title: "Word in the centre",
       type: "string",
       description: "Defaults to MIRORI when empty.",
       validation: (rule) => rule.max(24),
@@ -38,7 +38,7 @@ export const experienceOrbitSection = defineType({
     }),
     defineField({
       name: "nodes",
-      title: "Orbiting nodes",
+      title: "Orbiting labels",
       type: "array",
       of: [defineArrayMember({ type: "orbitNode" })],
       validation: (rule) => rule.min(3).max(12),

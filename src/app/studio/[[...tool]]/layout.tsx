@@ -7,7 +7,5 @@ export const metadata = {
 };
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="h-screen min-h-screen overflow-hidden bg-white text-black">{children}</div>
-  );
+  return <div className="mirori-studio relative h-dvh overflow-hidden bg-[#0b1a33]">{children}</div>;
 }

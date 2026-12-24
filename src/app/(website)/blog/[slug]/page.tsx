@@ -6,7 +6,7 @@ import {
   listBlogSlugsForStaticParams,
   loadBlogArticleData,
 } from "@/features/blog/load-blog";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 type PageProps = {
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const path = `/blog/${slug}/`;
 
   if (!data) {
-    return buildMetadataFromSeo({
+    return buildSiteMetadata({
       fallbackTitle: "Article not found",
       fallbackDescription: "The requested Mirori article could not be found.",
       path,
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImage =
     post.seo?.ogImage?.publicUrl || resolveMediaRef(post.featuredImage)?.url || null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: post.seo,
     fallbackTitle: post.title,
     fallbackDescription:

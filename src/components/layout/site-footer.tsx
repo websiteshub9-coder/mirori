@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { MiroriWordmark } from "@/components/brand/mirori-wordmark";
+import { SiteLogo } from "@/components/brand/site-logo";
 import { CookiePreferencesButton } from "@/components/consent/cookie-preferences-button";
 import { TrackedTelLink } from "@/components/contact/tracked-tel-link";
 import { TrackedWhatsAppLink } from "@/components/contact/tracked-whatsapp-link";
@@ -84,9 +84,9 @@ export function SiteFooter({ footer, siteSettings }: SiteFooterProps) {
         <div className="sm:col-span-2 lg:col-span-1">
           <div className="inline-flex">
             <span className="sr-only">{brand}</span>
-            <MiroriWordmark
+            <SiteLogo
+              logo={footer?.logo ?? siteSettings?.logoAlt}
               variant="light"
-              decorative
               className="h-[1.35rem] w-auto sm:h-[1.55rem]"
             />
           </div>

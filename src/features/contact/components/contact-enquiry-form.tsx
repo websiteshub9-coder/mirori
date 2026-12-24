@@ -125,6 +125,7 @@ export function ContactEnquiryForm({
   const formStartedAt = useState(() => Date.now())[0];
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileAttempt, setTurnstileAttempt] = useState(0);
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
   /** Blocks a second submit before React has re-rendered the disabled button. */
   const submittingRef = useRef(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -132,6 +133,7 @@ export function ContactEnquiryForm({
 
   const onTurnstileToken = useCallback((token: string) => {
     setTurnstileToken(token);
+    setTurnstileFailed(false);
     setErrors((prev) => {
       if (!prev.turnstileToken) return prev;
       const next = { ...prev };
@@ -144,9 +146,20 @@ export function ContactEnquiryForm({
     setTurnstileToken("");
   }, []);
 
+  const onTurnstileError = useCallback(() => {
+    setTurnstileToken("");
+    setTurnstileFailed(true);
+    setErrors((prev) => ({
+      ...prev,
+      turnstileToken:
+        "The spam check could not run. Check your connection or ad blocker, then press send to try again. You can also contact us by phone or WhatsApp.",
+    }));
+  }, []);
+
   /** Tokens are single use, so a failed attempt needs a fresh challenge before a retry. */
   function resetTurnstile() {
     setTurnstileToken("");
+    setTurnstileFailed(false);
     setTurnstileAttempt((attempt) => attempt + 1);
   }
 
@@ -186,6 +199,7 @@ export function ContactEnquiryForm({
     }
 
     if (turnstileSiteKey && !turnstileToken) {
+      if (turnstileFailed) resetTurnstile();
       setErrors({ turnstileToken: "Please complete the spam protection check." });
       return;
     }
@@ -560,7 +574,7 @@ export function ContactEnquiryForm({
               siteKey={turnstileSiteKey}
               onToken={onTurnstileToken}
               onExpire={onTurnstileExpire}
-              onError={onTurnstileExpire}
+              onError={onTurnstileError}
             />
             {errors.turnstileToken ? (
               <span className="mt-1 block text-xs text-red-700" role="alert">

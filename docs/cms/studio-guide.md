@@ -2,16 +2,9 @@
 
 Studio URL: `/studio` (noindex). Project: `cvubs1pr` · dataset: `production`.
 
-## Desk structure
+## Navigation
 
-- **Website settings** — Site settings, Navigation, Footer
-- **Homepage** — section builder (hero/services/brand/orbit/gallery/testimonials/enquiry, etc.)
-- **Services** — 360, AI, Wedding/Event photography, Equipment hire pages
-- **Equipment** — Catalogue page, categories, items
-- **Gallery** — Gallery page, categories, items
-- **Company** — About, Reviews page, Testimonials, FAQ page, FAQ entries, Locations
-- **Blog** — Blog index, categories, posts
-- **Contact and legal** — Contact page, Privacy & Cookie policies
+Defined in `src/sanity/structure.ts`. The client guide lists every section: `docs/cms/client-editing-guide.md`.
 
 ## Singletons
 
@@ -35,9 +28,8 @@ Fixed document IDs (do not duplicate via Create):
 
 ### Images
 
-1. On any media field, keep **Media source** as *Sanity upload*
-2. Upload the image and set **Alt text**
-3. R2 remains available for the future media pipeline — do not invent R2 URLs
+1. Upload the image and add alt text
+2. Older hosted files (`r2`) are read-only and only shown where one exists. An upload replaces them
 
 ### Gallery items
 

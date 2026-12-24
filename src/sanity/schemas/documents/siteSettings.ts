@@ -1,9 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-import {
-  validateDescriptiveMediaRef,
-  validateOptionalDecorativeMediaRef,
-} from "../../lib/media-field-validation";
+import { validateOptionalDecorativeMediaRef } from "../../lib/media-field-validation";
 import { isValidEmail, isValidPhone } from "../../lib/validation";
 
 /**
@@ -12,15 +9,14 @@ import { isValidEmail, isValidPhone } from "../../lib/validation";
  */
 export const siteSettings = defineType({
   name: "siteSettings",
-  title: "Site Settings",
+  title: "Website settings",
   type: "document",
   groups: [
-    { name: "brand", title: "Brand", default: true },
+    { name: "brand", title: "Business and logo", default: true },
     { name: "contact", title: "Contact" },
     { name: "social", title: "Social" },
-    { name: "seo", title: "Default SEO" },
-    { name: "consent", title: "Consent & analytics" },
-    { name: "cta", title: "Global CTA" },
+    { name: "seo", title: "Social sharing" },
+    { name: "consent", title: "Cookie banner" },
   ],
   fields: [
     defineField({
@@ -28,7 +24,7 @@ export const siteSettings = defineType({
       title: "Business / site name",
       type: "string",
       group: "brand",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [rule.required().error("Add the business name."), rule.max(80)],
     }),
     defineField({
       name: "legalName",
@@ -54,31 +50,30 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: "logo",
-      title: "Logo",
+      title: "Main logo",
       type: "mediaRef",
-      group: "brand",
       description:
-        "Primary brand mark. Prefer descriptive alt (e.g. “Mirori”) when the logo conveys the brand name as an image.",
-      validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
+        "Shown at the top of every page. A wide logo on a transparent background works best (SVG or PNG). Leave empty to use the built-in MIRORI wordmark.",
+      group: "brand",
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "logoAlt",
-      title: "Alternate logo",
+      title: "Light logo for dark backgrounds",
       type: "mediaRef",
-      group: "brand",
       description:
-        "Optional inverted/light variant for dark backgrounds. Empty alt is fine when decorative alongside a text brand name.",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+        "Shown in the footer, on the coloured background. Leave empty to use the built-in white wordmark.",
+      group: "brand",
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "favicon",
-      title: "Favicon",
+      title: "Browser tab icon",
       type: "mediaRef",
+      description:
+        "The tiny icon in the browser tab. Use a square PNG, at least 192 × 192 pixels. Leave empty to keep the current icon.",
       group: "brand",
-      description: "Optional. Empty alt is allowed — favicons are not content images.",
-      validation: (rule) =>
-        rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
+      validation: (rule) => rule.custom((value) => validateOptionalDecorativeMediaRef(value)),
     }),
     defineField({
       name: "contactEmail",
@@ -88,7 +83,10 @@ export const siteSettings = defineType({
       validation: (rule) =>
         rule.custom((value) => {
           if (!value) return true;
-          return isValidEmail(value) || "Enter a valid email address.";
+          return (
+            isValidEmail(value) ||
+            "This does not look like an email address. Example: hello@mirori.co.uk"
+          );
         }),
     }),
     defineField({
@@ -99,7 +97,7 @@ export const siteSettings = defineType({
       validation: (rule) =>
         rule.custom((value) => {
           if (!value) return true;
-          return isValidPhone(value) || "Enter a valid telephone number.";
+          return isValidPhone(value) || "Use numbers and spaces only, e.g. +44 7700 900123";
         }),
     }),
     defineField({
@@ -111,12 +109,12 @@ export const siteSettings = defineType({
       validation: (rule) =>
         rule.custom((value) => {
           if (!value) return true;
-          return isValidPhone(value) || "Enter a valid WhatsApp number.";
+          return isValidPhone(value) || "Include the country code, e.g. +44 7700 900123";
         }),
     }),
     defineField({
       name: "whatsappUrl",
-      title: "WhatsApp URL",
+      title: "WhatsApp link",
       type: "url",
       group: "contact",
       description: "Optional full wa.me / WhatsApp link.",
@@ -160,21 +158,38 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: "defaultSeo",
-      title: "Default SEO",
+      title: "Default search settings",
       type: "seo",
+      hidden: true,
+      description:
+        "Not used by the website. Hidden so nobody edits it expecting a change; existing values are kept.",
       group: "seo",
     }),
     defineField({
-      name: "defaultOgImage",
-      title: "Default Open Graph image",
-      type: "r2Media",
+      name: "defaultSocialImage",
+      title: "Default image for social media",
+      type: "image",
       group: "seo",
-      description: "Used when a page does not set its own OG image.",
+      options: { hotspot: true, accept: "image/*" },
+      description:
+        "Shown when a page without its own image is shared on WhatsApp, Facebook or LinkedIn. Landscape, at least 1200 × 630.",
+    }),
+    defineField({
+      name: "defaultOgImage",
+      title: "Older hosted social image",
+      type: "r2Media",
+      readOnly: true,
+      hidden: ({ value }) => !(value as { publicUrl?: string } | undefined)?.publicUrl,
+      description: "Kept so sharing still works. Upload an image above to replace it.",
+      group: "seo",
     }),
     defineField({
       name: "analytics",
       title: "Google Analytics",
       type: "analyticsConfig",
+      hidden: true,
+      description:
+        "Not used by the website. Hidden so nobody edits it expecting a change; existing values are kept.",
       group: "consent",
     }),
     defineField({
@@ -187,8 +202,10 @@ export const siteSettings = defineType({
       name: "globalCta",
       title: "Global CTA defaults",
       type: "cta",
-      group: "cta",
-      description: "Fallback enquiry CTA used when a page section omits its own.",
+      hidden: true,
+      description:
+        "Not used by the website. Hidden so nobody edits it expecting a change; existing values are kept.",
+      group: "seo",
     }),
   ],
   preview: {

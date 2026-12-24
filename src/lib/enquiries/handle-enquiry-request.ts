@@ -18,7 +18,7 @@ import {
   optionValues,
 } from "@/lib/enquiries/form-options";
 import { getClientIp } from "@/lib/security/client-ip";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { releaseCooldown, startCooldown } from "@/lib/security/rate-limit";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import {
   createEnquirySchema,
@@ -32,12 +32,10 @@ import { CANONICAL_SERVICE_SLUGS } from "@/features/services/lib/service-slugs";
 export type EnquiryRequestOptions = {
   /** When true, require Turnstile verification (website form). */
   requireTurnstile: boolean;
-  /** Rate-limit key prefix, e.g. "enquiry:web" or "enquiry:api". */
-  rateLimitPrefix: string;
+  /** Pause between sent enquiries, per client IP. In-memory only; see rate-limit.ts. */
+  cooldown: { prefix: string; limit: number; windowMs: number };
   /** Default source when body omits it. */
   defaultSource: "website" | "api";
-  rateLimit?: number;
-  rateWindowMs?: number;
 };
 
 /**
@@ -58,29 +56,6 @@ export async function handleEnquiryRequest(
   }
 
   const ip = getClientIp(request);
-  const rate = await checkRateLimit({
-    key: `${options.rateLimitPrefix}:${ip}`,
-    limit: options.rateLimit ?? 8,
-    windowMs: options.rateWindowMs ?? 15 * 60 * 1000,
-  });
-
-  if (!rate.success) {
-    return jsonError(
-      429,
-      rate.unavailable ? "rate_limit_unavailable" : "rate_limited",
-      rate.unavailable
-        ? "Enquiry protection is temporarily unavailable. Please try again later."
-        : "Too many enquiries. Please wait a few minutes and try again.",
-      {
-        headers: {
-          "Retry-After": String(
-            Math.max(1, Math.ceil((rate.resetAt - Date.now()) / 1000)),
-          ),
-        },
-      },
-    );
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -182,9 +157,25 @@ export async function handleEnquiryRequest(
     });
   }
 
-  const { result: delivery, shared } = await shareInFlight(fingerprint, () =>
-    deliverEnquiry(enquiry),
-  );
+  const { prefix, limit, windowMs } = options.cooldown;
+  const cooldownKey = `${prefix}:${ip}`;
+  const { result, shared } = await shareInFlight(fingerprint, async () => {
+    const cooldown = startCooldown({ key: cooldownKey, limit, windowMs });
+    if (!cooldown.allowed) return { cooldown };
+    const delivery = await deliverEnquiry(enquiry);
+    if (!delivery.ok) releaseCooldown(cooldownKey);
+    return { delivery };
+  });
+  if (result.cooldown) {
+    const seconds = result.cooldown.retryAfterSeconds;
+    return jsonError(
+      429,
+      "cooldown",
+      `You have just sent an enquiry. Please wait ${seconds} seconds before sending another.`,
+      { headers: { "Retry-After": String(seconds) } },
+    );
+  }
+  const { delivery } = result;
   if (!delivery.ok) {
     const status = delivery.code === "email_not_configured" ? 503 : 502;
     return jsonError(status, delivery.code, delivery.message);

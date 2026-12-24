@@ -2,21 +2,23 @@ import { defineField, defineType } from "sanity";
 
 export const blogCategory = defineType({
   name: "blogCategory",
-  title: "Blog Category",
+  title: "Blog category",
   type: "document",
   fields: [
     defineField({
       name: "title",
       title: "Title",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [rule.required().error("Add a title before publishing."), rule.max(80)],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "Click “Generate” to create it from the title. Avoid changing it on a live page: old links to it stop working.",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
     }),
     defineField({
       name: "description",
@@ -27,7 +29,7 @@ export const blogCategory = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
     }),
   ],

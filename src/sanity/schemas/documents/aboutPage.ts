@@ -9,30 +9,31 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  */
 export const aboutPage = defineType({
   name: "aboutPage",
-  title: "About Page",
+  title: "About Mirori",
   type: "document",
   groups: [
-    { name: "hero", title: "Hero", default: true },
+    { name: "hero", title: "Top of the page", default: true },
     { name: "story", title: "Story" },
     { name: "mission", title: "Mission & values" },
     { name: "approach", title: "Approach" },
     { name: "team", title: "Team" },
     { name: "relations", title: "Services & gallery" },
-    { name: "cta", title: "Closing CTA" },
-    { name: "seo", title: "SEO" },
+    { name: "cta", title: "Button at the bottom of the page" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       group: "hero",
       initialValue: "About Mirori",
       validation: (rule) => rule.max(100),
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
       group: "hero",
       description: "Short label above the main heading, e.g. “Our story”.",
@@ -43,12 +44,12 @@ export const aboutPage = defineType({
       title: "Heading",
       type: "string",
       group: "hero",
-      description: "The page’s main heading (H1).",
+      description: "The largest heading on the page.",
       validation: (rule) => rule.max(120),
     }),
     defineField({
       name: "headingAccent",
-      title: "Heading accent",
+      title: "Highlighted words in the heading",
       type: "string",
       group: "hero",
       description:
@@ -66,7 +67,7 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "heroMedia",
-      title: "Hero image",
+      title: "Main image",
       type: "mediaRef",
       group: "hero",
       description:
@@ -77,8 +78,9 @@ export const aboutPage = defineType({
       name: "secondaryMedia",
       title: "Secondary image",
       type: "mediaRef",
+      description: "Not shown on the website. Kept for existing content.",
       group: "hero",
-      description: "Optional. Not currently displayed; kept for existing content.",
+      hidden: ({ value }) => !value,
       validation: (rule) => rule.custom((value) => validateDescriptiveMediaRef(value)),
     }),
     defineField({
@@ -97,7 +99,7 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "storyEyebrow",
-      title: "Story eyebrow",
+      title: "Small heading above the story",
       type: "string",
       group: "story",
       description: "Optional short label above the story heading.",
@@ -278,7 +280,8 @@ export const aboutPage = defineType({
       title: "Selected gallery items",
       type: "array",
       group: "relations",
-      description: "Up to four approved gallery photos, linking to the full gallery. Hidden when empty.",
+      description:
+        "Up to four approved gallery photos, linking to the full gallery. Hidden when empty.",
       of: [
         defineArrayMember({
           type: "reference",
@@ -327,7 +330,7 @@ export const aboutPage = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

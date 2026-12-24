@@ -24,6 +24,6 @@ See also: `docs/api/phase-4-integrations.md`
 - Standardized JSON envelopes via `src/lib/api/responses.ts`
 - Shared Zod validation for enquiries (`src/lib/validation/enquiry.ts`)
 - API-key helpers for authorized agents (`src/lib/security/api-key.ts`)
-- Shared rate limiting via Upstash when configured; production fails closed otherwise
+- Website enquiries require Turnstile and pass a honeypot; a small in-memory cooldown is a courtesy limit only
 - Node.js runtime on Route Handlers
 - MCP-ready shapes under `/api/content/*` — do not build an MCP server in this phase

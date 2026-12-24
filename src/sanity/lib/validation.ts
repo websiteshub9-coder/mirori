@@ -150,9 +150,7 @@ export function isEmptyR2Media(value: R2MediaValidationValue | null | undefined)
  */
 export type MediaAltMode = "descriptive" | "allowEmpty" | "skip";
 
-export function hasMediaRefPayload(
-  value: MediaRefValidationValue | null | undefined,
-): boolean {
+export function hasMediaRefPayload(value: MediaRefValidationValue | null | undefined): boolean {
   if (!value || typeof value !== "object") return false;
   if (value.sanityImage?.asset?._ref) return true;
   return !isEmptyR2Media(value.r2);
@@ -210,8 +208,8 @@ export type ValidateMediaRefOptions = {
 /**
  * mediaRef validation:
  * - Empty / source-only values are valid unless requirePayload is set.
- * - source=sanity → require Sanity asset; ignore empty nested R2.
- * - source=r2 → require complete R2 fields via validateR2MediaValue.
+ * - An uploaded image is checked on its own; leftover hosted-file details are ignored.
+ * - Older records with only a hosted file are checked by validateR2MediaValue.
  * - Alt text follows altMode (descriptive by default when media is present).
  */
 export function validateMediaRefValue(
@@ -222,37 +220,20 @@ export function validateMediaRefValue(
   const altMode = options.altMode ?? "descriptive";
 
   if (!value || typeof value !== "object") {
-    return requirePayload ? "Add media for this field." : true;
+    return requirePayload ? "Upload an image here before publishing." : true;
   }
 
   const hasSanityAsset = Boolean(value.sanityImage?.asset?._ref);
   const r2Empty = isEmptyR2Media(value.r2);
-  const source = value.source?.trim() || (hasSanityAsset ? "sanity" : r2Empty ? "" : "r2");
 
-  if (!hasSanityAsset && r2Empty) {
-    return requirePayload
-      ? "Upload a Sanity image (recommended), or switch media source to Cloudflare R2 and complete those fields."
-      : true;
-  }
-
-  if (source === "r2") {
-    const r2Result = validateR2MediaValue(value.r2, { altMode });
-    if (r2Result !== true) return r2Result;
-    return true;
-  }
-
-  // Sanity workflow (default)
   if (!hasSanityAsset) {
-    if (!r2Empty) {
-      return "Clear unused R2 fields, or switch Media source to Cloudflare R2.";
-    }
-    return requirePayload
-      ? "Upload an image, or switch source to R2 if you already have production media URLs."
-      : true;
+    if (r2Empty) return requirePayload ? "Upload an image here before publishing." : true;
+    // Older record with a hosted file and no upload yet.
+    return validateR2MediaValue(value.r2, { altMode });
   }
 
   if (altMode === "descriptive" && !value.sanityImage?.alt?.trim()) {
-    return "Add descriptive alt text for this image, or clear unused media.";
+    return "Add alt text: describe the image in one short sentence, in the box below it. Or remove the image.";
   }
 
   return true;

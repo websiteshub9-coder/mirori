@@ -4,14 +4,12 @@ import { handleEnquiryRequest } from "@/lib/enquiries/handle-enquiry-request";
 
 /**
  * Website enquiry endpoint.
- * Validates input, applies Turnstile + rate limits, delivers email (+ optional webhook).
+ * Validates input, checks the honeypot and Turnstile, delivers email (+ optional webhook).
  */
 export async function POST(request: NextRequest) {
   return handleEnquiryRequest(request, {
     requireTurnstile: true,
-    rateLimitPrefix: "enquiry:web",
+    cooldown: { prefix: "enquiry:web", limit: 1, windowMs: 30_000 },
     defaultSource: "website",
-    rateLimit: 8,
-    rateWindowMs: 15 * 60 * 1000,
   });
 }

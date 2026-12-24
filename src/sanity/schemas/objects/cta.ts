@@ -4,38 +4,40 @@ import { isValidHref } from "../../lib/validation";
 
 export const cta = defineType({
   name: "cta",
-  title: "Call to action",
+  title: "Button",
   type: "object",
   fields: [
     defineField({
       name: "label",
-      title: "Label",
+      title: "Button text",
       type: "string",
-      validation: (rule) => rule.required().max(60),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(60),
+      ],
     }),
     defineField({
       name: "href",
-      title: "URL or path",
+      title: "Where the button goes",
       type: "string",
-      description:
-        "Internal path (/contact/), absolute URL (https://…), or a section on the same page (#collection).",
+      description: "A page on this website (/contact/) or a full web address (https://…).",
       validation: (rule) =>
         rule.required().custom((value) => {
           if (!isValidHref(typeof value === "string" ? value : null)) {
-            return "Enter a valid path (/contact/), absolute URL or same-page section (#collection).";
+            return "Start with a slash for this website (/contact/) or https:// for another one.";
           }
           return true;
         }),
     }),
     defineField({
       name: "style",
-      title: "Style",
+      title: "Button style",
       type: "string",
       options: {
         list: [
-          { title: "Primary", value: "primary" },
-          { title: "Secondary", value: "secondary" },
-          { title: "Text", value: "text" },
+          { title: "Main (filled)", value: "primary" },
+          { title: "Second (outlined)", value: "secondary" },
+          { title: "Simple link", value: "text" },
         ],
         layout: "radio",
       },
@@ -43,7 +45,7 @@ export const cta = defineType({
     }),
     defineField({
       name: "openInNewTab",
-      title: "Open in new tab",
+      title: "Open in a new browser tab",
       type: "boolean",
       initialValue: false,
     }),

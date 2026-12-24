@@ -3,20 +3,32 @@
  * in src/types/content.ts.
  */
 
+/** Studio upload first (cropped for social cards), then any older hosted file. */
+function socialImageFields(name: string, upload: string, legacy: string) {
+  return /* groq */ `"${name}": select(
+    defined(${upload}.asset) => {
+      "publicUrl": ${upload}.asset->url + "?w=1200&h=630&fit=crop&auto=format",
+      "mediaType": "image",
+      "width": 1200,
+      "height": 630
+    },
+    defined(${legacy}.publicUrl) => ${legacy}{ objectKey, publicUrl, mediaType, altText, width, height }
+  )`;
+}
+
+export const defaultSocialImageFields = socialImageFields(
+  "defaultOgImage",
+  "defaultSocialImage",
+  "defaultOgImage",
+);
+
 export const seoFields = /* groq */ `
   metaTitle,
   metaDescription,
   canonicalPath,
   ogTitle,
   ogDescription,
-  ogImage{
-    objectKey,
-    publicUrl,
-    mediaType,
-    altText,
-    width,
-    height
-  },
+  ${socialImageFields("ogImage", "socialImage", "ogImage")},
   noIndex
 `;
 

@@ -3,24 +3,26 @@ import { defineField, defineType } from "sanity";
 /** FAQ listing page singleton — chrome for /faq/. */
 export const faqPage = defineType({
   name: "faqPage",
-  title: "FAQ Page",
+  title: "FAQ page text",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "seo", title: "SEO" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
       name: "title",
-      title: "Internal title",
+      title: "Name in this CMS",
       type: "string",
+      description: "Only you see this. It does not appear on the website.",
       initialValue: "FAQ",
       group: "content",
     }),
     defineField({
       name: "eyebrow",
-      title: "Eyebrow",
+      title: "Small heading above the title",
       type: "string",
+      description: "The short line in small capitals above the main heading.",
       group: "content",
       validation: (rule) => rule.max(80),
     }),
@@ -41,13 +43,13 @@ export const faqPage = defineType({
     }),
     defineField({
       name: "cta",
-      title: "Closing CTA",
+      title: "Button at the bottom of the page",
       type: "cta",
       group: "content",
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),

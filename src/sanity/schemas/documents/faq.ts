@@ -2,11 +2,11 @@ import { defineField, defineType } from "sanity";
 
 export const faq = defineType({
   name: "faq",
-  title: "FAQ",
+  title: "Question",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
-    { name: "relations", title: "Relations" },
+    { name: "relations", title: "Related content" },
   ],
   fields: [
     defineField({
@@ -14,14 +14,14 @@ export const faq = defineType({
       title: "Question",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(200),
+      validation: (rule) => [rule.required().error("Add the question."), rule.max(200)],
     }),
     defineField({
       name: "answer",
       title: "Answer",
       type: "richTextSimple",
       group: "content",
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Add an answer."),
     }),
     defineField({
       name: "answerPlain",
@@ -60,7 +60,7 @@ export const faq = defineType({
     }),
     defineField({
       name: "featured",
-      title: "Featured",
+      title: "Feature this",
       type: "boolean",
       group: "content",
       initialValue: false,

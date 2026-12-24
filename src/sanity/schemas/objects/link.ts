@@ -9,9 +9,12 @@ export const link = defineType({
   fields: [
     defineField({
       name: "label",
-      title: "Label",
+      title: "Link text",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(80),
+      ],
     }),
     defineField({
       name: "linkType",
@@ -19,32 +22,32 @@ export const link = defineType({
       type: "string",
       options: {
         list: [
-          { title: "Internal path", value: "internal" },
-          { title: "External URL", value: "external" },
+          { title: "A page on this website", value: "internal" },
+          { title: "Another website", value: "external" },
         ],
         layout: "radio",
       },
       initialValue: "internal",
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Choose the type of link."),
     }),
     defineField({
       name: "href",
-      title: "Path or URL",
+      title: "Link",
       type: "string",
-      description: "Internal: /about/ — External: https://…",
+      description: "This website: /about/. Another website: https://…",
       validation: (rule) =>
         rule.required().custom((value, context) => {
           const parent = context.parent as { linkType?: string } | undefined;
           const href = typeof value === "string" ? value : null;
           if (parent?.linkType === "external") {
-            return isValidAbsoluteUrl(href) || "Enter a valid absolute URL (https://…).";
+            return isValidAbsoluteUrl(href) || "Paste the full address, starting with https://";
           }
-          return isValidInternalPath(href) || "Enter a valid internal path starting with /.";
+          return isValidInternalPath(href) || "Start with a slash, e.g. /about/";
         }),
     }),
     defineField({
       name: "openInNewTab",
-      title: "Open in new tab",
+      title: "Open in a new browser tab",
       type: "boolean",
       initialValue: false,
     }),

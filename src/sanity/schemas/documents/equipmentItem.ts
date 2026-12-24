@@ -9,15 +9,15 @@ import { validatePricing } from "../../lib/validation";
  */
 export const equipmentItem = defineType({
   name: "equipmentItem",
-  title: "Equipment Item",
+  title: "Equipment",
   type: "document",
   groups: [
     { name: "content", title: "Content", default: true },
     { name: "details", title: "Details" },
     { name: "pricing", title: "Pricing" },
-    { name: "media", title: "Media" },
-    { name: "relations", title: "Related" },
-    { name: "seo", title: "SEO" },
+    { name: "media", title: "Image" },
+    { name: "relations", title: "Related content" },
+    { name: "seo", title: "Search engine settings" },
   ],
   fields: [
     defineField({
@@ -25,15 +25,20 @@ export const equipmentItem = defineType({
       title: "Name",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(100),
+      validation: (rule) => [
+        rule.required().error("Add a title before publishing."),
+        rule.max(100),
+      ],
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
       type: "slug",
+      description:
+        "Click “Generate” to create it from the title. Avoid changing it on a live page: old links to it stop working.",
       group: "content",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Click “Generate” to create the page address."),
     }),
     defineField({
       name: "shortDescription",
@@ -41,7 +46,8 @@ export const equipmentItem = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      description: "Shown on catalogue cards and under the detail page heading (two or three lines).",
+      description:
+        "Shown on catalogue cards and under the detail page heading (two or three lines).",
       validation: (rule) => rule.max(240),
     }),
     defineField({
@@ -57,7 +63,8 @@ export const equipmentItem = defineType({
       title: "Detailed description",
       type: "richText",
       group: "content",
-      description: "Overview on the detail page. Paragraphs, headings, lists and links are supported.",
+      description:
+        "Overview on the detail page. Paragraphs, headings, lists and links are supported.",
     }),
     defineField({
       name: "category",
@@ -93,11 +100,13 @@ export const equipmentItem = defineType({
       validation: (rule) =>
         rule.custom((value) => {
           if (!value || typeof value !== "object") return true;
-          return validatePricing(value as {
-            priceOnRequest?: boolean;
-            price?: number;
-            priceLabel?: string;
-          });
+          return validatePricing(
+            value as {
+              priceOnRequest?: boolean;
+              price?: number;
+              priceLabel?: string;
+            },
+          );
         }),
     }),
     defineField({
@@ -126,7 +135,7 @@ export const equipmentItem = defineType({
     }),
     defineField({
       name: "featured",
-      title: "Featured",
+      title: "Feature this",
       type: "boolean",
       group: "content",
       description: "Featured items show a badge and appear first when sorting by “Featured first”.",
@@ -181,7 +190,7 @@ export const equipmentItem = defineType({
     }),
     defineField({
       name: "enquiryCtaLabel",
-      title: "Enquiry CTA label",
+      title: "Enquiry button text",
       type: "string",
       group: "content",
       initialValue: "Enquire about this item",
@@ -245,14 +254,14 @@ export const equipmentItem = defineType({
     }),
     defineField({
       name: "seo",
-      title: "SEO",
+      title: "Search engine settings",
       type: "seo",
       group: "seo",
     }),
   ],
   orderings: [
     {
-      title: "Sort order",
+      title: "Display order",
       name: "sortOrderAsc",
       by: [
         { field: "sortOrder", direction: "asc" },

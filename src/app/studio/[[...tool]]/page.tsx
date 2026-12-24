@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { StudioClient } from "./studio-client";
+import { StudioLoading } from "./studio-loading";
 
 /**
  * Studio must render per-request (catch-all params + Sanity client UI).
@@ -14,7 +15,7 @@ async function StudioDynamic() {
 
 export default function StudioPage() {
   return (
-    <Suspense fallback={<div className="p-8 font-sans text-slate-700">Loading Studio…</div>}>
+    <Suspense fallback={<StudioLoading />}>
       <StudioDynamic />
     </Suspense>
   );

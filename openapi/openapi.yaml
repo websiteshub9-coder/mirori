@@ -152,7 +152,7 @@ paths:
         "502":
           description: Email provider failure
         "503":
-          description: Email or spam protection not configured
+          description: Email or spam protection not configured or unavailable
   /api/integrations/enquiries:
     post:
       tags: [Integrations]
@@ -250,7 +250,7 @@ components:
           schema:
             $ref: "#/components/schemas/ValidationErrorEnvelope"
     RateLimited:
-      description: Rate limit exceeded
+      description: Submission cooldown active
       headers:
         Retry-After:
           schema:
@@ -392,7 +392,7 @@ components:
           enum: [website, api, whatsapp]
         turnstileToken:
           type: string
-          description: Required for website submissions when Turnstile is configured
+          description: Required for website submissions
     EnquirySuccess:
       type: object
       properties:

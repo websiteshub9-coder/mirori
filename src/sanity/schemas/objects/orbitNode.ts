@@ -4,21 +4,23 @@ import { isValidHref } from "@/sanity/lib/validation";
 
 export const orbitNode = defineType({
   name: "orbitNode",
-  title: "Orbit node",
+  title: "Orbiting label",
   type: "object",
   fields: [
     defineField({
       name: "label",
       title: "Label",
       type: "string",
-      validation: (rule) => rule.required().max(40),
+      validation: (rule) => [
+        rule.required().error("Add the text visitors will see."),
+        rule.max(40),
+      ],
     }),
     defineField({
       name: "iconKey",
-      title: "Icon key",
+      title: "Icon name",
       type: "string",
-      description:
-        "Frontend icon identifier (e.g. spin, sparkle, camera, wedding, lighting, booth, party, calendar).",
+      description: "Type one of: spin, sparkle, camera, wedding, lighting, booth, party, calendar.",
       validation: (rule) => rule.max(40),
     }),
     defineField({
@@ -30,7 +32,7 @@ export const orbitNode = defineType({
     }),
     defineField({
       name: "href",
-      title: "Fallback destination",
+      title: "Link if no service is chosen",
       type: "string",
       description:
         "Optional path or URL used when no service is selected (e.g. /gallery/, /contact/).",
@@ -53,7 +55,7 @@ export const orbitNode = defineType({
         layout: "radio",
       },
       initialValue: "middle",
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error("Choose a ring."),
     }),
     defineField({
       name: "enabled",

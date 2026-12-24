@@ -4,7 +4,7 @@ import { stegaClean } from "next-sanity";
 import { AboutPageTemplate } from "@/features/about/templates/about-page-template";
 import { loadAboutPageData } from "@/features/about/load-about";
 import { proposedRoutes } from "@/config/routes";
-import { buildMetadataFromSeo } from "@/lib/seo/metadata";
+import { buildSiteMetadata } from "@/lib/seo/site-metadata";
 import { resolveMediaRef } from "@/sanity/lib/media";
 
 export const instant = false;
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     resolveMediaRef(page.storyMedia)?.url ||
     null;
 
-  return buildMetadataFromSeo({
+  return buildSiteMetadata({
     seo: page.seo,
     fallbackTitle: page.heading?.trim() || page.title?.trim() || "About",
     fallbackDescription:
