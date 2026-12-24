@@ -1,17 +1,13 @@
 import { draftMode } from "next/headers";
 
 import { hasDedicatedLegalPage } from "@/features/legal/legal-paths";
-import { getLegalPageBySlug, getLegalPages } from "@/sanity/lib/content";
-import { isSanityConfigured } from "@/sanity/env";
-import {
-  getDevLegalBySlug,
-  shouldUseDevFixtures,
-} from "@/sanity/fixtures/development";
-import type { LegalPageContent } from "@/types/content";
+import { withBuiltInPolicy } from "@/features/legal/policies";
+import { getLegalPageBySlug, getLegalPages, getSiteSettings } from "@/sanity/lib/content";
+import type { LegalPageContent, SiteSettingsContent } from "@/types/content";
 
 export type LegalPageData = {
   page: LegalPageContent;
-  usingFixtures: boolean;
+  siteSettings: SiteSettingsContent | null;
 };
 
 async function resolvePreview(): Promise<boolean> {
@@ -24,20 +20,12 @@ async function resolvePreview(): Promise<boolean> {
 
 export async function loadLegalPageData(slug: string): Promise<LegalPageData | null> {
   const preview = await resolvePreview();
-  const usingFixtures = shouldUseDevFixtures();
-
-  let page = await getLegalPageBySlug(slug, { preview });
-
-  if (!page && usingFixtures) {
-    page = getDevLegalBySlug(slug);
-  }
-
-  if (!page) return null;
-
-  return {
-    page,
-    usingFixtures: usingFixtures && !isSanityConfigured(),
-  };
+  const [stored, siteSettings] = await Promise.all([
+    getLegalPageBySlug(slug, { preview }),
+    getSiteSettings({ preview }).catch(() => null),
+  ]);
+  const page = withBuiltInPolicy(slug, stored);
+  return page ? { page, siteSettings } : null;
 }
 
 /** Published policies that use the shared /legal/ page. */

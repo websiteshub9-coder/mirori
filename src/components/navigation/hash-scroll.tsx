@@ -16,11 +16,13 @@ export function HashScroll() {
     function scrollToHash(hash: string) {
       if (!hash || hash === "#") return;
       const id = decodeURIComponent(hash.replace(/^#/, ""));
-      const el = document.getElementById(id);
+      const el = id === "top" ? document.documentElement : document.getElementById(id);
       if (!el) return;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX;
-      window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+      window.scrollTo({ top: Math.max(0, top), behavior: reduced ? "auto" : "smooth" });
+      // Keyboard and screen reader users continue from the section they chose.
+      if (el.hasAttribute("tabindex")) el.focus({ preventScroll: true });
     }
 
     function onClick(event: MouseEvent) {

@@ -10,6 +10,7 @@
  * - No invented prices, ratings aggregates, or customer identities presented as real.
  */
 
+import { getBuiltInPolicy } from "@/features/legal/policies";
 import { proposedRoutes } from "@/config/routes";
 import { enquiryHrefForService } from "@/features/services/lib/service-slugs";
 import { isMiroriPreviewMode } from "@/lib/runtime/preview-mode";
@@ -1832,74 +1833,9 @@ export function getDevLocationBySlug(slug: string): LocationPageContent | null {
   return devLocationPagesFixture.find((page) => page.slug === slug) ?? null;
 }
 
-export const devLegalPagesFixture: LegalPageContent[] = [
-  {
-    _id: "dev-legal-privacy",
-    title: "Privacy Policy",
-    slug: "privacy-policy",
-    pageType: "privacy",
-    body: [
-      {
-        _type: "block",
-        children: [
-          {
-            _type: "span",
-            text: "DRAFT — awaiting legal review. This fixture privacy policy is placeholder copy for development only and is not legal advice. Mirori must replace it with counsel-approved text before launch.",
-          },
-        ],
-      },
-      {
-        _type: "block",
-        children: [
-          {
-            _type: "span",
-            text: "When live, this page will explain how Mirori collects and uses enquiry information, website analytics and marketing preferences in line with applicable UK privacy law.",
-          },
-        ],
-      },
-    ],
-    effectiveDate: null,
-    lastUpdated: "2025-01-01",
-    seo: {
-      metaTitle: "Privacy Policy",
-      metaDescription: "How Mirori handles personal information. Draft fixture pending legal review.",
-      canonicalPath: proposedRoutes.privacy,
-    },
-  },
-  {
-    _id: "dev-legal-cookies",
-    title: "Cookie Policy",
-    slug: "cookie-policy",
-    pageType: "cookies",
-    body: [
-      {
-        _type: "block",
-        children: [
-          {
-            _type: "span",
-            text: "DRAFT — awaiting legal review. This fixture cookie policy is placeholder copy for development only and is not legal advice.",
-          },
-        ],
-      },
-      {
-        _type: "block",
-        children: [
-          {
-            _type: "span",
-            text: "When live, this page will describe essential cookies, analytics preferences and how visitors can manage consent on mirori.co.uk.",
-          },
-        ],
-      },
-    ],
-    effectiveDate: null,
-    lastUpdated: "2025-01-01",
-    seo: {
-      metaTitle: "Cookie Policy",
-      metaDescription: "How Mirori uses cookies. Draft fixture pending legal review.",
-      canonicalPath: proposedRoutes.cookies,
-    },
-  },
-];
+export const devLegalPagesFixture: LegalPageContent[] = ["privacy-policy", "cookie-policy"].map(
+  (slug) => getBuiltInPolicy(slug)!,
+);
 
 export function getDevLegalBySlug(slug: string): LegalPageContent | null {
   return devLegalPagesFixture.find((page) => page.slug === slug) ?? null;

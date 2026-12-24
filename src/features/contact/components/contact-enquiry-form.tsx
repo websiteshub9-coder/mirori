@@ -9,6 +9,7 @@ import { describeControl, fieldErrorId, isPastDate } from "@/features/contact/li
 import { focusFirstInvalidField, revealConfirmation } from "@/features/contact/lib/form-focus";
 import type { ContactEquipmentRef } from "@/features/contact/load-contact";
 import { proposedRoutes, apiRoutes } from "@/config/routes";
+import { resolvePrivacyHref } from "@/features/legal/legal-paths";
 import { createLeadTracker } from "@/features/contact/lib/lead-tracker";
 import {
   DEFAULT_BUDGET_RANGES,
@@ -286,8 +287,7 @@ export function ContactEnquiryForm({
   }
 
   const busy = submitState.status === "submitting";
-  const privacyUrl =
-    page.privacyPolicyUrl?.trim() || "https://mirori.co.uk/privacy-policy/";
+  const privacyUrl = resolvePrivacyHref(page.privacyPolicyUrl);
   const consentLabel =
     page.privacyConsentLabel?.trim() ||
     "I agree to Mirori contacting me about my enquiry, in line with the Privacy Policy.";

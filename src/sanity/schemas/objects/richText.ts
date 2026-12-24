@@ -6,7 +6,7 @@ import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
  * Portable Text for long-form editable content.
  * No raw HTML — marks and styles are constrained.
  */
-const portableTextBlocks = [
+export const portableTextBlocks = [
   defineArrayMember({
     type: "block",
     styles: [

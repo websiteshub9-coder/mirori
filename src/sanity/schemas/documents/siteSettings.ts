@@ -17,6 +17,7 @@ export const siteSettings = defineType({
     { name: "social", title: "Social" },
     { name: "seo", title: "Social sharing" },
     { name: "consent", title: "Cookie banner" },
+    { name: "privacy", title: "Policy details" },
   ],
   fields: [
     defineField({
@@ -139,6 +140,44 @@ export const siteSettings = defineType({
       type: "businessAddress",
       group: "contact",
       description: "Do not invent a public office address.",
+    }),
+    defineField({
+      name: "privacyDetails",
+      title: "Details shown in your policies",
+      type: "object",
+      group: "privacy",
+      description:
+        "Shown in the contact box of the Privacy Policy and Cookie Policy, together with the legal business name, address, email and phone from the other tabs. Empty details are left out. Enter only facts you have checked.",
+      fields: [
+        defineField({
+          name: "email",
+          title: "Email for privacy questions",
+          type: "string",
+          description: "Leave empty to use the contact email, or hello@mirori.co.uk if there is none.",
+          validation: (rule) => rule.email().error("Enter a full email address."),
+        }),
+        defineField({
+          name: "companyNumber",
+          title: "Company number",
+          type: "string",
+          description: "Only for a registered company. It is on the Companies House record.",
+          validation: (rule) => rule.max(20),
+        }),
+        defineField({
+          name: "registrationNumber",
+          title: "Data protection registration number",
+          type: "string",
+          description: "From the regulator’s register (ICO), usually starting with Z.",
+          validation: (rule) => rule.max(20),
+        }),
+        defineField({
+          name: "enquiryRetention",
+          title: "How long enquiries without a booking are kept",
+          type: "string",
+          description: "e.g. 12 months after our last conversation. Write only what you really do.",
+          validation: (rule) => rule.max(120),
+        }),
+      ],
     }),
     defineField({
       name: "openingHours",

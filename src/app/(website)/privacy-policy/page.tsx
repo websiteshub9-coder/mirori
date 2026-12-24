@@ -30,5 +30,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPolicyPage() {
   const data = await loadLegalPageData("privacy-policy");
   if (!data) notFound();
-  return <LegalPageTemplate page={data.page} usingFixtures={data.usingFixtures} />;
+  return <LegalPageTemplate page={data.page} siteSettings={data.siteSettings} />;
 }

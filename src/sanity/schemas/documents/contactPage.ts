@@ -138,7 +138,7 @@ export const contactPage = defineType({
       title: "Privacy Policy link",
       type: "url",
       group: "formIntro",
-      initialValue: "https://mirori.co.uk/privacy-policy/",
+      description: "Leave empty to use this website’s own Privacy Policy.",
       validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
     }),
     defineField({

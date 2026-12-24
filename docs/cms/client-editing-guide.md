@@ -143,10 +143,17 @@ Go to **Enquiries and policies → Contact page and enquiry form**. You can chan
 
 ## 10. Privacy Policy, Cookie Policy and other policies
 
+The website comes with a complete Privacy Policy and Cookie Policy. Visitors see that standard text until you publish your own.
+
 1. Go to **Enquiries and policies → Privacy and cookie policies** and open the policy.
-2. Add a short **Introduction** if you like, then edit the text. Use **Large heading** for sections and **Medium heading** for subsections. Lists and links work too.
-3. Set **Last updated** to today.
-4. Click **Publish**. Until then only your team sees the change.
+2. To start from the standard text, open the menu beside **Publish** and choose **Use the standard text**. It fills your draft; nothing is public yet.
+3. Edit any part. Every **Large heading** starts a numbered section and appears in the list “On this page”. Drag a paragraph to move it. Use **Medium heading**, lists and links inside a section.
+4. Set **Last updated** to today.
+5. Click **Publish**. Until then only your team sees the change.
+
+**Boxes that fill themselves in.** The **+** button in the text adds the contact details, how long enquiries are kept, the visitor’s cookie choice, or the cookie list. The facts in them come from **Website settings → Policy details** and **Contact**, so you change them once and both policies follow. Empty details are left out.
+
+**The cookie list** only describes what the website uses. Changing it does not switch anything on or off. If your developer adds a service, the list and the text must be updated too.
 
 To add another policy, such as terms and conditions, click **+**, enter a title and click **Generate**. It appears at your address followed by `/legal/terms-and-conditions`. Then add a link to it in **Footer**.
 

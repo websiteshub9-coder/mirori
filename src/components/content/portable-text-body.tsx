@@ -10,6 +10,8 @@ type Props = {
   className?: string;
   /** Article pages keep H2/H3. Section copy demotes them so the section heading stays the H2. */
   headings?: "article" | "demoted";
+  /** Extra kinds of content a page supports, such as the cookie list. */
+  types?: PortableTextComponents["types"];
 };
 
 const SAFE_HREF = /^(\/(?!\/)|#|https?:\/\/|mailto:|tel:)/i;
@@ -62,7 +64,7 @@ function buildComponents(headings: "article" | "demoted"): PortableTextComponent
         if (!SAFE_HREF.test(href)) return <>{children}</>;
         const newTab = Boolean((value as { openInNewTab?: boolean } | undefined)?.openInNewTab);
         const className =
-          "font-medium text-neon underline decoration-turquoise/50 underline-offset-4 transition-colors hover:decoration-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon";
+          "font-medium text-neon-deep underline decoration-turquoise/50 underline-offset-4 transition-colors hover:decoration-neon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon";
         if (href.startsWith("/") || href.startsWith("#")) {
           return (
             <Link href={href} className={className} target={newTab ? "_blank" : undefined}>
@@ -96,13 +98,14 @@ function buildComponents(headings: "article" | "demoted"): PortableTextComponent
  * Full Portable Text renderer for editorial copy. Raw HTML is never rendered.
  * Section copy demotes headings; article pages keep H2 and H3.
  */
-export function PortableTextBody({ value, className, headings = "demoted" }: Props) {
+export function PortableTextBody({ value, className, headings = "demoted", types }: Props) {
   if (!Array.isArray(value) || value.length === 0) return null;
+  const components = buildComponents(headings);
   return (
     <div className={cn("space-y-5", className)}>
       <PortableText
         value={value as Parameters<typeof PortableText>[0]["value"]}
-        components={buildComponents(headings)}
+        components={types ? { ...components, types: { ...components.types, ...types } } : components}
       />
     </div>
   );

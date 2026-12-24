@@ -13,6 +13,11 @@
   /* The same hues, dark enough to read as small text on white and pale blue (4.5:1). */
   --color-turquoise-deep: #0b7a75;
   --color-neon-deep: #4463ee;
+  /* Policy pages: warm paper and champagne, from Mirori's current website. */
+  --color-cream: #fbf7ef;
+  --color-cream-line: #eadfcb;
+  --color-champagne: #dcc48f;
+  --color-champagne-deep: #7d5f22;
 
   --color-white: #ffffff;
   --color-soft-white: #fafcfe;
@@ -133,6 +138,10 @@
   --color-neon: var(--color-neon);
   --color-turquoise-deep: var(--color-turquoise-deep);
   --color-neon-deep: var(--color-neon-deep);
+  --color-cream: var(--color-cream);
+  --color-cream-line: var(--color-cream-line);
+  --color-champagne: var(--color-champagne);
+  --color-champagne-deep: var(--color-champagne-deep);
   --color-soft-white: var(--color-soft-white);
   --color-pale-blue: var(--color-pale-blue);
   --color-navy-text: var(--color-navy-text);
@@ -361,6 +370,15 @@ h2,
 h3 {
   font-family: var(--font-mirori-heading);
   letter-spacing: -0.01em;
+}
+
+.mirori-policy-hero {
+  background-image:
+    radial-gradient(45rem 26rem at 88% -10%, rgba(64, 224, 208, 0.2), transparent 65%),
+    radial-gradient(38rem 24rem at 8% 115%, rgba(220, 196, 143, 0.2), transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0),
+    linear-gradient(150deg, #0a1a33 0%, #10264b 60%, #1a3560 100%);
+  background-size: auto, auto, 26px 26px, auto;
 }
 
 .bg-brand-gradient {

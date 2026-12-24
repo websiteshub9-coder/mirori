@@ -13,3 +13,10 @@ export function legalPathFromSlug(slug: string): string {
 export function hasDedicatedLegalPage(slug: string): boolean {
   return Object.hasOwn(DEDICATED, slug);
 }
+
+/** Earlier content holds the full address on mirori.co.uk, where the old website has no such page. */
+export function resolvePrivacyHref(stored: string | null | undefined): string {
+  const href = stored?.trim();
+  const isOwnPage = !href || /^https?:\/\/(?:www\.)?mirori\.co\.uk\/privacy-policy\/?$/i.test(href);
+  return isOwnPage ? proposedRoutes.privacy : href;
+}

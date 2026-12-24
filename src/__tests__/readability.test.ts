@@ -23,6 +23,12 @@ describe("small coloured text", () => {
       expect(contrast(color(name), color(background))).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("champagne is readable on cream and on navy", () => {
+    expect(contrast(color("champagne-deep"), color("cream"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color("secondary-text"), color("cream"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color("champagne"), color("navy-950"))).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 it("never puts white text on the turquoise button gradient", () => {

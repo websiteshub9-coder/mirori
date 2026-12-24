@@ -34,5 +34,5 @@ export default async function LegalPage({ params }: PageProps) {
   if (hasDedicatedLegalPage(slug)) notFound();
   const data = await loadLegalPageData(slug);
   if (!data) notFound();
-  return <LegalPageTemplate page={data.page} usingFixtures={data.usingFixtures} />;
+  return <LegalPageTemplate page={data.page} siteSettings={data.siteSettings} />;
 }

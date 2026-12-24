@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 
@@ -12,7 +13,7 @@ import {
   isCanonicalServiceSlug,
 } from "@/features/services/lib/service-slugs";
 import { createLeadTracker } from "@/features/contact/lib/lead-tracker";
-import { apiRoutes } from "@/config/routes";
+import { apiRoutes, proposedRoutes } from "@/config/routes";
 import type { ServiceCardContent } from "@/types/content";
 
 const clientEnquirySchema = z.object({
@@ -480,6 +481,16 @@ export function EnquiryForm({
             </p>
           ) : null}
         </div>
+        <p className="font-sans text-xs leading-relaxed text-secondary-text">
+          We use these details to answer your enquiry. See our{" "}
+          <Link
+            href={proposedRoutes.privacy}
+            className="font-medium text-neon-deep underline underline-offset-2 hover:text-navy-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
     </div>
   );

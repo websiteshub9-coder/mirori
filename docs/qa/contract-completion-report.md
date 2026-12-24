@@ -19,7 +19,8 @@
 | `form_submit`, `generate_lead` | Complete | Local: exactly once, never for a refusal | – |
 | Google Analytics, 16 events | Complete in code | Local, with Google simulated | Measurement ID; Realtime at launch |
 | Cookie consent, privacy | Complete | Local browser tests | – |
-| Cookie banner and policies in Sanity | Complete | Local publish tests | Approved wording |
+| Privacy Policy and Cookie Policy | Complete, editable in Sanity | 20 and 11 sections; local browser and publish tests | Business facts and legal approval |
+| Cookie banner text in Sanity | Complete | Local publish tests | – |
 | Homepage enquiry text in Sanity | Complete | Local publish tests | – |
 | Search Console support | Complete in code | Tag tested | Client account at launch |
 | Old WordPress addresses | Complete | Live: right destination, no loop | Full address export |
@@ -42,6 +43,9 @@
 3. **The older FAQ endpoint** gave no answer when the answer had formatting.
 4. **Studio’s “shown on” link** for policies under `/legal/` opened a page that does not exist.
 5. **A redirect setting in `vercel.json`** had no effect on Vercel and was removed.
+6. **Both policies were set-up notes** marked as drafts. Complete policies now ship with the website and are used until the client publishes text in Sanity.
+7. **The contact form linked to a missing page** on the old website, and the homepage form had no privacy link.
+8. **The cookie banner made “Accept” more prominent than “Reject”.** Both now look the same.
 
 ## Known limits
 

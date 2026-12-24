@@ -47,6 +47,14 @@ export const legalPage = defineType({
       },
     }),
     defineField({
+      name: "eyebrow",
+      title: "Small text above the title",
+      type: "string",
+      group: "content",
+      placeholder: "Your privacy",
+      validation: (rule) => rule.max(40),
+    }),
+    defineField({
       name: "introduction",
       title: "Introduction",
       type: "text",
@@ -58,10 +66,10 @@ export const legalPage = defineType({
     defineField({
       name: "body",
       title: "Page content",
-      type: "richText",
+      type: "policyText",
       group: "content",
       description:
-        "Use “Large heading” for sections and “Medium heading” for subsections. Click Publish to update the website; until then only your team sees the draft. Policies should be checked by a legal professional.",
+        "Every “Large heading” starts a numbered section and appears in the list “On this page”. Use “Medium heading” inside a section. The + button adds the cookie list, or a box that fills itself in. To start from the complete standard text, open the menu beside Publish and choose “Use the standard text”. Click Publish to update the website; until then only your team sees the draft. Policies should be checked by a legal professional.",
     }),
     defineField({
       name: "bodyPlain",

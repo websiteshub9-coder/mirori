@@ -35,6 +35,7 @@ import { openingHours } from "./objects/openingHours";
 import { orbitNode } from "./objects/orbitNode";
 import { polaroidFrame } from "./objects/polaroidFrame";
 import { pricingInfo } from "./objects/pricingInfo";
+import { cookieTable, policyPanel, policyText } from "./objects/policyText";
 import { r2Media } from "./objects/r2Media";
 import { richText, richTextSimple } from "./objects/richText";
 import { seo } from "./objects/seo";
@@ -68,6 +69,9 @@ export const schemaTypes = [
   teamMember,
   richText,
   richTextSimple,
+  cookieTable,
+  policyPanel,
+  policyText,
   cookieConsent,
   whatsappPopup,
   analyticsConfig,

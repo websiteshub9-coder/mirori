@@ -448,6 +448,12 @@ export type SiteSettingsContent = {
     buttonLabel?: string | null;
   } | null;
   address?: BusinessAddressContent | null;
+  privacyDetails?: {
+    email?: string | null;
+    companyNumber?: string | null;
+    registrationNumber?: string | null;
+    enquiryRetention?: string | null;
+  } | null;
   openingHours?: OpeningHoursContent[] | null;
   serviceAreas?: string[] | null;
   socialLinks?: SocialLinkContent[] | null;
@@ -678,6 +684,7 @@ export type LegalPageContent = {
   title: string;
   slug: string;
   pageType?: string | null;
+  eyebrow?: string | null;
   introduction?: string | null;
   body?: unknown;
   bodyPlain?: string | null;

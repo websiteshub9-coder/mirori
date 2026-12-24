@@ -17,6 +17,10 @@ import { resolve } from "path";
 import { createClient } from "next-sanity";
 import { createHash } from "crypto";
 
+import { COOKIE_POLICY, COOKIE_POLICY_TEXT } from "../src/features/legal/policies/cookie-policy.ts";
+import { policyText } from "../src/features/legal/policies/policy-text.ts";
+import { PRIVACY_POLICY, PRIVACY_POLICY_TEXT } from "../src/features/legal/policies/privacy-policy.ts";
+
 const DRY_RUN = process.argv.includes("--dry-run");
 const FORCE_EMPTY_HOMEPAGE =
   process.argv.includes("--fill-empty-homepage") || true;
@@ -1748,52 +1752,34 @@ async function main() {
   await createDoc({
     _id: IDS.legal.privacy,
     _type: "legalPage",
-    title: "Privacy Policy",
+    title: PRIVACY_POLICY.title,
     slug: slug("privacy-policy"),
     pageType: "privacy",
-    reviewNote: "DRAFT — awaiting legal review. Not legal advice.",
-    body: [
-      block(
-        "DRAFT — awaiting legal review. Replace with counsel-approved privacy policy before launch. This starter text is not legal advice.",
-        "legal-p1",
-      ),
-      block(
-        "When live, this page will explain how Mirori collects and uses enquiry information, website analytics and marketing preferences in line with applicable UK privacy law.",
-        "legal-p2",
-      ),
-    ],
-    lastUpdated: "2025-01-01",
+    eyebrow: PRIVACY_POLICY.eyebrow,
+    introduction: PRIVACY_POLICY.introduction,
+    lastUpdated: PRIVACY_POLICY.lastUpdated,
+    body: policyText(PRIVACY_POLICY_TEXT),
     seo: {
-      metaTitle: "Privacy Policy",
-      metaDescription: "How Mirori handles personal information. Draft pending legal review.",
+      metaTitle: PRIVACY_POLICY.title,
+      metaDescription: PRIVACY_POLICY.metaDescription,
       canonicalPath: "/privacy-policy/",
-      noIndex: true,
     },
   });
 
   await createDoc({
     _id: IDS.legal.cookies,
     _type: "legalPage",
-    title: "Cookie Policy",
+    title: COOKIE_POLICY.title,
     slug: slug("cookie-policy"),
     pageType: "cookies",
-    reviewNote: "DRAFT — awaiting legal review. Not legal advice.",
-    body: [
-      block(
-        "DRAFT — awaiting legal review. Replace with counsel-approved cookie policy before launch. This starter text is not legal advice.",
-        "legal-c1",
-      ),
-      block(
-        "When live, this page will describe essential cookies, analytics preferences and how visitors can manage consent on mirori.co.uk.",
-        "legal-c2",
-      ),
-    ],
-    lastUpdated: "2025-01-01",
+    eyebrow: COOKIE_POLICY.eyebrow,
+    introduction: COOKIE_POLICY.introduction,
+    lastUpdated: COOKIE_POLICY.lastUpdated,
+    body: policyText(COOKIE_POLICY_TEXT),
     seo: {
-      metaTitle: "Cookie Policy",
-      metaDescription: "How Mirori uses cookies. Draft pending legal review.",
+      metaTitle: COOKIE_POLICY.title,
+      metaDescription: COOKIE_POLICY.metaDescription,
       canonicalPath: "/cookie-policy/",
-      noIndex: true,
     },
   });
 
