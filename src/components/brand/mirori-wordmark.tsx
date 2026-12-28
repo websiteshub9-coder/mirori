@@ -4,7 +4,7 @@ import { brandAssets } from "@/config/brand";
 import { cn } from "@/lib/utils/cn";
 
 type MiroriWordmarkProps = {
-  /** Dark navy for light surfaces; white for dark surfaces. */
+  /** Brand gradient for light surfaces; white for dark surfaces. */
   variant?: "dark" | "light";
   className?: string;
   /**

@@ -37,8 +37,8 @@ const load = async () =>
   // @ts-expect-error -- plain JavaScript maintenance script without types
   (await import("../../scripts/update-service-names-and-prices.mjs")) as unknown as Script;
 
-const PHOTOGRAPHY = "Wedding and Events Photography and Video";
-const EQUIPMENT = "Events - Exhibitions - Occasions Hire Equipment";
+const PHOTOGRAPHY = "Wedding & Events Photography & Video";
+const EQUIPMENT = "Events • Exhibitions • Occasions Hire Equipment";
 const onRequest = { _type: "pricingInfo", currency: "GBP", priceLabel: "Price on request", priceOnRequest: true };
 
 const wedding = {
@@ -94,6 +94,22 @@ describe("service names and demo prices script", () => {
         sections: [{ _key: "s" }, { _key: "o", nodes: [{ _key: "n", label: "Wedding Photography" }, { _key: "m", label: "Event Photography" }] }],
       }).set,
     ).toEqual({ 'sections[_key=="o"].nodes[_key=="n"].label': PHOTOGRAPHY });
+  });
+
+  it("tidies the first wording and reorders the homepage panels once", async () => {
+    const { planDocument } = await load();
+    expect(planDocument({ _id: wedding._id, title: "Wedding and Events Photography and Video" }).set).toEqual({ title: PHOTOGRAPHY });
+    expect(
+      planDocument({ _id: "service-event-equipment-supplies", title: "Events - Exhibitions - Occasions Hire Equipment" }).set,
+    ).toEqual({ title: EQUIPMENT });
+
+    const panel = (id: string) => ({ _key: `k-${id}`, _ref: `service-${id}` });
+    const old = ["360-photo-booth-hire", "ai-photo-booth-hire", "wedding-event-photography", "event-equipment-supplies"].map(panel);
+    const home = (services: unknown[]) => ({ _id: "homepage", sections: [{ _key: "p", _type: "servicesOverviewSection", services }] });
+    const reordered = [...old].reverse();
+    expect(planDocument(home(old)).set).toEqual({ 'sections[_key=="p"].services': reordered });
+    expect(planDocument(home(reordered)).changes).toEqual([]);
+    expect(planDocument(home([old[1], old[0], old[2], old[3]])).changes).toEqual([]);
   });
 
   it("adds a demo price and keeps prices and text the client has already edited", async () => {

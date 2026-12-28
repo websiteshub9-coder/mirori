@@ -104,7 +104,7 @@ No individual gallery detail routes in Phase 2E — the lightbox viewer is the p
 1. `/equipment/` catalogue
 2. `/equipment/[slug]/` detail pages
 3. Homepage `featuredEquipmentSection`
-4. Service-page related equipment (Events - Exhibitions - Occasions Hire Equipment)
+4. Service-page related equipment (Events • Exhibitions • Occasions Hire Equipment)
 5. Future `/api/content/equipment` JSON feed
 
 Do not duplicate item copy into homepage or service fixtures. Development fixtures keep one `devEquipmentDetailsFixture` / `devEquipmentFixture` set and reference it everywhere. Fixtures require `NODE_ENV=development` **and** `MIRORI_USE_DEV_FIXTURES=true` — production never falls back silently.

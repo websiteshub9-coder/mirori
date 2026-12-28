@@ -55,8 +55,8 @@ describe("homepage redesign", () => {
     expect(titles).toEqual([
       "360° Photo Booth",
       "AI Photo Booth",
-      "Wedding and Events Photography and Video",
-      "Events - Exhibitions - Occasions Hire Equipment",
+      "Wedding & Events Photography & Video",
+      "Events • Exhibitions • Occasions Hire Equipment",
     ]);
     expect(getServicePanelDescription(devServicesFixture[0]!)).toMatch(/360° videos/i);
   });
@@ -77,8 +77,8 @@ describe("homepage redesign", () => {
     expect(devServicesFixture.map((s) => s.title)).toEqual([
       "360 Photo Booth Hire",
       "AI Photo Booth Hire",
-      "Wedding and Events Photography and Video",
-      "Events - Exhibitions - Occasions Hire Equipment",
+      "Wedding & Events Photography & Video",
+      "Events • Exhibitions • Occasions Hire Equipment",
     ]);
   });
 

@@ -46,11 +46,22 @@ const vbW = Math.ceil(contentWidth + padX * 2);
 const vbH = Math.ceil(ascent + descent + padTop + padBottom);
 const d = pathParts.join(" ");
 
-function writeSvg(fill, outFile) {
+// Brand palette, left to right: turquoise, vivid sky, Chefchaouen blue, neon blue.
+const gradient = `<defs>
+    <linearGradient id="mirori-gradient" gradientUnits="userSpaceOnUse" x1="9" y1="0" x2="472" y2="0">
+      <stop offset="0" stop-color="#40E0D0"/>
+      <stop offset="0.33" stop-color="#59D2FE"/>
+      <stop offset="0.66" stop-color="#4A8FE7"/>
+      <stop offset="1" stop-color="#4665F0"/>
+    </linearGradient>
+  </defs>
+  `;
+
+function writeSvg(fill, outFile, defs = "") {
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vbW} ${vbH}" fill="${fill}" role="img" aria-label="Mirori">
   <title>Mirori</title>
-  <path d="${d}"/>
+  ${defs}<path d="${d}"/>
 </svg>
 `;
   fs.writeFileSync(outFile, svg, "utf8");
@@ -59,7 +70,7 @@ function writeSvg(fill, outFile) {
 
 const brandDir = path.join(root, "public", "brand");
 fs.mkdirSync(brandDir, { recursive: true });
-writeSvg("#10264B", path.join(brandDir, "mirori-wordmark.svg"));
+writeSvg("url(#mirori-gradient)", path.join(brandDir, "mirori-wordmark.svg"), gradient);
 writeSvg("#FFFFFF", path.join(brandDir, "mirori-wordmark-light.svg"));
 
 console.log("Font: Archivo Black | trackingEm:", trackingEm);

@@ -21,8 +21,8 @@ export const DEFAULT_EVENT_TYPES: EnquiryOption[] = [
 export const DEFAULT_SERVICE_INTERESTS: EnquiryOption[] = [
   { value: "360-photo-booth-hire", label: "360 Video Booth" },
   { value: "ai-photo-booth-hire", label: "AI Photo Booth" },
-  { value: "wedding-event-photography", label: "Wedding and Events Photography and Video" },
-  { value: "event-equipment-supplies", label: "Events - Exhibitions - Occasions Hire Equipment" },
+  { value: "wedding-event-photography", label: "Wedding & Events Photography & Video" },
+  { value: "event-equipment-supplies", label: "Events • Exhibitions • Occasions Hire Equipment" },
   { value: "magic-mirror-booth", label: "Magic Mirror Booth" },
   { value: "enclosed-booth", label: "Enclosed Booth" },
   { value: "vintage-studio-booth", label: "Vintage Studio Booth" },

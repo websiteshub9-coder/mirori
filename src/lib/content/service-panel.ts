@@ -35,8 +35,8 @@ export function hotspotObjectPosition(
 const PANEL_TITLE_FALLBACKS: Record<string, string> = {
   "360-photo-booth-hire": "360° Photo Booth",
   "ai-photo-booth-hire": "AI Photo Booth",
-  "wedding-event-photography": "Wedding and Events Photography and Video",
-  "event-equipment-supplies": "Events - Exhibitions - Occasions Hire Equipment",
+  "wedding-event-photography": "Wedding & Events Photography & Video",
+  "event-equipment-supplies": "Events • Exhibitions • Occasions Hire Equipment",
 };
 
 const PANEL_DESCRIPTION_FALLBACKS: Record<string, string> = {

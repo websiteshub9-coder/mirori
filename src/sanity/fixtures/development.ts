@@ -109,12 +109,12 @@ export const devNavigationFixture: NavigationContent = {
           visible: true,
         },
         {
-          label: "Wedding and Events Photography and Video",
+          label: "Wedding & Events Photography & Video",
           href: proposedRoutes.experiences.weddingPhotoVideo,
           visible: true,
         },
         {
-          label: "Events - Exhibitions - Occasions Hire Equipment",
+          label: "Events • Exhibitions • Occasions Hire Equipment",
           href: proposedRoutes.experiences.eventEquipment,
           visible: true,
         },
@@ -204,8 +204,8 @@ export const devServicesFixture: ServiceCardContent[] = [
   },
   {
     _id: "dev-service-wedding",
-    title: "Wedding and Events Photography and Video",
-    homepageTitle: "Wedding and Events Photography and Video",
+    title: "Wedding & Events Photography & Video",
+    homepageTitle: "Wedding & Events Photography & Video",
     slug: "wedding-event-photography",
     shortDescription: "Beautiful photos and videos of your special day.",
     pricing: null,
@@ -219,8 +219,8 @@ export const devServicesFixture: ServiceCardContent[] = [
   },
   {
     _id: "dev-service-equipment",
-    title: "Events - Exhibitions - Occasions Hire Equipment",
-    homepageTitle: "Events - Exhibitions - Occasions Hire Equipment",
+    title: "Events • Exhibitions • Occasions Hire Equipment",
+    homepageTitle: "Events • Exhibitions • Occasions Hire Equipment",
     slug: "event-equipment-supplies",
     shortDescription: "Lighting, backdrops and event essentials.",
     pricing: null,
@@ -284,7 +284,7 @@ export const devGalleryFixture: GalleryItemContent[] = [
     category: devGalleryCategoriesFixture[0]!,
     relatedService: {
       _id: "dev-service-wedding",
-      title: "Wedding and Events Photography and Video",
+      title: "Wedding & Events Photography & Video",
       slug: "wedding-event-photography",
     },
     media: localFixtureMedia(
@@ -386,7 +386,7 @@ export const devGalleryFixture: GalleryItemContent[] = [
     category: devGalleryCategoriesFixture[0]!,
     relatedService: {
       _id: "dev-service-equipment",
-      title: "Events - Exhibitions - Occasions Hire Equipment",
+      title: "Events • Exhibitions • Occasions Hire Equipment",
       slug: "event-equipment-supplies",
     },
     media: localFixtureMedia(
@@ -1152,7 +1152,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
     enquiryDescription:
       "Tell Mirori about your celebration. Pricing remains enquiry-based until approved content is published.",
     seo: {
-      metaTitle: "Wedding and Events Photography and Video",
+      metaTitle: "Wedding & Events Photography & Video",
       metaDescription:
         "Wedding and event photography and film services across London and the UK.",
       canonicalPath: proposedRoutes.experiences.weddingPhotoVideo,
@@ -1240,7 +1240,7 @@ export const devServiceDetailsFixture: ServiceDetailContent[] = [
     enquiryDescription:
       "Tell Mirori what you need. Individual item prices stay empty or POA until approved in the CMS.",
     seo: {
-      metaTitle: "Events - Exhibitions - Occasions Hire Equipment",
+      metaTitle: "Events • Exhibitions • Occasions Hire Equipment",
       metaDescription:
         "Event equipment, accessories and consumables for Mirori experiences across London and the UK.",
       canonicalPath: proposedRoutes.experiences.eventEquipment,
@@ -1270,7 +1270,7 @@ export const devHomepageFixture: HomepageContent = {
         href: proposedRoutes.experiences.photoBooth360,
         style: "secondary",
       },
-      services: devServicesFixture,
+      services: [...devServicesFixture].reverse(),
     },
     {
       _type: "brandIntroSection",
@@ -1317,7 +1317,7 @@ export const devHomepageFixture: HomepageContent = {
         },
         {
           _key: "orbit-wedding",
-          label: "Wedding and Events Photography and Video",
+          label: "Wedding & Events Photography & Video",
           iconKey: "wedding",
           orbit: "middle",
           enabled: true,
@@ -1335,7 +1335,7 @@ export const devHomepageFixture: HomepageContent = {
         },
         {
           _key: "orbit-equipment",
-          label: "Events - Exhibitions - Occasions Hire Equipment",
+          label: "Events • Exhibitions • Occasions Hire Equipment",
           iconKey: "lighting",
           orbit: "middle",
           enabled: true,

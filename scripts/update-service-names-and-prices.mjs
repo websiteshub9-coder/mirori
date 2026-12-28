@@ -1,5 +1,6 @@
 /**
- * Renames the photography and equipment services in Sanity and adds DEMO equipment prices.
+ * Renames the photography and equipment services in Sanity, puts the homepage panels in the
+ * agreed order and adds DEMO equipment prices.
  *
  *   node scripts/update-service-names-and-prices.mjs            # show the plan, change nothing
  *   node scripts/update-service-names-and-prices.mjs --apply    # publish the changes
@@ -15,8 +16,8 @@ import { createClient } from "next-sanity";
 
 const APPLY = process.argv.includes("--apply");
 
-const PHOTOGRAPHY = "Wedding and Events Photography and Video";
-const EQUIPMENT = "Events - Exhibitions - Occasions Hire Equipment";
+const PHOTOGRAPHY = "Wedding & Events Photography & Video";
+const EQUIPMENT = "Events • Exhibitions • Occasions Hire Equipment";
 
 const RENAMES = {
   "Wedding Photography": PHOTOGRAPHY,
@@ -24,6 +25,11 @@ const RENAMES = {
   "Wedding & Event Photo + Video": PHOTOGRAPHY,
   "Wedding & Event Photo and Video Services": PHOTOGRAPHY,
   "Wedding & Event Photography UK": `${PHOTOGRAPHY} UK`,
+  // First wording of the new names, published on 28 December 2026.
+  "Wedding and Events Photography and Video": PHOTOGRAPHY,
+  "Wedding and Events Photography and Video UK": `${PHOTOGRAPHY} UK`,
+  "Events - Exhibitions - Occasions Hire Equipment": EQUIPMENT,
+  "Events - Exhibitions - Occasions Hire Equipment UK": `${EQUIPMENT} UK`,
   "Event Equipment": EQUIPMENT,
   "Event Equipment & Supplies": EQUIPMENT,
   "Event Equipment, Accessories & Consumables": EQUIPMENT,
@@ -41,6 +47,11 @@ const PRICE_NOTE = "Guide price. Mirori confirms the final price with your quote
 const OLD_PRICE_SENTENCE = /\s*(?:Price on request|Pricing confirmed directly with Mirori)\.\s*$/;
 
 const SERVICE_IDS = ["service-wedding-event-photography", "service-event-equipment-supplies"];
+
+/** Homepage panels, left to right. Applied only while the panels are still in the old order. */
+const OLD_PANEL_ORDER = ["service-360-photo-booth-hire", "service-ai-photo-booth-hire", ...SERVICE_IDS];
+const NEW_PANEL_ORDER = [...OLD_PANEL_ORDER].reverse();
+
 const DOCUMENT_IDS = [...SERVICE_IDS, "navigation", "homepage", ...Object.keys(DEMO_PRICES)];
 
 /** Returns { set, changes } for one published document. */
@@ -72,6 +83,14 @@ export function planDocument(doc) {
 
   if (doc._id === "homepage") {
     for (const section of doc.sections ?? []) {
+      const panels = section._type === "servicesOverviewSection" ? (section.services ?? []) : [];
+      if (panels.map((panel) => panel._ref).join() === OLD_PANEL_ORDER.join()) {
+        change(
+          `sections[_key=="${section._key}"].services`,
+          panels,
+          NEW_PANEL_ORDER.map((id) => panels.find((panel) => panel._ref === id)),
+        );
+      }
       for (const node of section.nodes ?? []) {
         rename(`sections[_key=="${section._key}"].nodes[_key=="${node._key}"].label`, node.label);
       }
