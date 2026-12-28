@@ -79,7 +79,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             logo={siteSettings?.logo}
             variant="dark"
             priority
-            className="w-auto max-sm:h-[1.85rem] sm:h-[2.45rem]"
+            className="w-auto max-sm:h-[2.25rem] sm:h-[3.1rem]"
           />
         </Link>
 
