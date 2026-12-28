@@ -69,15 +69,21 @@ export function resolvePriceLabel(
     | undefined,
 ): string | null {
   if (!pricing) return null;
-  if (pricing.priceLabel?.trim()) return pricing.priceLabel.trim();
+  const hasAmount = typeof pricing.price === "number" && Number.isFinite(pricing.price);
+  const label = pricing.priceLabel?.trim();
+  // A leftover “Price on request” label must not hide an amount once the switch is off.
+  const staleLabel = hasAmount && !pricing.priceOnRequest && /^price on request/i.test(label ?? "");
+  if (label && !staleLabel) return label;
   if (pricing.priceOnRequest) return "Price on request";
-  if (typeof pricing.price === "number" && Number.isFinite(pricing.price)) {
+  if (typeof pricing.price === "number" && hasAmount) {
     const currency = pricing.currency || "GBP";
     try {
       return new Intl.NumberFormat("en-GB", {
         style: "currency",
         currency,
-        maximumFractionDigits: 0,
+        // £85 stays £85; £12.50 keeps its pence.
+        minimumFractionDigits: Number.isInteger(pricing.price) ? 0 : 2,
+        maximumFractionDigits: Number.isInteger(pricing.price) ? 0 : 2,
       }).format(pricing.price);
     } catch {
       return `${currency} ${pricing.price}`;

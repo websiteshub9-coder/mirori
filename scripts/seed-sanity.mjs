@@ -622,8 +622,8 @@ async function main() {
   await createDoc({
     _id: IDS.services.wedding,
     _type: "service",
-    title: "Wedding & Event Photo and Video Services",
-    homepageTitle: "Wedding Photography",
+    title: "Wedding and Events Photography and Video",
+    homepageTitle: "Wedding and Events Photography and Video",
     slug: slug("wedding-event-photography"),
     eyebrow: "Photography & film",
     shortDescription: "Beautiful photos and videos of your special day.",
@@ -665,7 +665,7 @@ async function main() {
     enquiryHeading: "Plan your wedding or event coverage",
     enquiryDescription: "Tell Mirori about your celebration for a tailored proposal.",
     seo: {
-      metaTitle: "Wedding & Event Photography",
+      metaTitle: "Wedding and Events Photography and Video",
       metaDescription:
         "Wedding and event photography and film services across London and the UK.",
       canonicalPath: "/experiences/wedding-event-photography/",
@@ -676,8 +676,8 @@ async function main() {
   await createDoc({
     _id: IDS.services.equipment,
     _type: "service",
-    title: "Event Equipment, Accessories & Consumables",
-    homepageTitle: "Event Equipment",
+    title: "Events - Exhibitions - Occasions Hire Equipment",
+    homepageTitle: "Events - Exhibitions - Occasions Hire Equipment",
     slug: slug("event-equipment-supplies"),
     eyebrow: "Equipment & supplies",
     shortDescription: "Lighting, backdrops and event essentials.",
@@ -725,7 +725,7 @@ async function main() {
     enquiryHeading: "Need event equipment or supplies?",
     enquiryDescription: "Tell Mirori what you need — this catalogue is enquiry-led, not an online store.",
     seo: {
-      metaTitle: "Event Equipment & Supplies",
+      metaTitle: "Events - Exhibitions - Occasions Hire Equipment",
       metaDescription:
         "Event equipment, accessories and consumables for Mirori experiences across London and the UK.",
       canonicalPath: "/experiences/event-equipment-supplies/",
@@ -1177,13 +1177,13 @@ async function main() {
           },
           {
             _key: k("navc", "wed"),
-            label: "Wedding & Event Photo + Video",
+            label: "Wedding and Events Photography and Video",
             href: "/experiences/wedding-event-photography/",
             visible: true,
           },
           {
             _key: k("navc", "eq"),
-            label: "Event Equipment & Supplies",
+            label: "Events - Exhibitions - Occasions Hire Equipment",
             href: "/experiences/event-equipment-supplies/",
             visible: true,
           },
@@ -1341,7 +1341,7 @@ async function main() {
           {
             _type: "orbitNode",
             _key: k("orb", "wed"),
-            label: "Wedding Photography",
+            label: "Wedding and Events Photography and Video",
             iconKey: "wedding",
             orbit: "middle",
             enabled: true,
@@ -1361,7 +1361,7 @@ async function main() {
           {
             _type: "orbitNode",
             _key: k("orb", "eq"),
-            label: "Event Equipment",
+            label: "Events - Exhibitions - Occasions Hire Equipment",
             iconKey: "lighting",
             orbit: "middle",
             enabled: true,

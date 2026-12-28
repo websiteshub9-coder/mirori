@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CmsImage } from "@/components/media/cms-image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EquipmentPrice } from "@/features/equipment/components/equipment-price";
-import { comparableFixedPrice, equipmentPriceDisplay } from "@/features/equipment/lib/catalogue-filters";
 import { equipmentCategoryLabel } from "@/features/equipment/lib/category-label";
 import { enquiryHrefForEquipment } from "@/features/equipment/lib/enquiry";
 import { hotspotObjectPosition } from "@/lib/content/service-panel";
@@ -130,8 +129,6 @@ function CatalogueEquipmentCard({ item, className }: { item: EquipmentCardConten
   const href = equipmentPathFromSlug(item.slug);
   const description = item.shortDescription?.trim() || item.summary?.trim() || "";
   const category = equipmentCategoryLabel(item);
-  const price = equipmentPriceDisplay(item) ?? "Price on request";
-  const isPoa = !comparableFixedPrice(item);
 
   return (
     <article
@@ -185,14 +182,7 @@ function CatalogueEquipmentCard({ item, className }: { item: EquipmentCardConten
         ) : null}
 
         <div className="mt-auto pt-5">
-          <p
-            className={cn(
-              "font-sans text-sm font-semibold",
-              isPoa ? "text-secondary-text" : "text-navy-text",
-            )}
-          >
-            {price}
-          </p>
+          <EquipmentPrice item={item} />
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-subtle-border pt-2">
             <Link
               href={href}

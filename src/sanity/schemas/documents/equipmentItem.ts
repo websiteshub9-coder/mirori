@@ -2,6 +2,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 import { validateDescriptiveMediaRef } from "../../lib/media-field-validation";
 import { validatePricing } from "../../lib/validation";
+import { equipmentPriceText } from "../../../features/equipment/lib/catalogue-filters";
 
 /**
  * Equipment & supplies catalogue item.
@@ -96,7 +97,7 @@ export const equipmentItem = defineType({
       type: "pricingInfo",
       group: "pricing",
       description:
-        "Leave empty or use Price on request until Mirori approves. Never invent prices.",
+        "Shown on the equipment cards and at the top of the item’s page. Google can read it too, so publish real prices only.",
       validation: (rule) =>
         rule.custom((value) => {
           if (!value || typeof value !== "object") return true;
@@ -114,7 +115,7 @@ export const equipmentItem = defineType({
       title: "Unit label",
       type: "string",
       group: "pricing",
-      description: "Optional, e.g. per day, per set.",
+      description: "Optional. Small text after the price, e.g. per day, per set, per event.",
       validation: (rule) => rule.max(40),
     }),
     defineField({
@@ -274,12 +275,14 @@ export const equipmentItem = defineType({
       title: "title",
       subtitle: "category.title",
       availability: "availability",
+      pricing: "pricing",
+      unit: "unit",
       media: "mainImage.sanityImage",
     },
-    prepare({ title, subtitle, availability, media }) {
+    prepare({ title, subtitle, availability, pricing, unit, media }) {
       return {
         title: title || "Equipment",
-        subtitle: [subtitle, availability].filter(Boolean).join(" · "),
+        subtitle: [equipmentPriceText({ pricing, unit }), subtitle, availability].filter(Boolean).join(" · "),
         media,
       };
     },

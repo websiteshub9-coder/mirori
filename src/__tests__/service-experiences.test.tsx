@@ -91,8 +91,8 @@ const steps = (titles: string[]) =>
 
 const related360 = card("service-360-photo-booth-hire", "360-photo-booth-hire", "360 Photo Booth Hire");
 const relatedAi = card("service-ai-photo-booth-hire", "ai-photo-booth-hire", "AI Photo Booth Hire");
-const relatedWedding = card("service-wedding-event-photography", "wedding-event-photography", "Wedding Photography");
-const relatedEquipment = card("service-event-equipment-supplies", "event-equipment-supplies", "Event Equipment");
+const relatedWedding = card("service-wedding-event-photography", "wedding-event-photography", "Wedding and Events Photography and Video");
+const relatedEquipment = card("service-event-equipment-supplies", "event-equipment-supplies", "Events - Exhibitions - Occasions Hire Equipment");
 
 const aiService: ServiceDetailContent = {
   _id: "service-ai-photo-booth-hire",
@@ -143,10 +143,10 @@ const aiService: ServiceDetailContent = {
 
 const weddingService: ServiceDetailContent = {
   _id: "service-wedding-event-photography",
-  title: "Wedding & Event Photo and Video Services",
+  title: "Wedding and Events Photography and Video",
   slug: "wedding-event-photography",
   pageLayout: "experience",
-  breadcrumbLabel: "Wedding & Event Photography",
+  breadcrumbLabel: "Wedding and Events Photography and Video",
   eyebrow: "WEDDING & EVENT PHOTOGRAPHY",
   heroHeading: "Every Moment Deserves to Be Remembered.",
   heroHeadingAccent: "Remembered",
@@ -178,7 +178,7 @@ const weddingService: ServiceDetailContent = {
   enquiryHeading: "Let’s capture your celebration.",
   enquiryCta: { label: "Enquire About Your Event", href: "/contact/?service=wedding-event-photography" },
   seo: {
-    metaTitle: "Wedding & Event Photography UK",
+    metaTitle: "Wedding and Events Photography and Video UK",
     metaDescription:
       "Capture the moments that matter with Mirori's wedding and event photography and video services. Enquire about coverage for your special occasion.",
     canonicalPath: "/experiences/wedding-event-photography/",
@@ -187,10 +187,10 @@ const weddingService: ServiceDetailContent = {
 
 const equipmentService: ServiceDetailContent = {
   _id: "service-event-equipment-supplies",
-  title: "Event Equipment, Accessories & Consumables",
+  title: "Events - Exhibitions - Occasions Hire Equipment",
   slug: "event-equipment-supplies",
   pageLayout: "experience",
-  breadcrumbLabel: "Event Equipment & Supplies",
+  breadcrumbLabel: "Events - Exhibitions - Occasions Hire Equipment",
   eyebrow: "EVENT EQUIPMENT & SUPPLIES",
   heroHeading: "Everything You Need to Bring Your Event to Life.",
   heroHeadingAccent: "to Life",
@@ -224,7 +224,7 @@ const equipmentService: ServiceDetailContent = {
   enquiryHeading: "Tell us what your event needs.",
   enquiryCta: { label: "Enquire About Equipment", href: "/contact/?service=event-equipment-supplies" },
   seo: {
-    metaTitle: "Event Equipment & Supplies UK",
+    metaTitle: "Events - Exhibitions - Occasions Hire Equipment UK",
     metaDescription:
       "Explore event equipment and supplies from Mirori. Discover options for your event setup and enquire about your requirements.",
     canonicalPath: "/experiences/event-equipment-supplies/",
@@ -239,28 +239,28 @@ const cases = [
     primary: "Enquire Now",
     benefits: ["Creative AI photos", "Interactive entertainment", "Memorable keepsakes", "Made for every occasion"],
     gallery: ["g-ai-interactive", "g-ai-party"],
-    related: ["360 Photo Booth Hire", "Wedding Photography", "Event Equipment"],
+    related: ["360 Photo Booth Hire", "Wedding and Events Photography and Video", "Events - Exhibitions - Occasions Hire Equipment"],
     title: "AI Photo Booth Hire UK | Creative Event Photo Experiences | Mirori",
   },
   {
     service: weddingService,
-    breadcrumb: "Wedding & Event Photography",
+    breadcrumb: "Wedding and Events Photography and Video",
     accent: "Remembered",
     primary: "Enquire About Your Event",
     benefits: ["Meaningful moments captured", "Wedding & event coverage", "Polished presentation", "Memories to revisit"],
     gallery: ["g-wedding-garden", "g-sparkler"],
-    related: ["AI Photo Booth Hire", "360 Photo Booth Hire", "Event Equipment"],
-    title: "Wedding & Event Photography UK | Mirori",
+    related: ["AI Photo Booth Hire", "360 Photo Booth Hire", "Events - Exhibitions - Occasions Hire Equipment"],
+    title: "Wedding and Events Photography and Video UK | Mirori",
   },
   {
     service: equipmentService,
-    breadcrumb: "Event Equipment & Supplies",
+    breadcrumb: "Events - Exhibitions - Occasions Hire Equipment",
     accent: "to Life",
     primary: "Enquire About Equipment",
     benefits: ["Event-focused selection"],
     gallery: ["g-floral", "g-lighting"],
-    related: ["360 Photo Booth Hire", "AI Photo Booth Hire", "Wedding Photography"],
-    title: "Event Equipment & Supplies UK | Mirori",
+    related: ["360 Photo Booth Hire", "AI Photo Booth Hire", "Wedding and Events Photography and Video"],
+    title: "Events - Exhibitions - Occasions Hire Equipment UK | Mirori",
   },
 ];
 

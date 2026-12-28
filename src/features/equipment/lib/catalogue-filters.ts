@@ -104,11 +104,25 @@ export function filterAndSortEquipment({
   return sortEquipment(bySearch, sort);
 }
 
-export function equipmentPriceDisplay(
+export type EquipmentPriceParts = {
+  /** “£85”, “From £85” or “Price on request”. */
+  amount: string;
+  /** “per day”; never shown next to “Price on request”. */
+  unit: string | null;
+  onRequest: boolean;
+};
+
+/** What a card or item page shows. Items without a price are always “Price on request”. */
+export function equipmentPriceParts(
   item: Pick<EquipmentCardContent, "pricing" | "unit">,
-): string | null {
-  const label = resolvePriceLabel(item.pricing);
-  if (!label) return null;
-  if (item.unit?.trim()) return `${label} ${item.unit.trim()}`;
-  return label;
+): EquipmentPriceParts {
+  const amount = resolvePriceLabel(item.pricing) ?? "Price on request";
+  const onRequest = /^price on request/i.test(amount);
+  return { amount, unit: onRequest ? null : item.unit?.trim() || null, onRequest };
+}
+
+/** The same price as one line of text, for the Studio list. */
+export function equipmentPriceText(item: Pick<EquipmentCardContent, "pricing" | "unit">): string {
+  const { amount, unit } = equipmentPriceParts(item);
+  return unit ? `${amount} ${unit}` : amount;
 }

@@ -67,7 +67,7 @@ The four large panels at the top use each service’s own name and photo. Change
 
 Open a service and use the tabs: **Top of the page** for the heading and main image, **Introduction**, **Benefits & steps**, **Gallery** and **Pricing**.
 
-**Prices:** switch **Price on request** off and enter the amount. Then change the price label too, because it still says “Price on request” and is shown instead of the amount: clear it, or write “From £…” for a starting price. Until you publish a price, the website, Google and AI assistants are told “Price on request”.
+**Prices:** switch **Price on request** off and type the amount, numbers only (for example `450`). Leave **Price label** empty to show that amount, or write “From £…” for a starting price: a price label is shown instead of the amount. Until you publish a price, the website, Google and AI assistants are told “Price on request”.
 
 **Homepage video:** a service’s panel can show a short video instead of a photo. Upload it in the **Homepage panel** tab with a still picture for phones that do not play it.
 
@@ -117,8 +117,10 @@ One entry per question. Click **+** under **All questions**, write the question 
 1. Go to **Equipment → All equipment** and click **+**.
 2. Enter the name and click **Generate** next to the page address.
 3. Add a category, a short description, the main image and, if you like, key features and specifications.
-4. Set the price in the **Pricing** tab. It works as described for services.
+4. Set the price in the **Pricing** tab: switch **Price on request** off, type the **Price** (numbers only) and, if you like, a **Unit label** such as “per day” and a short **Pricing explanation**.
 5. Publish.
+
+The price appears on the equipment cards and at the top of the item's own page. The list under **All equipment** shows each item's current price. To hide a price, switch **Price on request** back on.
 
 Set availability to **Unavailable** to hide an item.
 

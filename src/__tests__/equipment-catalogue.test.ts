@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   comparableFixedPrice,
+  equipmentPriceParts,
+  equipmentPriceText,
   filterAndSortEquipment,
   filterEquipmentByCategory,
   matchesEquipmentSearch,
@@ -195,6 +197,29 @@ describe("equipment detail helpers", () => {
     };
     const offers = buildEquipmentJsonLd(item).offers as Record<string, unknown>;
     expect(offers.price).toBe(150);
+  });
+});
+
+describe("equipment price display", () => {
+  it("shows the amount and unit from Sanity", () => {
+    const item = { pricing: { priceOnRequest: false, price: 85, currency: "GBP" }, unit: " per day " };
+    expect(equipmentPriceParts(item)).toEqual({ amount: "£85", unit: "per day", onRequest: false });
+    expect(equipmentPriceText(item)).toBe("£85 per day");
+  });
+
+  it("never lets a leftover “Price on request” label hide an amount", () => {
+    const pricing = { priceOnRequest: false, price: 85, priceLabel: "Price on request" };
+    expect(equipmentPriceParts({ pricing }).amount).toBe("£85");
+  });
+
+  it("falls back to Price on request, without a unit", () => {
+    for (const pricing of [null, undefined, {}, { priceOnRequest: true, price: 85 }, { priceOnRequest: false, price: null }]) {
+      expect(equipmentPriceParts({ pricing, unit: "per day" })).toEqual({
+        amount: "Price on request",
+        unit: null,
+        onRequest: true,
+      });
+    }
   });
 });
 

@@ -19,7 +19,7 @@ export function ServiceEquipment({ items }: Props) {
               Featured equipment
             </h2>
             <p className="mt-3 max-w-xl text-muted">
-              Catalogue items managed in Sanity. Prices appear only when approved. Enquire to discuss sourcing — this is not an online store.
+              Open an item for details and pricing, or send an enquiry. There is no online checkout.
             </p>
           </div>
           <ButtonLink

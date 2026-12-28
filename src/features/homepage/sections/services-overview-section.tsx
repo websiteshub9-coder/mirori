@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stegaClean } from "next-sanity";
 
 import { ServicePanelMedia } from "@/features/homepage/components/service-panel-media";
 import { ServicesMarquee } from "@/features/homepage/components/services-marquee";
@@ -8,6 +9,7 @@ import {
   getServicePanelImage,
   getServicePanelTitle,
 } from "@/lib/content/service-panel";
+import { cn } from "@/lib/utils/cn";
 import type { HomepageSectionContent, ServiceCardContent } from "@/types/content";
 
 type Props = {
@@ -22,6 +24,8 @@ const PANEL_ACCENTS = [
   "from-[#87CEEB]/70 via-[#87CEEB]/15 to-transparent",
   "from-[#4665F0]/70 via-[#4665F0]/15 to-transparent",
 ] as const;
+
+const LONG_TITLE = 28;
 
 /**
  * Four primary service panels with the services marquee immediately beneath.
@@ -74,7 +78,15 @@ export function ServicesOverviewSectionView({ section, services }: Props) {
                 />
 
                 <div className="absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-2 p-5 text-white sm:gap-2.5 sm:p-6 lg:p-6">
-                  <h2 className="font-heading text-[1.75rem] leading-[1.1] font-medium text-white drop-shadow-[0_1px_8px_rgba(10,26,51,0.35)] sm:text-[1.9rem] lg:text-[2.05rem]">
+                  <h2
+                    className={cn(
+                      "font-heading font-medium text-white drop-shadow-[0_1px_8px_rgba(10,26,51,0.35)]",
+                      // Long service names step down a size so they stay at about three lines.
+                      stegaClean(title).length > LONG_TITLE
+                        ? "text-[1.35rem] leading-[1.2] sm:text-[1.45rem] lg:text-[1.4rem] xl:text-[1.55rem]"
+                        : "text-[1.75rem] leading-[1.1] sm:text-[1.9rem] lg:text-[2.05rem]",
+                    )}
+                  >
                     {title}
                   </h2>
                   {description ? (

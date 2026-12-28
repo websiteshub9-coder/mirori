@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { getServicePanelTitle } from "@/lib/content/service-panel";
 import { servicePathFromSlug } from "@/lib/content/service-paths";
 import { cn } from "@/lib/utils/cn";
 import type { ServiceCardContent } from "@/types/content";
@@ -146,11 +147,9 @@ function marqueeLabel(service: ServiceCardContent): string {
   if (service.slug === "360-photo-booth-hire" && /^360\s/i.test(title) && !title.includes("°")) {
     return title.replace(/^360\b/i, "360°");
   }
-  if (service.slug === "wedding-event-photography") {
-    return "Wedding & Event Photography";
-  }
-  if (service.slug === "event-equipment-supplies") {
-    return "Event Equipment & Supplies";
+  // These two use the short homepage name, so one edit in Sanity changes both places.
+  if (service.slug === "wedding-event-photography" || service.slug === "event-equipment-supplies") {
+    return getServicePanelTitle(service);
   }
   return title;
 }

@@ -7,9 +7,10 @@ import { HeroBreadcrumbs } from "@/components/hero/editorial-page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EquipmentGallery } from "@/features/equipment/components/equipment-gallery";
+import { EquipmentPrice } from "@/features/equipment/components/equipment-price";
 import { EquipmentSpecifications } from "@/features/equipment/components/equipment-specifications";
 import { RelatedEquipment } from "@/features/equipment/components/related-equipment";
-import { equipmentPriceDisplay } from "@/features/equipment/lib/catalogue-filters";
+import { equipmentPriceParts } from "@/features/equipment/lib/catalogue-filters";
 import { equipmentCategoryLabel } from "@/features/equipment/lib/category-label";
 import { enquiryHrefForEquipment } from "@/features/equipment/lib/enquiry";
 import {
@@ -29,8 +30,6 @@ type Props = {
 
 const SECTION_HEADING = "font-heading text-2xl leading-tight font-medium text-navy-text sm:text-3xl";
 
-const PRICE_ON_REQUEST = "Price on request";
-
 /**
  * Informational equipment detail page with enquiry CTA.
  * Not a transactional product page — no cart, checkout or payments.
@@ -47,8 +46,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
   const usageNotes = item.usageNotes?.trim() || "";
   const enquiryLabel = item.enquiryCtaLabel?.trim() || "Enquire about this item";
   const enquiryHref = enquiryHrefForEquipment(item.slug);
-  const price = equipmentPriceDisplay(item) ?? PRICE_ON_REQUEST;
-  const priceOnRequest = stegaClean(price) === PRICE_ON_REQUEST;
+  const { onRequest: priceOnRequest } = equipmentPriceParts(item);
   const pricingNote = item.pricing?.pricingExplanation?.trim() || "";
   const productJsonLd = stegaClean(buildEquipmentJsonLd(item));
   const breadcrumbJsonLd = stegaClean(buildEquipmentBreadcrumbJsonLd(item));
@@ -95,27 +93,15 @@ export function EquipmentDetailTemplate({ item }: Props) {
             <h1 className="mt-4 font-heading text-[2.3rem] leading-[1.08] font-medium tracking-tight text-navy-text sm:text-5xl lg:text-[clamp(2.6rem,3.8vw,3.4rem)]">
               {item.title}
             </h1>
+            <div className="mt-5 border-y border-subtle-border py-4">
+              <EquipmentPrice item={item} size="detail" />
+              {pricingNote ? (
+                <p className="mt-2 font-sans text-sm leading-relaxed text-secondary-text">{pricingNote}</p>
+              ) : null}
+            </div>
             {intro ? (
               <p className="mt-5 font-sans text-base leading-relaxed text-secondary-text sm:text-lg">{intro}</p>
             ) : null}
-
-            <div className="mt-7 rounded-[1.25rem] border border-subtle-border bg-white/80 px-5 py-4 shadow-[var(--shadow-soft)]">
-              <p className="font-sans text-[0.7rem] font-semibold tracking-[0.2em] text-secondary-text uppercase">
-                Pricing
-              </p>
-              <p
-                className={
-                  priceOnRequest
-                    ? "mt-1 font-serif text-xl text-navy-text"
-                    : "mt-1 font-serif text-2xl font-medium text-neon"
-                }
-              >
-                {price}
-              </p>
-              {pricingNote ? (
-                <p className="mt-1.5 font-sans text-sm leading-relaxed text-secondary-text">{pricingNote}</p>
-              ) : null}
-            </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <ButtonLink
@@ -131,7 +117,9 @@ export function EquipmentDetailTemplate({ item }: Props) {
               </Link>
             </div>
             <p className="mt-6 font-sans text-sm leading-relaxed text-secondary-text">
-              Enquiry-led catalogue. Mirori confirms availability, sourcing and pricing with you directly.
+              {priceOnRequest
+                ? "Enquiry-led catalogue. Mirori confirms availability, sourcing and pricing with you directly."
+                : "No online checkout. Send an enquiry and Mirori will confirm availability and the final price."}
             </p>
           </div>
         </div>
@@ -265,10 +253,7 @@ export function EquipmentDetailTemplate({ item }: Props) {
                 Contact Mirori to discuss availability, sourcing and pricing. This catalogue is enquiry-led, with no
                 online checkout.
               </p>
-              <p className="relative mt-4 font-sans text-sm text-white/85">
-                <span className="text-white/60">Pricing: </span>
-                {price}
-              </p>
+              <EquipmentPrice item={item} className="relative mt-4 text-white [&_span]:text-white" />
               <ButtonLink
                 cta={{ label: enquiryLabel, href: enquiryHref, style: "primary" }}
                 tone="onDark"

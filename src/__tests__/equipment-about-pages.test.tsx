@@ -480,6 +480,23 @@ describe("Equipment detail page", () => {
     expect(jsonLd[0]).not.toHaveProperty("offers");
   });
 
+  it("shows the price beside the title, with its unit and note", async () => {
+    getEquipmentBySlug.mockResolvedValue({
+      _id: "p",
+      title: "Priced item",
+      slug: "priced-item",
+      unit: "per day",
+      pricing: { priceOnRequest: false, price: 85, currency: "GBP", pricingExplanation: "Includes delivery." },
+    });
+    const { container } = render(await EquipmentDetailPage({ params: Promise.resolve({ slug: "priced-item" }) }));
+
+    expect(screen.getAllByText("£85")).toHaveLength(2);
+    expect(screen.getAllByText("per day")).toHaveLength(2);
+    expect(screen.getByText("Includes delivery.")).toBeInTheDocument();
+    expect(screen.queryByText("Price on request")).toBeNull();
+    expect(jsonLdBlocks(container)[0]).toMatchObject({ offers: { price: 85, priceCurrency: "GBP" } });
+  });
+
   it("uses the CMS alt text and steps through gallery images", async () => {
     render(await EquipmentDetailPage({ params }));
     const carousel = screen.getByRole("group", { name: "Event lighting kit images" });

@@ -59,7 +59,12 @@ export async function buildLlmsTxt(): Promise<string> {
     `# ${line(business.name)}`,
     ...(business.description ? ["", `> ${line(business.description)}`] : []),
     ...section("Services", services.map((item) => entry(item, item.pricing.label))),
-    ...section("Equipment and supplies", equipment.map((item) => entry(item, item.pricing.label))),
+    ...section(
+      "Equipment and supplies",
+      equipment.map((item) =>
+        entry(item, item.pricing.amount !== null && item.unit ? `${item.pricing.label} ${item.unit}` : item.pricing.label),
+      ),
+    ),
     ...section("Areas covered", [
       ...locations.map((item) => entry(item)),
       ...(locations.length ? ["", "These are areas Mirori covers, not offices."] : []),

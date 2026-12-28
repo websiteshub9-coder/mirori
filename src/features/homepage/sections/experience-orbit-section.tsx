@@ -275,7 +275,8 @@ function OrbitNode({
           >
             <OrbitIcon iconKey={node.iconKey} />
           </span>
-          <span className="font-sans text-[0.7rem] font-semibold text-navy-text sm:text-xs">
+          {/* Long names wrap inside the pill instead of running off the ring. */}
+          <span className="w-max max-w-[7.5rem] font-sans text-[0.7rem] leading-tight font-semibold whitespace-normal text-navy-text sm:max-w-[10rem] sm:text-xs">
             {node.label}
           </span>
         </Link>

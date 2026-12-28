@@ -27,6 +27,9 @@ describe("service page helpers", () => {
     expect(resolvePriceLabel({})).toBeNull();
     expect(resolvePriceLabel({ priceOnRequest: true })).toBe("Price on request");
     expect(resolvePriceLabel({ priceLabel: "From £399" })).toBe("From £399");
+    expect(resolvePriceLabel({ price: 399, priceLabel: "From £399" })).toBe("From £399");
+    expect(resolvePriceLabel({ price: 1250 })).toBe("£1,250");
+    expect(resolvePriceLabel({ price: 12.5 })).toBe("£12.50");
   });
 
   it("only includes offers in JSON-LD when a real price is published", () => {
