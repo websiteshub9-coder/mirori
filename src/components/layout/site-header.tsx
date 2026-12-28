@@ -79,7 +79,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             logo={siteSettings?.logo}
             variant="dark"
             priority
-            className="w-auto max-sm:h-[1.5rem] sm:h-[1.9rem]"
+            className="w-auto max-sm:h-[1.85rem] sm:h-[2.45rem]"
           />
         </Link>
 
@@ -137,7 +137,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
               <SiteLogo
                 logo={siteSettings?.logo}
                 variant="dark"
-                className="h-[0.95rem] w-auto"
+                className="h-[1.6rem] w-auto"
               />
             </p>
             <button
