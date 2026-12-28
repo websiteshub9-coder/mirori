@@ -65,7 +65,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
       id="top"
       className="relative z-50 border-b border-subtle-border bg-white text-navy-text"
     >
-      <div className="relative mx-auto flex h-[4.25rem] w-full max-w-[var(--width-wide)] items-center px-6 sm:h-[4.75rem] lg:px-10">
+      <div className="relative mx-auto flex h-[3.75rem] w-full max-w-[var(--width-wide)] items-center px-6 sm:h-[4.25rem] lg:px-10">
         <div className="absolute left-2 z-10 flex items-center sm:left-6 lg:left-10">
           <HeaderSocialLinks links={socialLinks} />
         </div>
@@ -79,7 +79,7 @@ export function SiteHeader({ navigation, siteSettings }: SiteHeaderProps) {
             logo={siteSettings?.logo}
             variant="dark"
             priority
-            className="w-auto max-sm:h-[2.25rem] sm:h-[3.1rem]"
+            className="w-auto max-sm:h-[2.6rem] sm:h-[3.75rem]"
           />
         </Link>
 
